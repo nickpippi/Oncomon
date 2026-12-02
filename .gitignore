@@ -1,0 +1,30 @@
+# Documentos de trabalho (o jogo não usa)
+GDD-oncomon-v2.md
+PROMPTS-ARTE.md
+PROMPTS-FLOW.md
+resultado-balanceamento.txt
+
+# Imagens brutas geradas fora e backups da arte
+/arte_externa/
+/arte_backup*/
+*.bak
+*.zip
+
+# Python e Node
+__pycache__/
+*.pyc
+node_modules/
+*.log
+
+# Segredos
+.env
+.env.*
+
+# Sistema e editores
+Thumbs.db
+Desktop.ini
+.DS_Store
+.vscode/
+.idea/
+.obsidian/
+.claude/

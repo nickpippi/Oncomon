@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1B1430">
+  <meta name="description" content="Oncomon: Trajeto do Câncer — Jogo educativo em pixel art sobre biologia celular, defesas do corpo e cuidado clínico.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect width='16' height='16' rx='4' fill='%231B1430'/><circle cx='8' cy='8' r='5' fill='%23E0559A'/><circle cx='7' cy='7' r='2' fill='%23FFF7E6'/></svg>">
+  <title>ONCOMON: Trajeto do Câncer</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <div class="moldura-app" id="app-root">
+    <!-- Barra superior enxuta -->
+    <header class="topo-barra" aria-label="Cabeçalho do jogo">
+      <div class="topo-marca">
+        <span class="topo-logo">ONCOMON</span>
+        <span class="topo-etapa" id="topo-etapa">Início</span>
+      </div>
+      <div class="topo-controles">
+        <button type="button" class="btn-icone" id="btn-medalha-topo" aria-label="Abrir coleção 14 de 14 hallmarks">
+          <span aria-hidden="true">✦</span> <span id="contador-14-topo">3/14</span>
+        </button>
+        <button type="button" class="btn-icone" id="btn-som-topo" aria-pressed="false" aria-label="Ativar ou desativar som">
+          <span id="icone-som-topo" aria-hidden="true">🔇</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Palco Pixel Art (720x480 = 3x escala inteira de 240x160) + HUD HTML de alta nitidez -->
+    <section class="palco-container" id="palco-container" aria-label="Cena visual do jogo">
+      <canvas id="cena-canvas" width="720" height="480">
+        Cena visual em pixel art do jogo Oncomon.
+      </canvas>
+      <div class="palco-hud" id="palco-hud"></div>
+    </section>
+
+    <!-- Área interativa dinâmica -->
+    <main class="painel-principal" id="painel-principal" aria-live="polite"></main>
+  </div>
+
+  <!-- Modal: Mochila de Itens -->
+  <dialog id="dlg-mochila" class="modal-membrana" closedby="any" aria-labelledby="dlg-mochila-titulo">
+    <div class="modal-cabecalho">
+      <h1 id="dlg-mochila-titulo">Mochila</h1>
+      <form method="dialog">
+        <button type="submit" value="fechar" class="btn-fechar" aria-label="Fechar mochila">✕</button>
+      </form>
+    </div>
+    <div id="dlg-mochila-corpo" class="modal-corpo"></div>
+  </dialog>
+
+  <!-- Modal: Guia / Ficha / Coleção 14 de 14 -->
+  <dialog id="dlg-ficha" class="modal-membrana" closedby="any" aria-labelledby="dlg-ficha-titulo">
+    <div class="modal-cabecalho">
+      <h1 id="dlg-ficha-titulo">Guia</h1>
+      <form method="dialog">
+        <button type="submit" value="fechar" class="btn-fechar" aria-label="Fechar janela">✕</button>
+      </form>
+    </div>
+    <div id="dlg-ficha-corpo" class="modal-corpo"></div>
+  </dialog>
+
+  <!-- Modal: Confirmação para Apagar Progresso -->
+  <dialog id="dlg-apagar" class="modal-membrana" aria-labelledby="dlg-apagar-titulo">
+    <div class="modal-cabecalho">
+      <h1 id="dlg-apagar-titulo">Apagar progresso?</h1>
+    </div>
+    <div class="modal-corpo">
+      <p class="texto-corrido">Todo o avanço salvo neste aparelho será apagado para recomeçar do zero.</p>
+      <form method="dialog" class="linha-botoes">
+        <button type="submit" value="cancelar" class="btn-secundario" autofocus>Cancelar</button>
+        <button type="submit" value="confirmar" class="btn-alerta">Apagar</button>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="module" src="./src/ui.js"></script>
+</body>
+</html>

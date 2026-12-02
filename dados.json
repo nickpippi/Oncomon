@@ -1,0 +1,63 @@
+{
+ "regras": {"K":0.5,"varMin":0.85,"varMax":1.0,"critMult":1.5,"instInicial":10,"instMin":10,"instFatal":100,"instAlivioBarreira":15,"instAlivioTerapia":10,"hpEntreTerapias":0.5,"slots":4,"stackAtk":0.2,"stackMax":3,"senescTurno":6,"senescDano":0.05,"velMin":5,"turnoMax":40,"ajudaPorDerrota":0.15,"ajudaMin":0.55,"instAlivioDerrota":15},
+ "estagios": [
+  {"id":"displasica","nome":"Célula Displásica","hp":100,"atk":20,"def":15,"vel":15},
+  {"id":"insitu","nome":"Carcinoma in situ","hp":180,"atk":35,"def":28,"vel":25},
+  {"id":"metastatico","nome":"Tumor Metastático","hp":300,"atk":55,"def":42,"vel":45}],
+ "golpes": {
+  "sinal":{"nome":"Sinal Autócrino","poder":35,"prec":100,"pp":15,"inst":0,"efeito":"stackAtk","libera":0},
+  "freio":{"nome":"Freio Cortado","poder":40,"prec":100,"pp":10,"inst":5,"efeito":"limpaDebuffs","turnos":3,"libera":0},
+  "apoptose":{"nome":"Bloqueio de Apoptose","poder":0,"prec":100,"pp":5,"inst":5,"efeito":"sobrevive","turnos":3,"prio":1,"libera":1},
+  "telomerase":{"nome":"Telomerase Ativa","poder":0,"prec":100,"pp":8,"inst":0,"efeito":"cura","valor":0.35,"libera":1},
+  "vasos":{"nome":"Brotamento de Vasos","poder":0,"prec":100,"pp":6,"inst":0,"efeito":"vasos","valor":0.30,"ppGanho":2,"libera":2},
+  "pdl1":{"nome":"Sinal de Pare (PD-L1)","poder":0,"prec":100,"pp":8,"inst":0,"efeito":"pdl1","turnos":3,"fatorT":0.5,"fatorNK":0.75,"prio":1,"libera":2},
+  "warburg":{"nome":"Efeito Warburg","poder":55,"prec":95,"pp":12,"inst":0,"efeito":"acidose","turnos":3,"dano":10,"libera":3},
+  "plasticidade":{"nome":"Estado Tolerante","poder":0,"prec":100,"pp":6,"inst":0,"efeito":"tolerante","turnos":2,"recebe":0.35,"causa":0.6,"prio":1,"libera":3},
+  "invasao":{"nome":"Quebra de Matriz","poder":80,"prec":90,"pp":8,"inst":5,"efeito":"ignoraDef","valor":0.3,"libera":4},
+  "necrose":{"nome":"Necrose","poder":30,"prec":100,"pp":null,"inst":0,"efeito":"recuo","valor":0.25,"libera":null}},
+ "itens": {
+  "glicose":{"nome":"Glicose","efeito":"pp","valor":5},
+  "reparo":{"nome":"Reparo de DNA","efeito":"inst","valor":25},
+  "atp":{"nome":"Reserva de ATP","efeito":"cura","valor":0.5,"pp":3}},
+ "itensGanhos": {"1":{"glicose":2},"2":{"reparo":1},"3":{"atp":1},"4":{"reparo":1,"atp":1}},
+ "tracos": {
+  "inflamacao":{"nome":"Inflamação Crônica","aposBarreira":1,"atk":1.15,"instInicioLuta":5},
+  "epigenetica":{"nome":"Reprogramação Epigenética","aposBarreira":1,"instFator":0.5},
+  "mhc":{"nome":"Esconder MHC-I","aposBarreira":2,"danoT":0.75,"nkTurno":3,"nkPoder":30},
+  "microbioma":{"nome":"Microbioma Aliado","aposBarreira":2,"dano":1.1,"instAgora":10},
+  "senescentes":{"nome":"Vizinhas Senescentes","aposBarreira":3,"curaTurno":0.03,"vel":-5},
+  "caf":{"nome":"Fibroblasto Recrutado","aposBarreira":3,"def":1.15}},
+ "chefes": [
+  {"id":"b1","nome":"Barreira Epitelial","hp":110,"atk":18,"def":15,"vel":12,"ia":["contato","caderina"],"golpes":{
+   "contato":{"nome":"Inibição por Contato","poder":25,"prec":100,"classe":"fisico","debuffAtk":0.15},
+   "caderina":{"nome":"Adesão por Caderina","poder":20,"prec":100,"classe":"fisico","preso":true}}},
+  {"id":"b2","nome":"Célula NK","hp":130,"atk":19,"def":20,"vel":28,"ia":["ausente","perforina","granzima"],"golpes":{
+   "ausente":{"nome":"Busca do Próprio Ausente","poder":0,"prec":100,"classe":"nk","foco":true},
+   "perforina":{"nome":"Perforina","poder":25,"prec":95,"classe":"nk","poro":true},
+   "granzima":{"nome":"Granzima B","poder":40,"prec":95,"classe":"nk","bonusPoro":1.5}}},
+  {"id":"b3","nome":"Linfócito T Citotóxico","hp":200,"atk":31,"def":30,"vel":35,"ia":["antigeno","disparo","disparo","clonal"],"golpes":{
+   "antigeno":{"nome":"Reconhecer Antígeno","poder":0,"prec":100,"classe":"t","marca":1.6},
+   "disparo":{"nome":"Disparo Citotóxico","poder":60,"prec":95,"classe":"t"},
+   "clonal":{"nome":"Expansão Clonal","poder":0,"prec":100,"classe":"t","cura":0.15,"curaUsos":1}}},
+  {"id":"b4","nome":"Zona de Hipóxia","hp":280,"atk":38,"def":36,"vel":20,"passiva":{"hipoxia":0.08},"ia":["acido","pressao"],"golpes":{
+   "acido":{"nome":"Colapso Ácido","poder":50,"prec":95,"classe":"ambiente"},
+   "pressao":{"nome":"Pressão Intersticial","poder":30,"prec":100,"classe":"ambiente","debuffVel":0.2}}},
+  {"id":"t1","nome":"Quimioterapia","hp":400,"atk":72,"def":35,"vel":40,"ia":["mitose","toxicidade"],"golpes":{
+   "mitose":{"nome":"Bloqueio de Mitose","poder":65,"prec":95,"classe":"quimio","bonusStack":0.15},
+   "toxicidade":{"nome":"Dano Citotóxico","poder":50,"prec":100,"classe":"quimio"}}},
+  {"id":"t2","nome":"Radioterapia","hp":340,"atk":64,"def":40,"vel":42,"ia":["dsb","radicais"],"golpes":{
+   "dsb":{"nome":"Quebra de Fita Dupla","poder":60,"prec":95,"classe":"radio","inst":12},
+   "radicais":{"nome":"Radicais Livres","poder":45,"prec":100,"classe":"radio","inst":5}}},
+  {"id":"t3","nome":"Imunoterapia","hp":330,"atk":72,"def":42,"vel":50,"ia":["antipd1","linfocitos","linfocitos"],"golpes":{
+   "antipd1":{"nome":"Anti-PD-1","poder":30,"prec":100,"classe":"t","anulaPdl1":true},
+   "linfocitos":{"nome":"Retomada dos Linfócitos","poder":65,"prec":95,"classe":"t","bonusInst":{"min":40,"mult":1.2}}}},
+  {"id":"t4","nome":"Terapia-Alvo","hp":380,"atk":72,"def":45,"vel":55,"ia":["inibidor","corte","corte"],"iaBaixoHp":{"limite":0.3,"golpe":"sinergia"},"golpes":{
+   "inibidor":{"nome":"Inibidor Específico","poder":30,"prec":100,"classe":"alvo","sela":2},
+   "corte":{"nome":"Corte de Sinal","poder":62,"prec":95,"classe":"alvo"},
+   "sinergia":{"nome":"Combinação","poder":72,"prec":95,"classe":"alvo"}}}],
+ "modoClinico": {
+  "ciclos":6,"toxMax":100,"remissao":8,"controleFracao":0.25,
+  "cenarios":{"insitu":{"nome":"Descoberto cedo","S":28,"T":1,"R":1,"cirurgia":0.98},"invasivo":{"nome":"Invasivo, ainda local","S":52,"T":5,"R":3,"cirurgia":0.8},"metastatico":{"nome":"Metastático","S":82,"T":12,"R":6,"cirurgia":0.4}},
+  "crescS":1.3,"crescT":1.05,"crescR":1.25,"SparaT":0.08,"TparaSnaPausa":0.4,
+  "acoes":{"cirurgia":{"tox":25,"usos":1},"quimio":{"S":0.35,"T":0.8,"R":0.75,"tox":25},"radio":{"S":0.5,"T":0.6,"R":0.65,"tox":22},"imuno":{"S":0.6,"T":0.6,"R":0.6,"tox":18,"semAlvo":0.85},"alvo":{"S":0.2,"T":0.9,"R":1.0,"tox":12},"pausa":{"tox":-30}}}
+}

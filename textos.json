@@ -1,0 +1,447 @@
+{
+  "titulo": "ONCOMON",
+  "subtitulo": "Trajeto do Câncer",
+  "avisoInicial": "Este jogo simplifica a biologia. Ele não orienta tratamento. Dúvidas sobre saúde: procure um profissional. Você pode sair a qualquer momento.",
+  "avisoPalestra": "Este jogo aborda biologia do câncer e tratamentos de forma educativa e respeitosa.",
+  "mensagensCombate": {
+    "vitoria": "O clone escapou.",
+    "derrota": "O corpo conteve o clone.",
+    "subclone": "Surgiu um novo subclone.",
+    "pausaClinica": "O corpo precisa de uma pausa",
+    "aguardando": "Escolha sua próxima ação."
+  },
+  "hallmarks14": [
+    {
+      "numero": 1,
+      "id": "sinal",
+      "tipo": "golpe",
+      "titulo": "Ordem própria para dividir",
+      "hallmark": "Sinalização proliferativa sustentada",
+      "tela": "Células normais só se dividem quando recebem ordem do corpo. Este clone passou a dar a ordem a si mesmo.",
+      "saibaMais": "Chamamos isso de sinalização autócrina; mutações em genes como RAS ou receptores como EGFR deixam a via de divisão ligada.",
+      "refs": [2]
+    },
+    {
+      "numero": 2,
+      "id": "freio",
+      "tipo": "golpe",
+      "titulo": "Freios quebrados",
+      "hallmark": "Evasão de supressores de crescimento",
+      "tela": "Toda célula tem freios naturais. Se eles quebram, ela ignora o aviso de \"está lotado, pare\".",
+      "saibaMais": "Proteínas como RB controlam a entrada no ciclo celular e p53 responde a danos no DNA. Perder p53 é perder um freio importante.",
+      "refs": [2]
+    },
+    {
+      "numero": 3,
+      "id": "apoptose",
+      "tipo": "golpe",
+      "titulo": "Recusa a se autodestruir",
+      "hallmark": "Resistência à morte celular (apoptose)",
+      "tela": "Células com defeito grave costumam apertar um botão de autodestruição para proteger o corpo. Este clone desativou esse botão.",
+      "saibaMais": "Morte celular programada (apoptose), mediada por caspases e regulada por proteínas da família BCL-2.",
+      "refs": [2]
+    },
+    {
+      "numero": 4,
+      "id": "telomerase",
+      "tipo": "golpe",
+      "titulo": "Divisões sem limite",
+      "hallmark": "Imortalidade replicativa",
+      "tela": "As pontas do DNA gastam a cada divisão, como o pavio de uma vela. A enzima telomerase refaz esse pavio.",
+      "saibaMais": "Num estudo clássico de 1994, havia telomerase ativa em 90 de 101 biópsias tumorais. Na célula real ela preserva os telômeros; no jogo, também recupera vida.",
+      "refs": [9]
+    },
+    {
+      "numero": 5,
+      "id": "vasos",
+      "tipo": "golpe",
+      "titulo": "Chamar novos vasos",
+      "hallmark": "Indução de angiogênese",
+      "tela": "Sem sangue por perto, um tumor para de crescer em poucos milímetros. Para continuar, ele atrai vasos sanguíneos.",
+      "saibaMais": "Sinais como VEGF estimulam novos vasos (angiogênese). Esses vasos costumam ser tortuosos e irregulares.",
+      "refs": [11, 7]
+    },
+    {
+      "numero": 6,
+      "id": "invasao",
+      "tipo": "golpe",
+      "titulo": "Invasão e metástase",
+      "hallmark": "Invasão tecidual e metástase",
+      "tela": "Para se espalhar, a célula precisa abrir caminho no tecido, viajar pelo corpo e sobreviver em outro órgão. Quase todas falham.",
+      "saibaMais": "Envolve enzimas que digerem a matriz (metaloproteases), transição epitélio-mesênquima (EMT) e adaptação a um novo microambiente.",
+      "refs": [14]
+    },
+    {
+      "numero": 7,
+      "id": "warburg",
+      "tipo": "golpe",
+      "titulo": "Fome de açúcar (Warburg)",
+      "hallmark": "Metabolismo celular reprogramado",
+      "tela": "Mesmo tendo oxigênio, muitas células tumorais preferem fermentar açúcar rápido. Rende menos energia por molécula, mas sobra matéria-prima para criar células novas.",
+      "saibaMais": "O efeito Warburg (glicólise aeróbica) ocorre mesmo na presença de oxigênio e acidifica o entorno com lactato.",
+      "refs": [4]
+    },
+    {
+      "numero": 8,
+      "id": "pdl1",
+      "tipo": "golpe",
+      "titulo": "Falso sinal de \"pare\"",
+      "hallmark": "Evasão da destruição imune",
+      "tela": "O clone não fica invisível: ele levanta uma placa de \"pare\" que faz a célula de defesa desistir do ataque.",
+      "saibaMais": "A proteína PD-L1 na superfície tumoral se liga ao receptor PD-1 no linfócito T, freando a resposta imune.",
+      "refs": [6]
+    },
+    {
+      "numero": 9,
+      "id": "plasticidade",
+      "tipo": "golpe",
+      "titulo": "Modo dormência",
+      "hallmark": "Plasticidade fenotípica",
+      "tela": "A célula muda de comportamento sem mudar seu DNA. Algumas entram em dormência lenta, resistem ao remédio e acordam depois.",
+      "saibaMais": "Estado reversível de tolerância/persistência a fármacos ligado à remodelação da cromatina.",
+      "refs": [1, 8]
+    },
+    {
+      "numero": 10,
+      "id": "instabilidade",
+      "tipo": "medidor",
+      "titulo": "Erros no DNA",
+      "hallmark": "Instabilidade genômica e mutação",
+      "tela": "Mais erros ao copiar o DNA aumentam a chance de ganhar uma vantagem — mas também podem fazer a célula entrar em colapso.",
+      "saibaMais": "O equilíbrio entre acumular mutações vantajosas e evitar a catástrofe mitótica é evolução darwiniana em escala celular.",
+      "refs": [2, 5]
+    },
+    {
+      "numero": 11,
+      "id": "inflamacao",
+      "tipo": "traco",
+      "titulo": "Inflamação contínua",
+      "hallmark": "Inflamação promotora de tumor",
+      "tela": "Uma inflamação que nunca cicatriza acaba liberando sinais que ajudam o tumor a crescer.",
+      "saibaMais": "Não é uma infecção aguda forte, e sim uma inflamação crônica silenciosa que fornece fatores de crescimento e enzimas ao microambiente.",
+      "refs": [2]
+    },
+    {
+      "numero": 12,
+      "id": "epigenetica",
+      "tipo": "traco",
+      "titulo": "Páginas abertas do DNA",
+      "hallmark": "Reprogramação epigenética não mutacional",
+      "tela": "Mesmo livro de receitas, mas com outras páginas abertas: genes ligam e desligam sem precisar mudar as letras do DNA.",
+      "saibaMais": "Marcas químicas nas histonas e metilação do DNA controlam quais genes ficam acessíveis à leitura celular.",
+      "refs": [1]
+    },
+    {
+      "numero": 13,
+      "id": "microbioma",
+      "tipo": "traco",
+      "titulo": "Bactérias vizinhas",
+      "hallmark": "Microbiomas polimórficos",
+      "tela": "Entre os trilhões de micróbios que vivem em nós, alguns protegem o corpo e outros podem ajudar um tumor.",
+      "saibaMais": "Certas cepas de E. coli (pks+) produzem colibactina, substância que causa quebras características no DNA do epitélio intestinal.",
+      "refs": [16]
+    },
+    {
+      "numero": 14,
+      "id": "senescentes",
+      "tipo": "traco",
+      "titulo": "Células envelhecidas",
+      "hallmark": "Células senescentes no microambiente",
+      "tela": "Células que pararam de se dividir, mas continuam mandando sinais químicos para as vizinhas — às vezes ajudando o tumor.",
+      "saibaMais": "Fenótipo secretor associado à senescência (SASP), que altera o tecido ao redor.",
+      "refs": [1]
+    }
+  ],
+  "golpesDescricao": {
+    "sinal": {
+      "nomeCurto": "Ordem Própria",
+      "nomeCientifico": "Sinal Autócrino",
+      "tag": "Dano 35 • +Ataque",
+      "hallmark": "Sinalização proliferativa",
+      "resumo": "Causa 35 de dano e aumenta seu Ataque em +20% (acumula até 3 vezes)."
+    },
+    "freio": {
+      "nomeCurto": "Freio Cortado",
+      "nomeCientifico": "Evasão de Supressores (p53/RB)",
+      "tag": "Dano 40 • Destrava",
+      "hallmark": "Freios quebrados",
+      "resumo": "Causa 40 de dano, limpa reduções e prisão e fica imune a elas por 3 turnos (+5% erros DNA)."
+    },
+    "apoptose": {
+      "nomeCurto": "Travar Autodestruição",
+      "nomeCientifico": "Bloqueio de Apoptose",
+      "tag": "Segura 1 golpe fatal",
+      "hallmark": "Resistência à morte",
+      "resumo": "Age primeiro. Por 3 turnos, impede um golpe fatal deixando 1 de vida (funciona 1 vez por luta, +5% erros DNA)."
+    },
+    "telomerase": {
+      "nomeCurto": "Telomerase Ativa",
+      "nomeCientifico": "Manutenção de Telômeros",
+      "tag": "Cura 35% • Sem desgaste",
+      "hallmark": "Divisões sem limite",
+      "resumo": "Recupera 35% da vida e desliga o desgaste natural (senescência do turno 6+) nesta luta."
+    },
+    "vasos": {
+      "nomeCurto": "Chamar Vasos",
+      "nomeCientifico": "Brotamento de Vasos (VEGF)",
+      "tag": "Cura 30% • +2 Energia",
+      "hallmark": "Novos vasos sanguíneos",
+      "resumo": "Recupera 30% da vida, dá +2 de Energia aos outros golpes e traz oxigênio. Atenção: faz a Quimioterapia bater +25%!"
+    },
+    "pdl1": {
+      "nomeCurto": "Sinal de \"Pare\"",
+      "nomeCientifico": "Checkpoint PD-L1",
+      "tag": "Reduz dano imune",
+      "hallmark": "Evasão imune",
+      "resumo": "Age primeiro. Por 3 turnos, corta pela metade o dano do Linfócito T (−50%) e reduz o da Célula NK (−25%)."
+    },
+    "warburg": {
+      "nomeCurto": "Fermentação Rápida",
+      "nomeCientifico": "Efeito Warburg",
+      "tag": "Dano 55 • Ácido 3t",
+      "hallmark": "Fome de açúcar",
+      "resumo": "Causa 55 de dano, deixa o meio ácido (10 de dano extra por 3 turnos) e desliga a falta de oxigênio."
+    },
+    "plasticidade": {
+      "nomeCurto": "Modo Dormência",
+      "nomeCientifico": "Estado Tolerante (Plasticidade)",
+      "tag": "Escudo forte (2t)",
+      "hallmark": "Plasticidade celular",
+      "resumo": "Age primeiro. Por 2 turnos, você recebe só 35% do dano inimigo, mas seus ataques causam 60%."
+    },
+    "invasao": {
+      "nomeCurto": "Romper Tecido",
+      "nomeCientifico": "Quebra de Matriz (Invasão)",
+      "tag": "Dano 80 • Fura defesa",
+      "hallmark": "Invasão e metástase",
+      "resumo": "Golpe potente (80) que ignora 30% da Defesa do adversário (+5% erros DNA)."
+    },
+    "necrose": {
+      "nomeCurto": "Colapso (Sem Energia)",
+      "nomeCientifico": "Necrose Celular",
+      "tag": "Dano 30 • Perde 25% vida",
+      "hallmark": "Falta de energia",
+      "resumo": "Usado apenas quando acaba toda a Energia: causa 30 de dano, mas fere 25% da própria vida."
+    }
+  },
+  "tracosDescricao": {
+    "inflamacao": {
+      "nomeCurto": "Inflamação Contínua",
+      "resumo": "Ataque +15%, mas começa cada luta com +5% de erros no DNA.",
+      "cartaoId": "inflamacao",
+      "biologia": "Uma inflamação que não termina libera sinais que estimulam o clone."
+    },
+    "epigenetica": {
+      "nomeCurto": "Chave Epigenética",
+      "resumo": "Os erros no DNA causados pelos seus próprios golpes caem pela metade.",
+      "cartaoId": "epigenetica",
+      "biologia": "Liga e desliga genes mudando o acesso ao DNA, sem criar mutações novas."
+    },
+    "mhc": {
+      "nomeCurto": "Esconder Crachá (MHC-I)",
+      "resumo": "Linfócito T causa −25% de dano, mas uma Célula NK ataca você no turno 3 contra Linfócito T e Imunoterapia.",
+      "cartaoId": null,
+      "biologia": "Sem o crachá MHC-I o Linfócito T enxerga pior, mas a patrulha NK desconfia justamente de quem esconde o crachá!"
+    },
+    "microbioma": {
+      "nomeCurto": "Bactérias Aliadas",
+      "resumo": "+10% de dano em todos os golpes, mas soma +10% de erros no DNA agora.",
+      "cartaoId": "microbioma",
+      "biologia": "Algumas bactérias produzem toxinas que aumentam mutações no tecido vizinho."
+    },
+    "senescentes": {
+      "nomeCurto": "Vizinhas Envelhecidas",
+      "resumo": "Recupera 3% de vida por turno, mas perde 5 de Velocidade.",
+      "cartaoId": "senescentes",
+      "biologia": "Células antigas paradas ao redor enviam substâncias que ajudam o clone a se manter."
+    },
+    "caf": {
+      "nomeCurto": "Fibroblasto Aliado",
+      "resumo": "Defesa +15%: uma célula estrutural do tecido passa a proteger você.",
+      "cartaoId": null,
+      "biologia": "Células que antes protegiam o tecido normal podem ser recrutadas para reforçar o tumor."
+    }
+  },
+  "itensDescricao": {
+    "glicose": {
+      "nomeCurto": "Glicose",
+      "resumo": "Recarrega +5 de Energia em um golpe à sua escolha (usa o turno)."
+    },
+    "reparo": {
+      "nomeCurto": "Reparo de DNA",
+      "resumo": "Conserta erros: reduz 25% do medidor de Erros no DNA (usa o turno)."
+    },
+    "atp": {
+      "nomeCurto": "Reserva de ATP",
+      "resumo": "Recupera 50% da vida e +3 de Energia em todos os golpes equipados (usa o turno)."
+    }
+  },
+  "lutas": {
+    "b1": {
+      "ato": "Barreira 1 de 4",
+      "local": "Jardim do Epitélio",
+      "papelInimigo": "Vizinhança celular que mantém tudo organizado",
+      "dica": "Quando seu Ataque cair ou você ficar preso, use Freio Cortado!",
+      "cartao": "No nosso corpo, células vizinhas se seguram e avisam quando o espaço está cheio. É a primeira grande barreira contra tumores.",
+      "refs": [15],
+      "tutorial": [
+        "Olhe o aviso amarelo \"Vem aí\": você sempre sabe o que o adversário fará antes de escolher seu golpe!",
+        "Você recebeu uma trava! Toque em Freio Cortado para limpar reduções e prisão."
+      ]
+    },
+    "b2": {
+      "ato": "Barreira 2 de 4",
+      "local": "Patrulha Noturna",
+      "papelInimigo": "Guarda rápida que caça células suspeitas",
+      "dica": "Depois que ela abrir um Poro, a Enzima Letal bate forte! Use cura ou Travar Autodestruição.",
+      "cartao": "Muitas células alteradas tentam se esconder tirando seu \"crachá\" (MHC-I). A célula NK patrulha o corpo procurando justamente quem está sem crachá.",
+      "refs": [13]
+    },
+    "b3": {
+      "ato": "Barreira 3 de 4",
+      "local": "Cidadela do Linfonodo",
+      "papelInimigo": "Especialista que reconhece proteínas defeituosas",
+      "dica": "Quando ele Marcar Alvo, proteja-se com Sinal de \"Pare\" antes do Ataque Direto!",
+      "cartao": "O linfócito T identifica pedaços de proteínas alteradas e destrói clones inteiros — mas os poucos que escapam acabam selecionados.",
+      "refs": [10]
+    },
+    "b4": {
+      "ato": "Barreira 4 de 4",
+      "local": "Caverna Sem Oxigênio",
+      "papelInimigo": "Falta de sangue e acidez no interior do tecido",
+      "dica": "Sem oxigênio você perde vida todo turno! Use Chamar Vasos ou Fermentação Rápida logo no início.",
+      "cartao": "Longe dos vasos sanguíneos falta oxigênio (hipóxia). Muitas células morrem ali, funcionando como uma barreira e um filtro evolutivo.",
+      "refs": []
+    },
+    "interludio": {
+      "titulo": "Diagnóstico: Mudança de Escala",
+      "local": "Da célula ao exame médico",
+      "cartao": "Do primeiro erro numa célula até um nódulo visível costumam passar anos ou décadas. É nessa janela silenciosa que os exames preventivos fazem toda a diferença.",
+      "subtexto": "A seguir começa a Linha de Cuidado: 4 tratamentos seguidos, sem recarregar a Energia dos golpes entre eles.",
+      "refs": []
+    },
+    "t1": {
+      "ato": "Tratamento 1 de 4",
+      "local": "Corrente Sanguínea",
+      "papelInimigo": "Ataca principalmente células que se dividem rápido",
+      "dica": "Quem acelera demais sofre mais aqui: evite acumular Ordem Própria e Chamar Vasos!",
+      "cartao": "Muitos quimioterápicos atingem células em rápida divisão. É por isso que também podem afetar células saudáveis rápidas, como as da raiz do cabelo, sangue e intestino.",
+      "refs": []
+    },
+    "t2": {
+      "ato": "Tratamento 2 de 4",
+      "local": "Sala de Feixe",
+      "papelInimigo": "Feixe preciso que quebra o DNA do tumor",
+      "dica": "Os feixes sobem rápido seus Erros no DNA! Use Reparo de DNA na Mochila antes de bater 100%.",
+      "cartao": "A radiação quebra as fitas do DNA. Células tumorais, que já consertam mal o próprio DNA, têm muito mais dificuldade de se recuperar.",
+      "refs": []
+    },
+    "t3": {
+      "ato": "Tratamento 3 de 4",
+      "local": "Despertar da Defesa",
+      "papelInimigo": "Anticorpo que reativa os linfócitos do corpo",
+      "dica": "O Sinal de \"Pare\" é anulado aqui, e muitos erros no DNA deixam você mais visível!",
+      "cartao": "A imunoterapia remove o falso sinal de \"pare\" do tumor, permitindo que os próprios linfócitos do paciente voltem a atacar.",
+      "refs": [6]
+    },
+    "t4": {
+      "ato": "Tratamento 4 de 4",
+      "local": "Circuito Interno da Célula",
+      "papelInimigo": "Chave molecular que trava uma peça específica",
+      "dica": "Ela tranca o último golpe que você usou por 2 turnos. Alterne seus caminhos!",
+      "cartao": "A terapia-alvo encaixa numa peça exata do tumor. Se sobrar um grupo de células que não depende dessa peça, ele volta a crescer — por isso os médicos combinam tratamentos.",
+      "refs": [5, 17]
+    }
+  },
+  "golpesInimigosDescricao": {
+    "contato": { "nomeCurto": "Aviso de \"Lotado\"", "resumo": "Dano 25 • Reduz seu Ataque em 15%" },
+    "caderina": { "nomeCurto": "Grampo Vizinho", "resumo": "Dano 20 • Prende (você age por último)" },
+    "ausente": { "nomeCurto": "Checar Crachá", "resumo": "Foco total: não erra mais nesta luta" },
+    "perforina": { "nomeCurto": "Abrir Poro", "resumo": "Dano 25 • Abre brecha na membrana" },
+    "granzima": { "nomeCurto": "Enzima Letal", "resumo": "Dano 40 (sobe 1,5× se houver poro!)" },
+    "antigeno": { "nomeCurto": "Marcar Alvo", "resumo": "Prepara mira: próximo golpe dá 1,6×!" },
+    "disparo": { "nomeCurto": "Ataque Direto", "resumo": "Golpe forte de poder 60" },
+    "clonal": { "nomeCurto": "Multiplicar Tropa", "resumo": "Recupera 15% de Controle (1 vez)" },
+    "acido": { "nomeCurto": "Onda Ácida", "resumo": "Dano intenso de poder 50" },
+    "pressao": { "nomeCurto": "Aperto do Tecido", "resumo": "Dano 30 • Reduz Velocidade em 20%" },
+    "mitose": { "nomeCurto": "Travar Divisão", "resumo": "Dano 65 (+15% por acúmulo de +Ataque)" },
+    "toxicidade": { "nomeCurto": "Dose Geral", "resumo": "Dano constante de poder 50" },
+    "dsb": { "nomeCurto": "Feixe no DNA", "resumo": "Dano 60 • Soma +12% de erros no DNA" },
+    "radicais": { "nomeCurto": "Faíscas Químicas", "resumo": "Dano 45 • Soma +5% de erros no DNA" },
+    "antipd1": { "nomeCurto": "Tirar o \"Pare\"", "resumo": "Dano 30 • Desativa seu Sinal de \"Pare\"" },
+    "linfocitos": { "nomeCurto": "Tropa Desperta", "resumo": "Dano 65 (×1,2 se Erros DNA for 40%+)" },
+    "inibidor": { "nomeCurto": "Trancar Peça", "resumo": "Dano 30 • Bloqueia último golpe por 2t" },
+    "corte": { "nomeCurto": "Cortar Caminho", "resumo": "Dano forte de poder 62" },
+    "sinergia": { "nomeCurto": "Dose Combinada", "resumo": "Dano alto de poder 72" }
+  },
+  "derrotas": {
+    "hp": "A pele, o intestino e o sangue fazem isso todos os dias: contêm células que erram antes que virem um problema.",
+    "limite": "A pele, o intestino e o sangue fazem isso todos os dias: contêm células que erram antes que virem um problema.",
+    "catastrofe": "Erros demais no DNA: o clone não conseguiu separar os cromossomos ao dividir e entrou em colapso (catástrofe mitótica).",
+    "necrose": "Sem energia disponível, a célula entrou em colapso (necrose)."
+  },
+  "falasMapa": [
+    {
+      "id": "npc1",
+      "nome": "Célula Vizinha",
+      "fala": "Eu paro de dividir assim que encosto na vizinha. É boa convivência!"
+    },
+    {
+      "id": "npc2",
+      "nome": "Célula da Cripta",
+      "fala": "Hoje consertei dezenas de milhares de lesões no meu DNA. Rotina normal!"
+    },
+    {
+      "id": "npc3",
+      "nome": "Sentinela do Tecido",
+      "fala": "Se meu DNA estraga feio e não dá pra arrumar, eu me desligo pelo bem do corpo."
+    }
+  ],
+  "virada": {
+    "telas": [
+      "Até aqui você jogou como o clone. Cada barreira vencida levaria anos e exigiria uma combinação rara de falhas.",
+      "Mas toda trajetória deixa pistas. Veja os pontos fracos que este tumor abriu pelo caminho:",
+      "Agora troque de lado: é você quem vai planejar o cuidado clínico."
+    ]
+  },
+  "clinico": {
+    "avisoTaxas": "Valores didáticos de jogo — não representam porcentagens médicas reais.",
+    "explicacao": "Escolha 1 ação em cada um dos 6 ciclos, cuidando das células Sensíveis (S), Dormentes (T) e Resistentes (R) sem passar de 100 de toxicidade.",
+    "acoes": {
+      "cirurgia": "Retira de todas (98% cedo, 80% local, 40% metastático) • 1× • Tox +25",
+      "quimio": "Forte nas Sensíveis, média nas outras • Tox +25",
+      "radio": "Equilibrada nos 3 grupos • Tox +22",
+      "imuno": "Ataca os 3 grupos (melhor com alvo imune) • Tox +18",
+      "alvo": "Ótima nas Sensíveis, não afeta Resistentes • Tox +12",
+      "pausa": "Descanso: −30 Tox e parte das Dormentes volta a ficar Sensível"
+    }
+  },
+  "final": {
+    "frases": [
+      "A imensa maioria das células que sofrem mutações é contida logo nas primeiras barreiras do corpo.",
+      "Não fumar, vacinar-se contra HPV e hepatite B e fazer exames de rastreamento na idade indicada reduzem muito os riscos.",
+      "Ficou com curiosidade? Converse com os pesquisadores do laboratório!"
+    ],
+    "creditosCurto": "Divulgação científica em Biologia do Câncer — UFRGS"
+  },
+  "referencias": {
+    "1": { "citacao": "Hanahan D. (2022). Hallmarks of Cancer: New Dimensions. Cancer Discovery.", "doi": "https://doi.org/10.1158/2159-8290.CD-21-1059" },
+    "2": { "citacao": "Hanahan D., Weinberg R.A. (2011). Hallmarks of Cancer: The Next Generation. Cell.", "doi": "https://doi.org/10.1016/j.cell.2011.02.013" },
+    "3": { "citacao": "Hanahan D. (2026). Hallmarks of cancer—Then and now, and beyond. Cell 189:2254.", "doi": "https://doi.org/10.1016/j.cell.2025.12.049" },
+    "4": { "citacao": "Vander Heiden M.G. et al. (2009). Understanding the Warburg Effect. Science.", "doi": "https://doi.org/10.1126/science.1160809" },
+    "5": { "citacao": "Greaves M., Maley C.C. (2012). Clonal evolution in cancer. Nature.", "doi": "https://doi.org/10.1038/nature10762" },
+    "6": { "citacao": "Pardoll D.M. (2012). The blockade of immune checkpoints in cancer immunotherapy. Nat Rev Cancer.", "doi": "https://doi.org/10.1038/nrc3239" },
+    "7": { "citacao": "Jain R.K. (2005). Normalization of tumor vasculature. Science.", "doi": "https://doi.org/10.1126/science.1104819" },
+    "8": { "citacao": "Sharma S.V. et al. (2010). A chromatin-mediated reversible drug-tolerant state in cancer cell subpopulations. Cell.", "doi": "https://doi.org/10.1016/j.cell.2010.02.027" },
+    "9": { "citacao": "Kim N.W. et al. (1994). Specific association of human telomerase activity with immortal cells and cancer. Science.", "doi": "https://doi.org/10.1126/science.7605428" },
+    "10": { "citacao": "Schreiber R.D. et al. (2011). Cancer immunoediting. Science.", "doi": "https://doi.org/10.1038/science.1203486" },
+    "11": { "citacao": "Folkman J. (1971). Tumor angiogenesis: therapeutic implications. N Engl J Med.", "doi": "https://doi.org/10.1056/NEJM197111182852108" },
+    "12": { "citacao": "Gatenby R.A. et al. (2009). Adaptive therapy. Cancer Research.", "doi": "https://doi.org/10.1158/0008-5472.CAN-08-3658" },
+    "13": { "citacao": "Kärre K. et al. (1986). Selective rejection of H-2-deficient lymphoma variants suggests alternative immune defence strategy. Nature.", "doi": "https://doi.org/10.1038/319675a0" },
+    "14": { "citacao": "Lambert A.W. et al. (2017). Emerging biological principles of metastasis. Cell.", "doi": "https://doi.org/10.1016/j.cell.2016.11.037" },
+    "15": { "citacao": "Kalluri R. (2016). The biology and function of fibroblasts in cancer. Nat Rev Cancer.", "doi": "https://doi.org/10.1038/nrc.2016.73" },
+    "16": { "citacao": "Pleguezuelos-Manzano C. et al. (2020). Mutational signature in colorectal cancer caused by genotoxic pks+ E. coli. Nature.", "doi": "https://doi.org/10.1038/s41586-020-2080-8" },
+    "17": { "citacao": "Marusyk A. et al. (2020). Phenotypic plasticity: cause and consequence of therapy resistance. Cancer Cell.", "doi": "https://doi.org/10.1016/j.ccell.2020.03.007" },
+    "18": { "citacao": "Hoeijmakers J.H.J. (2009). DNA Damage, Aging, and Cancer. N Engl J Med 361:1475-1485.", "doi": "https://doi.org/10.1056/NEJMra0804615" }
+  }
+}
