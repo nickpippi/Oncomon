@@ -263,6 +263,84 @@ summary:focus-visible {
   min-width: 34px;
 }
 
+.hud-rotulo-btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  font-family: var(--fonte-rpg);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--tecido-creme);
+  min-width: 34px;
+  cursor: pointer;
+}
+
+.hud-rotulo-btn:hover {
+  color: var(--energia);
+}
+
+.hud-interrogacao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(246, 216, 74, 0.2);
+  border: 1px solid var(--energia);
+  color: var(--energia);
+  font-size: 0.58rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.hud-status-lista {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin-top: 4px;
+  pointer-events: auto;
+}
+
+.hud-status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-family: var(--fonte-rpg);
+  font-size: 0.65rem;
+  font-weight: 700;
+  line-height: 1.25;
+  cursor: pointer;
+  border: 1px solid transparent;
+  color: var(--papel);
+}
+
+.hud-status-chip.buff {
+  background: rgba(30, 148, 134, 0.35);
+  border-color: var(--terap-claro);
+  color: #DDFBF5;
+}
+
+.hud-status-chip.debuff {
+  background: rgba(232, 72, 63, 0.32);
+  border-color: #FF8B84;
+  color: #FFE6E4;
+}
+
+.hud-status-chip.alerta {
+  background: rgba(201, 138, 30, 0.36);
+  border-color: var(--energia);
+  color: #FFF4C2;
+}
+
 .hud-trilho {
   flex: 1;
   height: 8px;
@@ -379,7 +457,7 @@ summary:focus-visible {
 
 /* Caixa de diálogo limpa */
 .caixa-texto {
-  min-height: 50px;
+  min-height: 56px;
   padding: 8px 11px;
   background: var(--papel);
   color: var(--noite-1);
@@ -387,7 +465,7 @@ summary:focus-visible {
   border-radius: 8px;
   font-family: var(--fonte-rpg);
   font-weight: 600;
-  font-size: 0.92rem;
+  font-size: 0.88rem;
   line-height: 1.35;
   cursor: pointer;
   display: flex;
@@ -401,12 +479,32 @@ summary:focus-visible {
   gap: 8px;
 }
 
-.btn-golpe {
-  min-height: 64px;
-  padding: 7px 9px;
+.cartao-golpe-wrap {
   border-radius: 8px;
   border: 2px solid var(--clone-claro);
   background: linear-gradient(180deg, #3A2252 0%, #26163B 100%);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.cartao-golpe-wrap.bloqueado {
+  background: #262233;
+  border-color: var(--hipox-claro);
+}
+
+.cartao-golpe-wrap.necrose {
+  grid-column: 1 / -1;
+  border-color: var(--alerta);
+  background: #3D1A28;
+}
+
+.btn-golpe {
+  min-height: 50px;
+  padding: 7px 8px 4px;
+  border: none;
+  background: transparent;
   color: var(--papel);
   text-align: left;
   cursor: pointer;
@@ -414,6 +512,7 @@ summary:focus-visible {
   flex-direction: column;
   justify-content: space-between;
   gap: 4px;
+  width: 100%;
 }
 
 .btn-golpe:active:not(:disabled) {
@@ -422,16 +521,54 @@ summary:focus-visible {
 
 .btn-golpe:disabled,
 .btn-golpe.bloqueado {
-  background: #262233;
-  border-color: var(--hipox-claro);
   color: #C7BDC9;
   cursor: not-allowed;
 }
 
-.btn-golpe.necrose {
-  grid-column: 1 / -1;
-  border-color: var(--alerta);
-  background: #3D1A28;
+.golpe-rodape-info {
+  padding: 0 8px 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.chip-status-duvida {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(246, 216, 74, 0.65);
+  background: rgba(24, 17, 44, 0.72);
+  color: var(--tecido-creme);
+  font-family: var(--fonte-rpg);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  text-align: left;
+}
+
+.chip-status-duvida:hover {
+  border-color: var(--energia);
+  background: rgba(58, 34, 82, 0.95);
+  color: var(--papel);
+}
+
+.bolinha-interrogacao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 999px;
+  background: var(--energia);
+  color: var(--noite-1);
+  font-family: var(--fonte-rpg);
+  font-size: 0.7rem;
+  font-weight: 700;
+  flex-shrink: 0;
 }
 
 .golpe-topo {

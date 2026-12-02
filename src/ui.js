@@ -4,7 +4,7 @@ import { D, liberados, golpesSugeridos, golpesLegais, motivoBloqueioGolpe } from
 import { acoesClinicasDisponiveis } from './clinico.js';
 import { criarGerenciadorEstado } from './estado.js';
 import { RenderizadorCena, NPCS_MAPA, reduzMovimento } from './cena.js';
-import { alternarSom, tocar, iniciarTema, pararTema } from './som.js';
+import { somAtivo, alternarSom, tocar, iniciarTema, pararTema } from './som.js';
 
 const ORDEM_GOLPES_ICONE = ['sinal', 'freio', 'apoptose', 'telomerase', 'vasos', 'pdl1', 'warburg', 'plasticidade', 'invasao', 'necrose'];
 const ORDEM_ITENS_ICONE = ['glicose', 'reparo', 'atp'];
@@ -70,6 +70,13 @@ async function iniciarApp() {
   const btnSomTopo = document.getElementById('btn-som-topo');
   const iconeSomTopo = document.getElementById('icone-som-topo');
 
+  function sincronizarBotaoSom() {
+    const ligado = somAtivo();
+    btnSomTopo.setAttribute('aria-pressed', String(ligado));
+    iconeSomTopo.textContent = ligado ? '🔊' : '🔇';
+  }
+  sincronizarBotaoSom();
+
   const dlgMochila = document.getElementById('dlg-mochila');
   const dlgMochilaCorpo = document.getElementById('dlg-mochila-corpo');
   const dlgFicha = document.getElementById('dlg-ficha');
@@ -82,6 +89,7 @@ async function iniciarApp() {
   cena.iniciarLoop();
 
   let animandoTurno = false;
+  let hudVisual = null;
   let textoCombateAtual = '';
   let timerDigitacao = null;
   let textoCompletoPendente = '';
@@ -89,12 +97,224 @@ async function iniciarApp() {
 
   const nomeGolpeCurto = gId => TX.golpesDescricao[gId]?.nomeCurto || D.golpes[gId]?.nome || gId;
   const nomeGolpeInimigoCurto = (chefe, gId) => TX.golpesInimigosDescricao[gId]?.nomeCurto || chefe.golpes[gId]?.nome || gId;
+  const descAcaoJogador = gId => TX.golpesDescricao[gId]?.acaoCombate || TX.golpesDescricao[gId]?.resumo || '';
+  const descAcaoInimigo = gId => TX.golpesInimigosDescricao[gId]?.acaoCombate || TX.golpesInimigosDescricao[gId]?.resumo || '';
+
+  function coletarStatusInimigo(luta) {
+    if (!luta) return [];
+    const lista = [];
+    if (luta.e.foco) {
+      lista.push({
+        id: 'e_foco',
+        rotulo: '🎯 Certeiro 100%',
+        tipo: 'alerta',
+        titulo: 'Certeiro (Foco Total)',
+        desc: 'Após Checar Crachá, a Célula NK não erra mais nenhum ataque pelo resto desta luta (100% de precisão).'
+      });
+    }
+    if (luta.e.acid > 0) {
+      lista.push({
+        id: 'e_acid',
+        rotulo: `🧪 Ácido (${luta.e.acid}t)`,
+        tipo: 'buff',
+        titulo: 'Meio Ácido (Fermentação)',
+        desc: `O ácido lático tira ${D.golpes.warburg.dano} de Controle de ${luta.C.nome} ao fim de cada turno (${luta.e.acid} turno(s) restante(s)).`
+      });
+    }
+    if (luta.C.iaBaixoHp && luta.e.hp > 0 && luta.e.hp <= luta.C.hp * luta.C.iaBaixoHp.limite) {
+      lista.push({
+        id: 'e_sinergia',
+        rotulo: '⚡ Combinação',
+        tipo: 'alerta',
+        titulo: 'Terapia Combinada Ativa',
+        desc: 'Com Controle abaixo de 30%, o tratamento intensifica os ciclos com Dose Combinada (poder 72).'
+      });
+    }
+    return lista;
+  }
+
+  function coletarStatusJogador(luta) {
+    if (!luta) return [];
+    const { p, run, C } = luta;
+    const lista = [];
+
+    if (p.debA > 0) {
+      const pct = Math.round(p.debA * 100);
+      lista.push({
+        id: 'p_deba',
+        rotulo: `↓Atq −${pct}%`,
+        tipo: 'debuff',
+        titulo: `Ataque Reduzido (−${pct}%)`,
+        desc: `Seus ataques causam ${pct}% a menos de dano. Use Freio Cortado para limpar essa redução!`
+      });
+    }
+    if (p.debV > 0) {
+      const pct = Math.round(p.debV * 100);
+      lista.push({
+        id: 'p_debv',
+        rotulo: `↓Vel −${pct}%`,
+        tipo: 'debuff',
+        titulo: `Velocidade Reduzida (−${pct}%)`,
+        desc: `Sua célula está ${pct}% mais lenta na ordem do turno. Freio Cortado limpa essa redução!`
+      });
+    }
+    if (p.preso) {
+      lista.push({
+        id: 'p_preso',
+        rotulo: '⛓ Preso (último)',
+        tipo: 'debuff',
+        titulo: 'Preso pelas Vizinhas (Caderina)',
+        desc: 'Na próxima rodada sua célula agirá por último (exceto se usar item ou golpe de prioridade). Freio Cortado remove e previne a prisão!'
+      });
+    }
+    if (p.poro) {
+      lista.push({
+        id: 'p_poro',
+        rotulo: '⚠ Poro aberto',
+        tipo: 'debuff',
+        titulo: 'Poro na Membrana (Perforina)',
+        desc: 'Há uma brecha aberta na sua membrana! O golpe Enzima Letal (Granzima B) causará 1,5× de dano se acertar.'
+      });
+    }
+    if (p.marca > 1) {
+      const multTxt = String(p.marca).replace('.', ',');
+      lista.push({
+        id: 'p_marca',
+        rotulo: `🎯 Marcado ${multTxt}×`,
+        tipo: 'debuff',
+        titulo: `Alvo Marcado (${multTxt}×)`,
+        desc: `O Linfócito T reconheceu seu antígeno: o próximo ataque inimigo causará ${multTxt}× de dano! Proteja-se com Sinal de "Pare" ou Modo Dormência.`
+      });
+    }
+    if (p.pdOff) {
+      lista.push({
+        id: 'p_pdoff',
+        rotulo: '🚫 Sem "Pare"',
+        tipo: 'debuff',
+        titulo: 'Sinal de "Pare" Anulado',
+        desc: 'O anticorpo Anti-PD-1 desativou o PD-L1: usar Sinal de "Pare" não reduz mais o dano nesta luta.'
+      });
+    }
+    if (C.passiva?.hipoxia && !p.vasos && !p.warb) {
+      lista.push({
+        id: 'p_hipox',
+        rotulo: '🫧 Sem O₂ (−8%/t)',
+        tipo: 'debuff',
+        titulo: 'Falta de Oxigênio (Hipóxia)',
+        desc: 'Sem vasos sanguíneos por perto, sua célula perde 8% da vida máxima todo fim de turno. Use Chamar Vasos ou Fermentação Rápida para resolver!'
+      });
+    }
+    if (luta.t >= D.regras.senescTurno && !p.telo) {
+      lista.push({
+        id: 'p_senesc',
+        rotulo: '⏳ Desgaste (−5%/t)',
+        tipo: 'debuff',
+        titulo: 'Desgaste Celular (Senescência)',
+        desc: 'Do Turno 6 em diante, os telômeros encurtam e sua célula perde 5% da vida máxima por turno. Use Telomerase Ativa ("Sem desgaste") para desligar!'
+      });
+    }
+    for (const [gId, turnos] of Object.entries(p.sel || {})) {
+      if (turnos > 0) {
+        lista.push({
+          id: `p_sel_${gId}`,
+          rotulo: `🔒 ${nomeGolpeCurto(gId)} (${turnos}t)`,
+          tipo: 'debuff',
+          titulo: `Golpe Trancado (${turnos}t)`,
+          desc: `A Terapia-Alvo bloqueou ${nomeGolpeCurto(gId)} por mais ${turnos} turno(s).`
+        });
+      }
+    }
+
+    if (p.st > 0) {
+      const pct = Math.round(p.st * D.regras.stackAtk * 100);
+      lista.push({
+        id: 'p_st',
+        rotulo: `↑Atq +${pct}%`,
+        tipo: 'buff',
+        titulo: `Ataque Ampliado (+${pct}%)`,
+        desc: `Acúmulo ${p.st}/${D.regras.stackMax} de Ordem Própria. Aumenta o dano dos seus ataques (mas na Quimioterapia aumenta o dano de Travar Divisão em +${p.st * 15}%).`
+      });
+    }
+    if (p.imun > 0) {
+      lista.push({
+        id: 'p_imun',
+        rotulo: `🛡 Destravado (${p.imun}t)`,
+        tipo: 'buff',
+        titulo: `Destravado / Imune (${p.imun}t)`,
+        desc: `Pelos próximos ${p.imun} turno(s), sua célula é imune a reduções de Ataque, Velocidade e Prisão.`
+      });
+    }
+    if (p.sob > 0 && !p.sobUsado) {
+      lista.push({
+        id: 'p_sob',
+        rotulo: `♥ Anti-apoptose (${p.sob}t)`,
+        tipo: 'buff',
+        titulo: `Travar Autodestruição (${p.sob}t)`,
+        desc: `Pelos próximos ${p.sob} turno(s), um golpe fatal deixará sua célula com 1 de vida (funciona 1 vez na luta).`
+      });
+    }
+    if (p.pd > 0 && !p.pdOff) {
+      lista.push({
+        id: 'p_pd',
+        rotulo: `✋ PD-L1 (${p.pd}t)`,
+        tipo: 'buff',
+        titulo: `Sinal de "Pare" Ativo (${p.pd}t)`,
+        desc: `Pelos próximos ${p.pd} turno(s), corta o dano de Linfócito T em 50% e o de Célula NK em 25%.`
+      });
+    }
+    if (p.tol > 0) {
+      lista.push({
+        id: 'p_tol',
+        rotulo: `💤 Dormência (${p.tol}t)`,
+        tipo: 'buff',
+        titulo: `Modo Dormência (${p.tol}t)`,
+        desc: `Pelos próximos ${p.tol} turno(s), recebe apenas 35% do dano inimigo, mas seus próprios golpes causam 60%.`
+      });
+    }
+    if (p.telo) {
+      lista.push({
+        id: 'p_telo',
+        rotulo: '∞ Sem desgaste',
+        tipo: 'buff',
+        titulo: 'Telomerase Ativa (Sem desgaste)',
+        desc: 'Telômeros refeitos: sua célula está protegida contra a perda de 5% de vida por turno a partir do Turno 6.'
+      });
+    }
+    if (p.vasos) {
+      const ehQuimio = C.id === 't1';
+      lista.push({
+        id: 'p_vasos',
+        rotulo: ehQuimio ? '🩸 Vasos (+25% Quimio)' : '🩸 Vasos ativos',
+        tipo: ehQuimio ? 'debuff' : 'buff',
+        titulo: 'Novos Vasos Sanguíneos',
+        desc: 'Fornece oxigênio à célula nesta luta, mas aumenta em +25% o dano sofrido contra Quimioterapia.'
+      });
+    } else if (p.warb && C.passiva?.hipoxia) {
+      lista.push({
+        id: 'p_warb_o2',
+        rotulo: '⚡ Adaptado s/ O₂',
+        tipo: 'buff',
+        titulo: 'Fermentação Ativa',
+        desc: 'A Fermentação Rápida desligou o dano por falta de oxigênio nesta luta.'
+      });
+    }
+    if (run.inst >= 40 && C.id === 't3') {
+      lista.push({
+        id: 'p_visivel_imuno',
+        rotulo: '⚠ Visível (+20% Imuno)',
+        tipo: 'alerta',
+        titulo: 'Muitas Mutações Visíveis (DNA ≥ 40%)',
+        desc: 'Com 40% ou mais de erros no DNA, o tumor exibe mais proteínas alteradas e sofre 1,2× de dano da Tropa Desperta!'
+      });
+    }
+    return lista;
+  }
 
   const gestor = criarGerenciadorEstado((app, luta, clinico) => {
     atualizarCabecalho(app);
     sincronizarCenaETema(app, luta, clinico);
-    atualizarHudPalco(app, luta, clinico);
     if (!animandoTurno) {
+      atualizarHudPalco(app, luta, clinico);
       renderizarTela(app, luta, clinico);
     }
   });
@@ -133,24 +353,42 @@ async function iniciarApp() {
       return;
     }
     if ((app.tela === 'luta' || app.tela === 'derrota') && luta) {
-      const hpP = Math.max(0, Math.round(luta.p.hp));
-      const hpE = Math.max(0, Math.round(luta.e.hp));
+      const hpPRaw = hudVisual ? hudVisual.hpP : luta.p.hp;
+      const hpERaw = hudVisual ? hudVisual.hpE : luta.e.hp;
+      const instRaw = hudVisual ? hudVisual.inst : luta.run.inst;
+      const turnoExib = hudVisual ? hudVisual.t : (luta.t || 1);
+      const stInim = hudVisual ? hudVisual.statusInimigo : coletarStatusInimigo(luta);
+      const stJog = hudVisual ? hudVisual.statusJogador : coletarStatusJogador(luta);
+
+      const hpP = Math.max(0, Math.round(hpPRaw));
+      const hpE = Math.max(0, Math.round(hpERaw));
       const pctE = Math.max(0, Math.min(100, (hpE / luta.C.hp) * 100));
       const pctP = Math.max(0, Math.min(100, (hpP / luta.p.hpM) * 100));
       const corHp = pctP > 50 ? '#E0559A' : pctP > 25 ? '#F6D84A' : '#E8483F';
-      const inst = Math.min(100, Math.round(luta.run.inst));
+      const inst = Math.min(100, Math.round(instRaw));
       const corInst = inst >= 80 ? '#E8483F' : inst >= 60 ? '#F6D84A' : '#8EC5F2';
 
       palcoHud.innerHTML = `
         <div class="hud-box hud-inimigo">
           <div class="hud-linha-topo">
             <span class="hud-nome">${escaparHtml(luta.C.nome)}</span>
-            <span class="hud-num">T${luta.t || 1}</span>
+            <span class="hud-num" title="Rodada atual da luta">Turno ${turnoExib}</span>
           </div>
           <div class="hud-barra-linha">
-            <span class="hud-rotulo">Controle</span>
+            <button type="button" class="hud-rotulo-btn" data-hud-info="controle" aria-label="O que é Controle?">
+              Controle <span class="hud-interrogacao" aria-hidden="true">?</span>
+            </button>
             <div class="hud-trilho"><div class="hud-preenchimento" style="width:${pctE}%;background:#1E9486;"></div></div>
           </div>
+          ${stInim.length ? `
+            <div class="hud-status-lista" aria-label="Status de ${escaparHtml(luta.C.nome)}">
+              ${stInim.map(s => `
+                <button type="button" class="hud-status-chip ${s.tipo}" data-status-id="${s.id}" aria-label="${escaparHtml(s.titulo)}: toque para entender">
+                  ${escaparHtml(s.rotulo)}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
 
         <div class="hud-box hud-jogador">
@@ -163,10 +401,21 @@ async function iniciarApp() {
             <div class="hud-trilho"><div class="hud-preenchimento" style="width:${pctP}%;background:${corHp};"></div></div>
           </div>
           <div class="hud-barra-linha">
-            <span class="hud-rotulo">DNA</span>
+            <button type="button" class="hud-rotulo-btn" data-hud-info="dna" aria-label="O que significa a barra de DNA?">
+              DNA <span class="hud-interrogacao" aria-hidden="true">?</span>
+            </button>
             <div class="hud-trilho"><div class="hud-preenchimento" style="width:${inst}%;background:${corInst};"></div></div>
             <span class="hud-num" style="min-width:28px;text-align:right;color:${inst >= 60 ? '#F6D84A' : '#FBE0CF'};">${inst}%</span>
           </div>
+          ${stJog.length ? `
+            <div class="hud-status-lista" aria-label="Status de ${escaparHtml(luta.E.nome)}">
+              ${stJog.map(s => `
+                <button type="button" class="hud-status-chip ${s.tipo}" data-status-id="${s.id}" aria-label="${escaparHtml(s.titulo)}: toque para entender">
+                  ${escaparHtml(s.rotulo)}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
       `;
       return;
@@ -195,7 +444,9 @@ async function iniciarApp() {
 
     if (app.tela === 'titulo') {
       cena.definirCena('titulo');
-      pararTema();
+      iniciarTema('menu');
+    } else if (app.tela === 'modo') {
+      iniciarTema('menu');
     } else if (app.tela === 'mapa') {
       cena.definirCena('mapa', {
         ciAtual: app.ciAtual,
@@ -205,33 +456,50 @@ async function iniciarApp() {
         temCaf: app.run.tracos?.includes('caf')
       });
       iniciarTema('mapa');
+    } else if (app.tela === 'preparacao' || app.tela === 'evento' || app.tela === 'relatorio' || app.tela === 'cartao') {
+      iniciarTema('mapa');
     } else if (app.tela === 'luta' && luta) {
       cena.definirCena('luta', { luta, velocidade2x: app.velocidade2x });
-      iniciarTema(app.ciAtual <= 3 ? 'barreiras' : 'terapias');
+      iniciarTema(luta.C.id);
     } else if (app.tela === 'derrota' && luta) {
       cena.definirCena('derrota', { luta });
-      pararTema();
+      iniciarTema('reflexao');
     } else if (app.tela === 'evolucao') {
       cena.definirCena('evolucao', app.evolucaoPendente || {});
       tocar('evolucao');
     } else if (app.tela === 'interludio') {
       cena.definirCena('interludio');
-      pararTema();
+      iniciarTema('reflexao');
     } else if (app.tela === 'virada') {
       cena.definirCena('virada', { estagio: app.run.est, viradaPasso: app.viradaPasso });
-      pararTema();
+      iniciarTema('reflexao');
     } else if (app.tela === 'clinico') {
       cena.definirCena('clinico', { clinico });
       iniciarTema('clinico');
+    } else if (app.tela === 'final') {
+      iniciarTema('final');
     } else {
       pararTema();
     }
   }
 
   btnSomTopo.addEventListener('click', () => {
-    const ligado = alternarSom();
-    btnSomTopo.setAttribute('aria-pressed', String(ligado));
-    iconeSomTopo.textContent = ligado ? '🔊' : '🔇';
+    alternarSom();
+    sincronizarBotaoSom();
+  });
+
+  palcoHud.addEventListener('click', ev => {
+    const btnHud = ev.target.closest('[data-hud-info]');
+    if (btnHud) {
+      tocar('selecao');
+      abrirModalInfoHud(btnHud.dataset.hudInfo, gestor.luta);
+      return;
+    }
+    const btnSt = ev.target.closest('[data-status-id]');
+    if (btnSt && gestor.luta) {
+      tocar('selecao');
+      abrirModalStatusAtivos(gestor.luta, btnSt.dataset.statusId);
+    }
   });
 
   btnMedalhaTopo.addEventListener('click', () => {
@@ -356,12 +624,21 @@ async function iniciarApp() {
     `;
   }
 
-  function abrirModalGolpe(golpeId) {
+  function abrirModalGolpe(golpeId, destacarStatus = false) {
     const G = D.golpes[golpeId];
     const desc = TX.golpesDescricao[golpeId] || {};
     const cartao14 = TX.hallmarks14.find(h => h.id === golpeId);
     dlgFichaTitulo.textContent = desc.nomeCurto || G.nome;
     dlgFichaCorpo.innerHTML = `
+      ${desc.statusNome && desc.statusExplicacao ? `
+        <div class="cartao-membrana" style="border-color:var(--energia);background:${destacarStatus ? '#332248' : 'var(--noite-2)'};">
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="bolinha-interrogacao" aria-hidden="true">?</span>
+            <strong style="color:var(--energia);font-size:0.98rem;">O que significa "${escaparHtml(desc.statusNome)}"?</strong>
+          </div>
+          <p class="texto-corrido" style="font-size:0.92rem;">${escaparHtml(desc.statusExplicacao)}</p>
+        </div>
+      ` : ''}
       <div class="cartao-membrana">
         <div style="display:flex;align-items:center;gap:8px;">
           ${iconeGolpeHtml(golpeId)}
@@ -381,26 +658,91 @@ async function iniciarApp() {
     if (!dlgFicha.open) dlgFicha.showModal();
   }
 
+  function abrirModalInfoHud(chave, luta) {
+    if (chave === 'controle') {
+      dlgFichaTitulo.textContent = 'Controle e Turnos';
+      dlgFichaCorpo.innerHTML = `
+        <div class="cartao-membrana">
+          <h2 class="titulo-secao" style="font-size:1rem;">Por que a barra se chama "Controle"?</h2>
+          <p class="texto-corrido" style="font-size:0.92rem;">
+            Os adversários não são vilões nem pessoas: são <strong>defesas naturais do corpo</strong> (barreiras celulares e imunes) ou <strong>tratamentos médicos</strong>.
+          </p>
+          <p class="texto-corrido" style="font-size:0.92rem;">
+            Por isso eles não têm "vida" para ser morta — a barra mede quanto <strong>Controle</strong> aquela defesa ou terapia ainda exerce para segurar o clone. Quando chega a zero, o clone escapa daquela barreira.
+          </p>
+        </div>
+        <div class="cartao-membrana">
+          <h2 class="titulo-secao" style="font-size:1rem;">O que conta o Turno?</h2>
+          <p class="texto-corrido" style="font-size:0.92rem;">
+            Mostra a rodada atual da luta${luta ? ` (agora: <strong>Turno ${luta.t || 1}</strong>)` : ''}. A partir do <strong>Turno 6</strong>, se você não tiver usado <em>Telomerase Ativa</em>, começa o desgaste celular (−5% de vida por turno). Se chegar ao <strong>Turno 40</strong>, o corpo contém o clone.
+          </p>
+        </div>
+      `;
+    } else {
+      const instAtual = luta ? Math.round(luta.run.inst) : 10;
+      const chanceCrit = (instAtual / 2).toFixed(1).replace('.0', '').replace('.', ',');
+      dlgFichaTitulo.textContent = 'Barra de DNA (Erros)';
+      dlgFichaCorpo.innerHTML = `
+        <div class="cartao-membrana">
+          <h2 class="titulo-secao" style="font-size:1rem;">Instabilidade no DNA (${instAtual}%)</h2>
+          <p class="texto-corrido" style="font-size:0.92rem;">
+            Mede o acúmulo de <strong>mutações e quebras no DNA</strong> do clone (começa em 10%):
+          </p>
+          <p class="texto-corrido" style="font-size:0.9rem;">
+            • <strong>Vantagem evolutiva:</strong> dá chance de <strong>Acerto Crítico (1,5× dano)</strong> igual à metade do DNA (agora: <strong>${chanceCrit}%</strong> de chance).<br>
+            • <strong>Visibilidade imune (40%+):</strong> muitos erros geram proteínas estranhas e fazem a <em>Imunoterapia</em> bater 20% mais forte.<br>
+            • <strong>Colapso fatal (100%):</strong> se bater 100% no fim do turno, o clone não consegue dividir os cromossomos e sofre <strong>Catástrofe Mitótica</strong> (derrota imediata)!
+          </p>
+          <p class="aviso-fixo" style="margin:0;font-size:0.85rem;">
+            Golpes sem freio (+5%) e a Radioterapia (+5% a +12%) sobem o DNA. O item <strong>Reparo de DNA</strong> na Mochila reduz 25%.
+          </p>
+        </div>
+      `;
+    }
+    if (!dlgFicha.open) dlgFicha.showModal();
+  }
+
+  function abrirModalStatusAtivos(luta, destaqueId = null) {
+    const stInim = coletarStatusInimigo(luta);
+    const stJog = coletarStatusJogador(luta);
+    dlgFichaTitulo.textContent = 'Status Ativos na Luta';
+    const renderLista = (titulo, itens) => {
+      if (!itens.length) return '';
+      return `
+        <div class="cartao-membrana">
+          <h2 class="titulo-secao" style="font-size:0.98rem;">${escaparHtml(titulo)}</h2>
+          ${itens.map(s => `
+            <div style="padding:7px 8px;border-radius:6px;background:rgba(24,17,44,0.72);border-left:4px solid ${s.id === destaqueId ? 'var(--energia)' : s.tipo === 'buff' ? 'var(--terap-claro)' : 'var(--alerta)'};">
+              <div style="font-weight:700;font-size:0.9rem;color:${s.id === destaqueId ? 'var(--energia)' : 'var(--papel)'};">${escaparHtml(s.rotulo)} — ${escaparHtml(s.titulo)}</div>
+              <p class="texto-corrido" style="font-size:0.86rem;margin-top:3px;color:var(--tecido-creme);">${escaparHtml(s.desc)}</p>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    };
+    dlgFichaCorpo.innerHTML = `
+      ${renderLista(`Em ${luta.E.nome}`, stJog)}
+      ${renderLista(`Em ${luta.C.nome}`, stInim)}
+      ${(!stJog.length && !stInim.length) ? `<p class="texto-corrido">Nenhum status especial ativo neste momento.</p>` : ''}
+    `;
+    if (!dlgFicha.open) dlgFicha.showModal();
+  }
+
   function abrirModalAjudaLuta(luta) {
     const infoLuta = TX.lutas[luta.C.id] || {};
+    /* Aviso de próximo ataque desativado junto com a faixa "Vem aí" (mantido comentado caso queira reativar):
     const gAnuncio = luta.anuncio ? luta.C.golpes[luta.anuncio] : null;
     const descInim = luta.anuncio ? TX.golpesInimigosDescricao[luta.anuncio] : null;
+    */
     dlgFichaTitulo.textContent = 'Guia da Luta';
     dlgFichaCorpo.innerHTML = `
       <div class="cartao-membrana">
         <h2 class="titulo-secao" style="font-size:1rem;">${escaparHtml(luta.C.nome)}</h2>
         <p class="texto-corrido" style="font-size:0.9rem;color:var(--tecido-creme);">${escaparHtml(infoLuta.papelInimigo || '')}</p>
         <p class="aviso-fixo" style="margin:0;"><strong>Dica:</strong> ${escaparHtml(infoLuta.dica || '')}</p>
-        ${gAnuncio ? `
-          <div style="font-size:0.88rem;margin-top:4px;">
-            <strong style="color:var(--energia);">Próximo ataque — ${escaparHtml(descInim?.nomeCurto || gAnuncio.nome)}:</strong>
-            ${escaparHtml(descInim?.resumo || '')}
-            <div style="font-size:0.76rem;color:var(--tecido-creme);">Nome técnico: ${escaparHtml(gAnuncio.nome)}</div>
-          </div>
-        ` : ''}
       </div>
       <div class="cartao-membrana">
-        <h2 class="titulo-secao" style="font-size:1rem;">Seus golpes</h2>
+        <h2 class="titulo-secao" style="font-size:1rem;">Seus golpes e status</h2>
         ${luta.eq.map(g => {
           const G = D.golpes[g];
           const desc = TX.golpesDescricao[g] || {};
@@ -411,6 +753,11 @@ async function iniciarApp() {
               <span style="margin-left:auto;font-size:0.78rem;color:var(--energia);">⚡ ${luta.run.pp[g]}/${G.pp}</span>
             </div>
             <p class="texto-corrido" style="font-size:0.86rem;margin-top:2px;">${escaparHtml(desc.resumo || '')}</p>
+            ${desc.statusNome && desc.statusExplicacao ? `
+              <p class="texto-corrido" style="font-size:0.8rem;margin-top:3px;color:var(--tecido-creme);">
+                <strong style="color:var(--energia);">${escaparHtml(desc.statusNome)}:</strong> ${escaparHtml(desc.statusExplicacao)}
+              </p>
+            ` : ''}
           </div>`;
         }).join('')}
       </div>
@@ -495,6 +842,15 @@ async function iniciarApp() {
     animandoTurno = true;
     tocar('selecao');
 
+    hudVisual = {
+      hpP: gestor.luta.p.hp,
+      hpE: gestor.luta.e.hp,
+      inst: gestor.luta.run.inst,
+      t: (gestor.luta.t || 0) + 1,
+      statusInimigo: coletarStatusInimigo(gestor.luta),
+      statusJogador: coletarStatusJogador(gestor.luta)
+    };
+
     try {
       const res = gestor.executarAcaoCombate(acao);
       painel.querySelectorAll('button[data-golpe], #btn-mochila-luta').forEach(b => { b.disabled = true; });
@@ -503,9 +859,31 @@ async function iniciarApp() {
       await cena.reproduzirEventosTurno(res.eventos, gestor.luta, {
         velocidade2x: gestor.app.velocidade2x,
         nomeGolpeJogador: gId => nomeGolpeCurto(gId),
+        descGolpeJogador: gId => descAcaoJogador(gId),
         nomeGolpeInimigo: gId => nomeGolpeInimigoCurto(gestor.luta.C, gId),
+        descGolpeInimigo: gId => descAcaoInimigo(gId),
+        descItem: (itId, alvoG) => {
+          if (itId === 'glicose' && alvoG) return `Recarregou +5 de Energia em ${nomeGolpeCurto(alvoG)}!`;
+          return TX.itensDescricao[itId]?.resumo || '';
+        },
         onSom: s => tocar(s),
-        onHud: () => atualizarHudPalco(gestor.app, gestor.luta, gestor.clinico),
+        onProgressoHud: parcial => {
+          if (hudVisual) Object.assign(hudVisual, parcial);
+          atualizarHudPalco(gestor.app, gestor.luta, gestor.clinico);
+        },
+        onFimAnimacaoStatus: () => {
+          if (hudVisual) {
+            hudVisual.statusInimigo = coletarStatusInimigo(gestor.luta);
+            hudVisual.statusJogador = coletarStatusJogador(gestor.luta);
+          }
+        },
+        onHud: () => {
+          if (hudVisual) {
+            hudVisual.statusInimigo = coletarStatusInimigo(gestor.luta);
+            hudVisual.statusJogador = coletarStatusJogador(gestor.luta);
+          }
+          atualizarHudPalco(gestor.app, gestor.luta, gestor.clinico);
+        },
         onTexto: msg => escreverCaixaTexto(elTexto, msg, true)
       });
 
@@ -514,9 +892,10 @@ async function iniciarApp() {
       }
 
       if (res.encerrada) {
+        hudVisual = null;
         const msgFim = res.resultado.v ? TX.mensagensCombate.vitoria : TX.mensagensCombate.derrota;
         escreverCaixaTexto(elTexto, msgFim, true);
-        const pausaFim = (gestor.app.velocidade2x || reduzMovimento()) ? 240 : 700;
+        const pausaFim = (gestor.app.velocidade2x || reduzMovimento()) ? 240 : 650;
         await new Promise(r => setTimeout(r, pausaFim));
         animandoTurno = false;
         gestor.concluirLuta();
@@ -526,6 +905,7 @@ async function iniciarApp() {
       console.warn(err);
     }
 
+    hudVisual = null;
     animandoTurno = false;
     atualizarHudPalco(gestor.app, gestor.luta, gestor.clinico);
     renderizarTela(gestor.app, gestor.luta, gestor.clinico);
@@ -535,11 +915,12 @@ async function iniciarApp() {
   function obterMensagemCombateContextual(luta) {
     const infoL = TX.lutas[luta.C.id] || {};
 
-    // 1. Tutorial único da faixa "Vem aí" (1ª vez na Barreira 1)
+    /* 1. Tutorial único da faixa "Vem aí" (desativado junto com a faixa "Vem aí"; mantido comentado caso queira reativar):
     if (luta.ci === 0 && luta.t === 0 && !gestor.viuDica('tut_anuncio')) {
       gestor.marcarDicaVista('tut_anuncio');
       return infoL.tutorial[0];
     }
+    */
     // 2. Tutorial único quando recebe a primeira trava/redução (prioridade mesmo após ação inimiga!)
     if ((luta.p.debA > 0 || luta.p.preso) && luta.eq.includes('freio') && !gestor.viuDica('tut_freio')) {
       gestor.marcarDicaVista('tut_freio');
@@ -692,30 +1073,41 @@ async function iniciarApp() {
       const semEnergia = leg.length === 0;
       const msgTurno = obterMensagemCombateContextual(luta);
       const totalItens = Object.values(luta.run.itens).reduce((s, n) => s + (n || 0), 0);
+      const descNec = TX.golpesDescricao.necrose;
 
       painel.innerHTML = `
-        <button type="button" class="faixa-anuncio" id="btn-faixa-anuncio" aria-label="Próximo ataque inimigo (toque para detalhes)">
+        ${/* Aviso "Vem aí" desativado (para reativar, descomente este bloco e o listener #btn-faixa-anuncio abaixo):
+        `<button type="button" class="faixa-anuncio" id="btn-faixa-anuncio" aria-label="Próximo ataque inimigo (toque para detalhes)">
           <div>
             <div class="faixa-anuncio-titulo">! Vem aí: ${escaparHtml(dAnuncio?.nomeCurto || gAnuncio?.nome || '–')}</div>
             <div class="faixa-anuncio-detalhe">${escaparHtml(dAnuncio?.resumo || '')}</div>
           </div>
           <span style="font-size:0.8rem;color:var(--energia);font-weight:700;">?</span>
-        </button>
+        </button>`
+        */ ''}
 
         <div class="caixa-texto" id="caixa-texto-combate" role="region" aria-label="Mensagem do turno"></div>
 
         <div class="grade-golpes" role="group" aria-label="Seus golpes">
           ${semEnergia ? `
-            <button type="button" class="btn-golpe necrose" data-golpe="necrose">
-              <div class="golpe-topo">
-                ${iconeGolpeHtml('necrose')}
-                <span class="golpe-nome">${escaparHtml(TX.golpesDescricao.necrose.nomeCurto)}</span>
+            <div class="cartao-golpe-wrap necrose">
+              <button type="button" class="btn-golpe necrose" data-golpe="necrose">
+                <div class="golpe-topo">
+                  ${iconeGolpeHtml('necrose')}
+                  <span class="golpe-nome">${escaparHtml(descNec.nomeCurto)}</span>
+                </div>
+                <div class="golpe-meta">
+                  <span>${escaparHtml(descNec.danoRotulo || 'Dano 30')}</span>
+                  <span class="golpe-pp-badge">Emergência</span>
+                </div>
+              </button>
+              <div class="golpe-rodape-info">
+                <button type="button" class="chip-status-duvida" data-info-status="necrose" aria-label="O que significa ${escaparHtml(descNec.statusNome)}?">
+                  <span>${escaparHtml(descNec.statusNome)}</span>
+                  <span class="bolinha-interrogacao" aria-hidden="true">?</span>
+                </button>
               </div>
-              <div class="golpe-meta">
-                <span>${escaparHtml(TX.golpesDescricao.necrose.tag)}</span>
-                <span class="golpe-pp-badge">Emergência</span>
-              </div>
-            </button>
+            </div>
           ` : luta.eq.map(g => {
             const G = D.golpes[g];
             const descG = TX.golpesDescricao[g] || {};
@@ -725,18 +1117,26 @@ async function iniciarApp() {
             if (bloq === 'selado') rotuloBloq = `Trancado (${luta.p.sel[g]}t)`;
             else if (bloq === 'sem_pp') rotuloBloq = 'Sem Energia';
             return `
-              <button type="button" class="btn-golpe ${bloq ? 'bloqueado' : ''}" data-golpe="${g}" ${bloq ? 'disabled' : ''}>
-                <div class="golpe-topo">
-                  ${iconeGolpeHtml(g)}
-                  <span class="golpe-nome">${escaparHtml(descG.nomeCurto || G.nome)}</span>
+              <div class="cartao-golpe-wrap ${bloq ? 'bloqueado' : ''}">
+                <button type="button" class="btn-golpe ${bloq ? 'bloqueado' : ''}" data-golpe="${g}" ${bloq ? 'disabled' : ''}>
+                  <div class="golpe-topo">
+                    ${iconeGolpeHtml(g)}
+                    <span class="golpe-nome">${escaparHtml(descG.nomeCurto || G.nome)}</span>
+                  </div>
+                  <div class="golpe-meta">
+                    <span>${escaparHtml(descG.danoRotulo || '')}</span>
+                    ${rotuloBloq
+                      ? `<span class="golpe-motivo-bloqueio">${escaparHtml(rotuloBloq)}</span>`
+                      : `<span class="golpe-pp-badge">⚡ ${ppAtual}/${G.pp}</span>`}
+                  </div>
+                </button>
+                <div class="golpe-rodape-info">
+                  <button type="button" class="chip-status-duvida" data-info-status="${g}" aria-label="O que significa ${escaparHtml(descG.statusNome || descG.nomeCurto || G.nome)}?">
+                    <span>${escaparHtml(descG.statusNome || descG.tag || '')}</span>
+                    <span class="bolinha-interrogacao" aria-hidden="true">?</span>
+                  </button>
                 </div>
-                <div class="golpe-meta">
-                  <span>${escaparHtml(descG.tag || '')}</span>
-                  ${rotuloBloq
-                    ? `<span class="golpe-motivo-bloqueio">${escaparHtml(rotuloBloq)}</span>`
-                    : `<span class="golpe-pp-badge">⚡ ${ppAtual}/${G.pp}</span>`}
-                </div>
-              </button>
+              </div>
             `;
           }).join('')}
         </div>
@@ -761,9 +1161,19 @@ async function iniciarApp() {
         }
       });
 
-      painel.querySelector('#btn-faixa-anuncio').addEventListener('click', () => {
+      /* Listener da faixa "Vem aí" comentado caso queira reativar:
+      painel.querySelector('#btn-faixa-anuncio')?.addEventListener('click', () => {
         tocar('selecao');
         abrirModalAjudaLuta(luta);
+      });
+      */
+
+      painel.querySelectorAll('[data-info-status]').forEach(btn => {
+        btn.addEventListener('click', ev => {
+          ev.stopPropagation();
+          tocar('selecao');
+          abrirModalGolpe(btn.dataset.infoStatus, true);
+        });
       });
 
       painel.querySelectorAll('button[data-golpe]').forEach(btn => {
@@ -1008,12 +1418,27 @@ async function iniciarApp() {
               `;
             }).join('')}
           </div>
-          <div class="aviso-fixo" style="margin:0;font-size:0.84rem;">
-            <strong>${escaparHtml(descFoco.nomeCurto || '')}:</strong> ${escaparHtml(descFoco.resumo || '')}
+          <div class="aviso-fixo" style="margin:0;font-size:0.84rem;display:flex;flex-direction:column;gap:5px;">
+            <div>
+              <strong>${escaparHtml(descFoco.nomeCurto || '')}:</strong> ${escaparHtml(descFoco.resumo || '')}
+            </div>
+            ${descFoco.statusNome ? `
+              <div>
+                <button type="button" class="chip-status-duvida" id="btn-prep-status-duvida" aria-label="O que significa ${escaparHtml(descFoco.statusNome)}?">
+                  <span>Status: ${escaparHtml(descFoco.statusNome)}</span>
+                  <span class="bolinha-interrogacao" aria-hidden="true">?</span>
+                </button>
+              </div>
+            ` : ''}
           </div>
           <button type="button" class="btn-primario" id="btn-confirmar-prep">Ir para o Mapa</button>
         </div>
       `;
+
+      painel.querySelector('#btn-prep-status-duvida')?.addEventListener('click', () => {
+        tocar('selecao');
+        abrirModalGolpe(golpeInspecionadoPrep, true);
+      });
 
       painel.querySelectorAll('[data-toggle-golpe]').forEach(btn => {
         btn.addEventListener('click', () => {

@@ -1,5 +1,5 @@
-// Service Worker v2 com atualização imediata em localhost e cache offline completo (Parte I).
-const CACHE_NAME = 'oncomon-cache-v2';
+// Service Worker v3 com atualização imediata em localhost e cache offline completo (Parte I).
+const CACHE_NAME = 'oncomon-cache-v3';
 
 const ARQUIVOS_ESSENCIAIS = [
   './',
