@@ -21,7 +21,7 @@ const LISTA_IMAGENS = {
   chefe_b4: './arte/sp_chefe_b4.png',
   chefe_b5: './arte/sp_chefe_b5.png',
   chefe_b6: './arte/sp_chefe_b6.png',
-  ...Object.fromEntries(['colon', 'pulmao', 'pele'].flatMap(t => ['frente', 'costas'].map(l => [`clone_${t}_${l}`, `./arte/sp_clone_${t}_${l}.png`]))),
+  ...Object.fromEntries(['colon', 'mama', 'pulmao', 'pele', 'glia'].flatMap(t => ['frente', 'costas'].map(l => [`clone_${t}_${l}`, `./arte/sp_clone_${t}_${l}.png`]))),
   macrofago_m1: './arte/sp_macrofago_m1.png',
   macrofago_tam: './arte/sp_macrofago_tam.png',
   parp: './arte/sp_parp.png',
@@ -47,6 +47,7 @@ const LISTA_IMAGENS = {
   bg_b5: './arte/bg_b5.png',
   bg_b6: './arte/bg_b6.png',
   bg_vaso: './arte/bg_vaso.png',
+  bg_fibras: './arte/bg_fibras.png',
   ...Object.fromEntries([1, 2, 3, 4].map(i => [`inter_${i}`, `./arte/inter_${i}.png`])),
   bg_clinico: './arte/bg_clinico.png',
 
@@ -369,441 +370,91 @@ export class RenderizadorCena {
     });
   }
 
-  async reproduzirEventosTurno(eventos, luta, opcoes = {}) {
+  // paginas: [{ texto, eventos }] de narracao.js. O texto entra, a animação toca e a setinha espera o jogador.
+  async reproduzirEventosTurno(paginas, luta, opcoes = {}) {
     const rapido = opcoes.velocidade2x || reduzMovimento();
-    const fator = rapido ? 0.25 : 1;
-    const fatorLeitura = rapido ? 0.45 : 1;
-    const esperar = ms => new Promise(r => setTimeout(r, Math.max(20, ms * fator)));
-    const ler = ms => new Promise(r => setTimeout(r, Math.max(80, ms * fatorLeitura)));
-    // Narração estilo Pokémon: a UI devolve o texto de cada evento (ou null para não narrar)
-    const narrar = async (ev, ms = 820) => {
-      const texto = opcoes.textoDe?.(ev);
-      if (!texto) return false;
-      opcoes.onTexto?.(texto);
-      await ler(ms);
-      return true;
-    };
-    const mapaFx = {
-      fisico: 'inimigo_fisico',
-      nk: 'inimigo_nk',
-      t: 'inimigo_t',
-      ambiente: 'inimigo_ambiente',
-      quimio: 'inimigo_quimio',
-      radio: 'inimigo_radio',
-      alvo: 'inimigo_alvo'
-    };
-
-    for (const ev of eventos) {
-      if (ev.tipo === 'golpe_jogador') {
-        const texto = opcoes.textoDe?.(ev);
-        if (texto) opcoes.onTexto?.(texto);
-        const alvoFx = ['sinal', 'apoptose', 'telomerase', 'vasos', 'pdl1', 'plasticidade'].includes(ev.golpe)
-          ? 'jogador'
-          : 'inimigo';
-        await ler(380);
-        const promAtk = this.animarAtaquePersonagem('jogador', esperar);
-        await esperar(140);
-        opcoes.onSom?.(`golpe_${ev.golpe}`);
-        this.dispararEfeito(ev.golpe, alvoFx, 440);
-        await promAtk;
-        await ler(620);
-      } else if (ev.tipo === 'item_usado') {
-        const texto = opcoes.textoDe?.(ev);
-        if (texto) opcoes.onTexto?.(texto);
-        this.dispararEfeito('telomerase', 'jogador', 380);
-        opcoes.onSom?.('item');
-        opcoes.onHud?.();
-        await ler(1000);
-      } else if (ev.tipo === 'golpe_inimigo') {
-        const texto = opcoes.textoDe?.(ev);
-        if (texto) opcoes.onTexto?.(texto);
-        await ler(380);
-        const promAtk = this.animarAtaquePersonagem('inimigo', esperar);
-        await esperar(140);
-        opcoes.onSom?.(`inimigo_${ev.golpe}`);
-        this.dispararEfeito(mapaFx[ev.classe] || 'inimigo_fisico', 'jogador', 440);
-        await promAtk;
-        await ler(620);
-      } else if (ev.tipo === 'erro') {
-        opcoes.onSom?.('erro');
-        await narrar(ev, 700);
-      } else if (ev.tipo === 'dano') {
-        if (ev.critico) {
-          this.dispararEfeito('critico', ev.alvo, 420);
-          opcoes.onSom?.('critico');
-        } else {
-          opcoes.onSom?.('acerto');
-        }
-        if (ev.alvo === 'inimigo') {
-          this.offsetInimigo.x = 3;
-          this.offsetInimigo.piscar = rapido ? 120 : 400;
-        } else {
-          this.offsetPlayer.x = -3;
-          this.offsetPlayer.piscar = rapido ? 120 : 400;
-        }
-        opcoes.onHud?.();
-        await esperar(400);
-        this.offsetInimigo.x = 0;
-        this.offsetPlayer.x = 0;
-        await narrar(ev, 650);
-      } else if (ev.tipo === 'sobreviveu_apoptose') {
-        opcoes.onSom?.('buff');
-        opcoes.onHud?.();
-        await narrar(ev, 900);
-      } else if (ev.tipo === 'efeito_jogador') {
-        opcoes.onHud?.();
-        if (ev.efeito === 'telomerase' || ev.efeito === 'vasos') {
-          opcoes.onSom?.('cura');
-        } else if (ev.efeito === 'pdl1_anulado' || (ev.efeito === 'sobrevive' && ev.jaUsado)) {
-          opcoes.onSom?.('debuff');
-        } else if (ev.efeito !== 'recuo') {
-          opcoes.onSom?.('buff');
-        }
-        await narrar(ev);
-      } else if (ev.tipo === 'efeito_inimigo') {
-        opcoes.onHud?.();
-        if (ev.efeito === 'cura') {
-          opcoes.onSom?.('cura');
-        } else if (['foco', 'marca', 'potencializado'].includes(ev.efeito)) {
-          opcoes.onSom?.('alarme');
-        } else if (ev.efeito === 'bloqueado_imunidade') {
-          opcoes.onSom?.('buff');
-        } else if (ev.efeito !== 'cura_esgotada') {
-          opcoes.onSom?.('debuff');
-        }
-        await narrar(ev);
-      } else if (ev.tipo === 'fim_turno_nk_mhc') {
-        opcoes.onSom?.('inimigo_perforina');
-        this.dispararEfeito('inimigo_nk', 'jogador', 440);
-        await narrar(ev, 800);
-      } else if (ev.tipo.startsWith('fim_turno_')) {
-        opcoes.onHud?.();
-        await narrar(ev, 700);
-      } else if (ev.tipo === 'catastrofe') {
-        opcoes.onSom?.('catastrofe');
-        this.dispararEfeito('critico', 'jogador', 800);
-        opcoes.onHud?.();
-        opcoes.onTexto?.(opcoes.textoDe?.(ev) || '100% de erros no DNA: colapso na divisão!');
-        await esperar(850);
-      }
+    const esperar = ms => new Promise(r => setTimeout(r, Math.max(20, ms * (rapido ? 0.25 : 1))));
+    for (const pagina of paginas) {
+      if (pagina.texto) opcoes.onTexto?.(pagina.texto);
+      for (const ev of pagina.eventos) await this.animarEvento(ev, luta, opcoes, esperar, rapido);
+      if (pagina.texto) await opcoes.aguardarClique?.();
     }
     opcoes.onHud?.();
   }
 
-  // ==================== ANIMAÇÕES DE MORTE ====================
-  // alvo: 'inimigo' (tipo = id do chefe) | 'jogador' (tipo = 'apoptose' | 'necrose')
-  animarMorte(alvo, tipo, opcoes = {}) {
-    const semMov = reduzMovimento();
-    const dur = semMov ? 700 : opcoes.velocidade2x ? 1200 : 2000;
-    this.morte = { alvo, tipo, inicio: performance.now(), dur };
-    if (alvo === 'inimigo') {
-      this.offsetInimigo = { x: 0, y: 0, piscar: 0 };
-    } else {
-      this.offsetPlayer = { x: 0, y: 0, piscar: 0 };
-    }
-    opcoes.onSom?.(`morte_${tipo}`);
-    return new Promise(resolve => {
-      setTimeout(() => {
-        if (alvo === 'inimigo') this.inimigoMorto = tipo;
-        else this.jogadorMorto = tipo;
-        this.morte = null;
-        resolve();
-      }, dur + 60);
-    });
-  }
-
-  progressoMorte(alvo, agora) {
-    if (this.morte && this.morte.alvo === alvo) {
-      return Math.min(1, (agora - this.morte.inicio) / this.morte.dur);
-    }
-    return null;
-  }
-
-  // Copia 1 quadro do sprite para o canvas auxiliar 64x64 (opcionalmente tingido)
-  prepararQuadro(chave, quadro = 0, cor = null, intensidade = 0) {
-    const img = this.imgs[chave];
-    if (!img || !this.offCtx) return null;
-    const o = this.offCtx;
-    const totalQuadros = Math.max(1, Math.floor(img.width / 64));
-    const q = ((quadro % totalQuadros) + totalQuadros) % totalQuadros;
-    o.globalCompositeOperation = 'source-over';
-    o.globalAlpha = 1;
-    o.clearRect(0, 0, 64, 64);
-    o.drawImage(img, q * 64, 0, 64, 64, 0, 0, 64, 64);
-    if (cor && intensidade > 0) {
-      o.globalCompositeOperation = 'source-atop';
-      o.globalAlpha = Math.min(1, intensidade);
-      o.fillStyle = cor;
-      o.fillRect(0, 0, 64, 64);
-      o.globalCompositeOperation = 'source-over';
-      o.globalAlpha = 1;
-    }
-    return this.off;
-  }
-
-  circuloPixel(cx, cy, r, cor) {
-    const c = this.ctx;
-    c.fillStyle = cor;
-    const rr = Math.max(1, Math.round(r));
-    for (let dy = -rr; dy <= rr; dy++) {
-      const meia = Math.round(Math.sqrt(rr * rr - dy * dy));
-      c.fillRect(Math.round(cx - meia), Math.round(cy + dy), meia * 2 || 1, 1);
-    }
-  }
-
-  desenharMorteChefe(idChefe, p, x, y) {
-    const c = this.ctx;
-    const h = i => {
-      const v = Math.sin(i * 127.1 + 311.7) * 43758.5453;
-      return v - Math.floor(v);
-    };
-    const chave = `chefe_${idChefe}`;
-    const ease = t => t * t;
-
-    if (idChefe === 'b1') {
-      // Barreira Epitelial: a parede de células desmorona em blocos
-      const flash = p < 0.15 ? (1 - p / 0.15) * 0.7 : 0;
-      const src = this.prepararQuadro(chave, 0, '#FFF7E6', flash);
-      if (!src) return;
-      const tremor = p < 0.2 ? Math.round(Math.sin(p * 220) * 2) : 0;
-      for (let by = 0; by < 8; by++) {
-        for (let bx = 0; bx < 8; bx++) {
-          const i = by * 8 + bx;
-          const atraso = 0.15 + (7 - by) * 0.05 + h(i) * 0.25;
-          const t = Math.max(0, Math.min(1, (p - atraso) / 0.45));
-          if (t >= 1) continue;
-          c.globalAlpha = 1 - t * 0.9;
-          c.drawImage(src, bx * 8, by * 8, 8, 8, x + bx * 8 + tremor + Math.round((h(i + 9) - 0.5) * 10 * t), y + by * 8 + Math.round(ease(t) * 70), 8, 8);
-        }
-      }
-      c.globalAlpha = 1;
-    } else if (idChefe === 'b2') {
-      // Célula NK: dissolve em faíscas que sobem
-      const src = this.prepararQuadro(chave, 0, '#BFF6FF', p * 0.6);
-      if (!src) return;
-      for (let by = 0; by < 16; by++) {
-        for (let bx = 0; bx < 16; bx++) {
-          const i = by * 16 + bx;
-          const limiar = h(i) * 0.75;
-          if (p < limiar) {
-            c.drawImage(src, bx * 4, by * 4, 4, 4, x + bx * 4, y + by * 4, 4, 4);
-          } else {
-            const t = Math.min(1, (p - limiar) / 0.25);
-            if (t < 1 && h(i + 3) > 0.55) {
-              c.globalAlpha = 1 - t;
-              c.fillStyle = h(i + 5) > 0.5 ? '#BFF6FF' : '#FFF7E6';
-              c.fillRect(Math.round(x + bx * 4 + 1 + Math.sin(i + t * 6) * 3), Math.round(y + by * 4 - t * 22), 2, 2);
-              c.globalAlpha = 1;
-            }
-          }
-        }
-      }
-    } else if (idChefe === 'b3') {
-      // Linfócito T: exausto, murcha e achata até sumir
-      const src = this.prepararQuadro(chave, 0, '#6B6B80', Math.min(0.75, p * 1.1));
-      if (!src) return;
-      const e = ease(p);
-      const alt = Math.max(2, Math.round(64 * (1 - e * 0.94)));
-      const larg = Math.round(64 * (1 + e * 0.45));
-      c.globalAlpha = p > 0.75 ? 1 - (p - 0.75) / 0.25 : 1;
-      c.drawImage(src, 0, 0, 64, 64, x + 32 - larg / 2, y + 64 - alt, larg, alt);
-      c.globalAlpha = 1;
-      if (p > 0.55) {
-        const t = (p - 0.55) / 0.45;
-        c.fillStyle = '#C7BDC9';
-        for (let i = 0; i < 6; i++) {
-          c.globalAlpha = Math.max(0, 1 - t);
-          c.fillRect(Math.round(x + 8 + i * 9 + (i % 2 ? t * 6 : -t * 6)), Math.round(y + 60 - t * 10 - (i % 3) * 2), 3, 2);
-        }
-        c.globalAlpha = 1;
-      }
-    } else if (idChefe === 'b4') {
-      // Zona de Hipóxia: a névoa se desfaz em ondas e bolhas de oxigênio sobem
-      const src = this.prepararQuadro(chave, 0, '#8EC5F2', p * 0.5);
-      if (!src) return;
-      c.globalAlpha = Math.max(0, 1 - p * 1.1);
-      for (let row = 0; row < 32; row++) {
-        const off = Math.round(Math.sin(row * 0.55 + p * 22) * p * 16);
-        c.drawImage(src, 0, row * 2, 64, 2, x + off, y + row * 2, 64, 2);
-      }
-      c.globalAlpha = 1;
-      for (let i = 0; i < 10; i++) {
-        const t = (p * 1.3 + h(i)) % 1;
-        const bx = x + 6 + h(i + 2) * 52;
-        const byy = y + 64 - t * 70;
-        c.globalAlpha = Math.max(0, 1 - t) * Math.min(1, p * 3);
-        c.strokeStyle = '#FFF7E6';
-        c.lineWidth = 1;
-        c.strokeRect(Math.round(bx), Math.round(byy), 3, 3);
-      }
-      c.globalAlpha = 1;
-    } else if (idChefe === 't1') {
-      // Quimioterapia: o remédio escorre e pinga até acabar
-      const src = this.prepararQuadro(chave, 0, '#7CD14A', Math.min(0.7, p * 1.4));
-      if (!src) return;
-      for (let col = 0; col < 32; col++) {
-        const atraso = h(col) * 0.45;
-        const t = Math.max(0, Math.min(1, (p - atraso) / 0.5));
-        if (t >= 1) continue;
-        const dy = Math.round(ease(t) * 64);
-        c.globalAlpha = 1 - t;
-        c.drawImage(src, col * 2, 0, 2, 64, x + col * 2, y + dy, 2, 64);
-        if (t > 0.05) {
-          c.fillStyle = '#7CD14A';
-          c.fillRect(x + col * 2, Math.round(y + 64 + dy + t * 10), 2, 3);
-        }
-      }
-      c.globalAlpha = 1;
-    } else if (idChefe === 't2') {
-      // Radioterapia: o feixe "desliga" como uma TV antiga
-      if (p < 0.2) {
-        const src = this.prepararQuadro(chave, 0, '#FFFFFF', p / 0.2);
-        if (src) c.drawImage(src, 0, 0, 64, 64, x, y, 64, 64);
-      } else if (p < 0.55) {
-        const src = this.prepararQuadro(chave, 0, '#FFFFFF', 0.85);
-        const alt = Math.max(2, Math.round(64 * (1 - (p - 0.2) / 0.35)));
-        if (src) c.drawImage(src, 0, 0, 64, 64, x, y + 32 - alt / 2, 64, alt);
-      } else if (p < 0.85) {
-        const larg = Math.max(2, Math.round(70 * (1 - (p - 0.55) / 0.3)));
-        c.fillStyle = '#FFFFFF';
-        c.fillRect(Math.round(x + 32 - larg / 2), y + 31, larg, 2);
-      } else {
-        c.globalAlpha = 1 - (p - 0.85) / 0.15;
-        c.fillStyle = '#FFFFFF';
-        c.fillRect(x + 31, y + 31, 2, 2);
-        c.globalAlpha = 1;
-      }
-    } else if (idChefe === 't3') {
-      // Imunoterapia: o anticorpo estilhaça em pedaços
-      const flash = p < 0.12 ? p / 0.12 : Math.max(0, 0.6 - (p - 0.12) * 2);
-      const src = this.prepararQuadro(chave, 0, '#FFF7E6', flash);
-      if (!src) return;
-      const t = Math.max(0, (p - 0.12) / 0.88);
-      for (let by = 0; by < 8; by++) {
-        for (let bx = 0; bx < 8; bx++) {
-          const i = by * 8 + bx;
-          const vx = ((bx - 3.5) / 3.5) * (22 + h(i) * 34);
-          const vy = ((by - 3.5) / 3.5) * (18 + h(i + 7) * 26) - 14;
-          const px = x + bx * 8 + vx * t;
-          const py = y + by * 8 + vy * t + 46 * t * t;
-          c.globalAlpha = Math.max(0, 1 - t * 1.1);
-          const tam = Math.max(2, Math.round(8 * (1 - t * 0.5)));
-          c.drawImage(src, bx * 8, by * 8, 8, 8, Math.round(px), Math.round(py), tam, tam);
-        }
-      }
-      c.globalAlpha = 1;
-    } else if (idChefe === 't4') {
-      // Terapia-Alvo: a chave molecular gira, encolhe e some num brilho
-      const src = this.prepararQuadro(chave, 0, '#F6D84A', Math.min(0.6, p));
-      if (!src) return;
-      if (p < 0.88) {
-        const esc = Math.max(0.02, 1 - ease(p / 0.88));
-        c.save();
-        c.translate(x + 32, y + 32);
-        c.rotate(ease(p) * Math.PI * 10);
-        c.drawImage(src, 0, 0, 64, 64, -32 * esc, -32 * esc, 64 * esc, 64 * esc);
-        c.restore();
-      }
-      if (p > 0.8) {
-        const t = (p - 0.8) / 0.2;
-        c.fillStyle = '#F6D84A';
-        c.globalAlpha = 1 - t;
-        for (let a = 0; a < 8; a++) {
-          const ang = (a / 8) * Math.PI * 2;
-          c.fillRect(Math.round(x + 32 + Math.cos(ang) * t * 26), Math.round(y + 32 + Math.sin(ang) * t * 26), 2, 2);
-        }
-        c.globalAlpha = 1;
-      }
-    } else {
-      const src = this.prepararQuadro(chave, 0);
-      if (!src) return;
-      c.globalAlpha = 1 - p;
-      c.drawImage(src, 0, 0, 64, 64, x, y, 64, 64);
-      c.globalAlpha = 1;
-    }
-  }
-
-  desenharMorteClone(chave, tipo, p, x, y, tam = 66) {
-    const c = this.ctx;
-    const cx = x + tam / 2;
-    const cy = y + tam / 2 + 4;
-    const h = i => {
-      const v = Math.sin(i * 91.7 + 17.3) * 43758.5453;
-      return v - Math.floor(v);
-    };
-
-    if (tipo === 'necrose') {
-      // Necrose: a célula incha e se rompe, derramando o conteúdo
-      if (p < 0.6) {
-        const t = p / 0.6;
-        const src = this.prepararQuadro(chave, 0, '#E8483F', t * 0.45);
-        if (!src) return;
-        const esc = 1 + t * 0.35 + Math.sin(t * 40) * 0.02 * t;
-        c.drawImage(src, 0, 0, 64, 64, cx - (tam * esc) / 2, cy - 4 - (tam * esc) / 2, tam * esc, tam * esc);
-      } else {
-        const t = (p - 0.6) / 0.4;
-        c.globalAlpha = 0.75;
-        this.circuloPixel(cx, y + tam - 6, 10 + t * 10, '#5C1A4A');
-        c.globalAlpha = 1;
-        for (let i = 0; i < 16; i++) {
-          const ang = h(i) * Math.PI * 2;
-          const dist = t * (18 + h(i + 4) * 22);
-          c.globalAlpha = Math.max(0.25, 1 - t);
-          c.fillStyle = i % 2 ? '#E0559A' : '#F6D84A';
-          c.fillRect(Math.round(cx + Math.cos(ang) * dist), Math.round(cy + Math.sin(ang) * dist * 0.7 + t * t * 12), 2, 2);
-        }
-        c.globalAlpha = 1;
-      }
-      return;
-    }
-
-    // Apoptose (morte celular programada): encolhe, forma "bolhas" na membrana e
-    // se fragmenta em pequenos corpos apoptóticos, sem derramar o conteúdo.
-    if (p < 0.3) {
-      const t = p / 0.3;
-      const src = this.prepararQuadro(chave, 0, '#3A2050', t * 0.35);
-      if (!src) return;
-      const esc = 1 - t * 0.25;
-      c.drawImage(src, 0, 0, 64, 64, cx - (tam * esc) / 2, cy - 4 - (tam * esc) / 2, tam * esc, tam * esc);
-    } else if (p < 0.68) {
-      const t = (p - 0.3) / 0.38;
-      const src = this.prepararQuadro(chave, 0, '#3A2050', 0.35 + t * 0.2);
-      if (!src) return;
-      const sx = 0.75 + Math.sin(t * 26) * 0.04;
-      const sy = 0.75 + Math.cos(t * 26) * 0.04;
-      c.drawImage(src, 0, 0, 64, 64, cx - (tam * sx) / 2, cy - 4 - (tam * sy) / 2, tam * sx, tam * sy);
-      for (let i = 0; i < 7; i++) {
-        const ang = (i / 7) * Math.PI * 2 + 0.4;
-        const raio = 18 + t * 8 + Math.sin(t * 18 + i) * 1.5;
-        const r = 2 + t * 3 * (0.6 + h(i) * 0.6);
-        const bx = cx + Math.cos(ang) * raio;
-        const byy = cy - 4 + Math.sin(ang) * raio * 0.85;
-        this.circuloPixel(bx, byy, r + 1, '#E0559A');
-        this.circuloPixel(bx, byy, r, '#F7A6C8');
-      }
-    } else {
-      const t = (p - 0.68) / 0.32;
-      if (t < 0.4) {
-        const src = this.prepararQuadro(chave, 0, '#3A2050', 0.6);
-        if (src) {
-          c.globalAlpha = 1 - t / 0.4;
-          c.drawImage(src, 0, 0, 64, 64, cx - tam * 0.37, cy - 4 - tam * 0.37, tam * 0.74, tam * 0.74);
-          c.globalAlpha = 1;
-        }
-      }
-      for (let i = 0; i < 8; i++) {
-        const ang = (i / 8) * Math.PI * 2 + h(i) * 0.6;
-        const dist = 6 + t * (14 + h(i + 2) * 10);
-        const r = 3 + h(i + 6) * 2.5;
-        const bx = cx + Math.cos(ang) * dist;
-        const byy = cy - 2 + Math.sin(ang) * dist * 0.6 + t * 8;
-        c.globalAlpha = 1 - t * 0.6;
-        this.circuloPixel(bx, byy, r + 1, '#B23A7A');
-        this.circuloPixel(bx, byy, r, '#F7A6C8');
-        c.fillStyle = '#5C1A4A';
-        c.fillRect(Math.round(bx - 1), Math.round(byy - 1), 2, 2);
-      }
-      c.globalAlpha = 1;
+  async animarEvento(ev, luta, opcoes, esperar, rapido) {
+    const som = s => opcoes.onSom?.(s);
+    const hud = p => opcoes.onProgressoHud?.(p);
+    if (ev.tipo === 'turno_inicio') {
+      hud({ t: ev.turno });
+    } else if (ev.tipo === 'golpe_jogador') {
+      hud({ inst: ev.inst });
+      const alvoFx = ['sinal', 'apoptose', 'telomerase', 'vasos', 'pdl1', 'plasticidade'].includes(ev.golpe) ? 'jogador' : 'inimigo';
+      const atk = this.animarAtaquePersonagem('jogador', esperar);
+      await esperar(140);
+      som(`golpe_${ev.golpe}`);
+      this.dispararEfeito(ev.golpe, alvoFx, 440);
+      await atk;
+    } else if (ev.tipo === 'golpe_inimigo') {
+      const fx = { fisico: 'inimigo_fisico', nk: 'inimigo_nk', t: 'inimigo_t', ambiente: 'inimigo_ambiente' };
+      const atk = this.animarAtaquePersonagem('inimigo', esperar);
+      await esperar(140);
+      som(`inimigo_${ev.golpe}`);
+      this.dispararEfeito(fx[ev.classe] || 'inimigo_fisico', 'jogador', 440);
+      await atk;
+    } else if (ev.tipo === 'cura') {
+      som('cura');
+      hud({ hpP: ev.hpRestante });
+    } else if (ev.tipo === 'item_usado') {
+      this.dispararEfeito('telomerase', 'jogador', 380);
+      som('item');
+      hud({ hpP: ev.hp, inst: ev.inst });
+    } else if (ev.tipo === 'erro') {
+      som('erro');
+    } else if (ev.tipo === 'dano') {
+      if (ev.critico) this.dispararEfeito('critico', ev.alvo, 420);
+      som(ev.critico ? 'critico' : 'acerto');
+      const noInimigo = ev.alvo === 'inimigo';
+      const off = noInimigo ? this.offsetInimigo : this.offsetPlayer;
+      off.x = noInimigo ? 3 : -3;
+      off.piscar = rapido ? 120 : 400;
+      hud(noInimigo ? { hpE: ev.hpRestante } : { hpP: ev.hpRestante });
+      await esperar(360);
+      off.x = 0;
+    } else if (ev.tipo === 'sobreviveu_apoptose') {
+      som('buff');
+      hud({ hpP: ev.hp });
+    } else if (ev.tipo === 'efeito_jogador') {
+      if (ev.hpRestante !== undefined) hud({ hpP: ev.hpRestante });
+      if (ev.efeito === 'telomerase' || ev.efeito === 'vasos') som('cura');
+      else som(ev.efeito === 'recuo' || ev.jaUsado ? 'debuff' : 'buff');
+    } else if (ev.tipo === 'efeito_inimigo') {
+      if (ev.hpRestante !== undefined) hud({ hpE: ev.hpRestante });
+      if (ev.inst !== undefined) hud({ inst: ev.inst });
+      if (ev.efeito === 'cura') som('cura');
+      else if (['foco', 'marca', 'potencializado'].includes(ev.efeito)) som('alarme');
+      else if (ev.efeito === 'bloqueado_imunidade') som('buff');
+      else if (ev.efeito !== 'cura_esgotada') som('debuff');
+    } else if (ev.tipo === 'fim_turno_acidose') {
+      som('acerto');
+      hud({ hpE: ev.hpInimigo });
+    } else if (ev.tipo === 'fim_turno_nk_mhc') {
+      som('inimigo_perforina');
+      this.dispararEfeito('inimigo_nk', 'jogador', 440);
+      await esperar(440);
+    } else if (ev.tipo.startsWith('fim_turno_')) {
+      som(ev.tipo === 'fim_turno_cura_senescentes' ? 'cura' : 'debuff');
+      hud({ hpP: ev.hpRestante });
+    } else if (ev.tipo === 'catastrofe') {
+      som('catastrofe');
+      this.dispararEfeito('critico', 'jogador', 720);
+      hud({ inst: ev.inst });
+    } else if (ev.tipo === 'fim_luta') {
+      opcoes.onHud?.();
+      const estilo = ev.v ? luta.C.id : ev.subcausa === 'necrose' ? 'necrose' : ev.causa === 'catastrofe' ? 'catastrofe' : 'apoptose';
+      som(`morte_${estilo}`);
+      await this.animarMorte(ev.v ? 'inimigo' : 'jogador', estilo, rapido ? 550 : ev.v ? 1250 : 1400);
+      som(ev.v ? 'vitoria' : 'derrota');
     }
   }
 
@@ -1440,7 +1091,7 @@ export class RenderizadorCena {
     const vaso = enc?.id === 'travessia';
     c.fillStyle = '#261B3D';
     c.fillRect(0, 118, W, H - 118);
-    this.desenharSpriteFolha(vaso ? 'bg_vaso' : 'bg_b2', vaso ? 0 : tickBg, 0, 12, 240, 112, 240, 112);
+    this.desenharSpriteFolha(vaso ? (this.dadosCena.tecido === 'glia' ? 'bg_fibras' : 'bg_vaso') : 'bg_b2', vaso ? 0 : tickBg, 0, 12, 240, 112, 240, 112);
     const deriva = vaso && !reduzMovimento() ? tickIdle4 * 2 : 0;
     const chave = this.chaveClone(this.dadosCena.estagio ?? 0, 'costas', this.dadosCena.tecido);
     const esc = enc?.encerrado && !enc.v ? 34 : 66;
@@ -1448,7 +1099,7 @@ export class RenderizadorCena {
     if (!vaso) {
       const sp = enc?.recrutou ? 'macrofago_tam' : 'macrofago_m1';
       this.desenharSpriteFolha(this.imgs[sp] ? sp : 'chefe_b2', tickIdle4, 144, 22, 64, 64, 64, 64);
-    } else if (enc?.log.some(l => l.resposta === 'plaquetas')) {
+    } else if (this.dadosCena.tecido !== 'glia' && enc?.log.some(l => l.resposta === 'plaquetas')) {
       c.fillStyle = '#F2C84B';
       for (let i = 0; i < 8; i++) {
         const a = (i / 8) * Math.PI * 2;

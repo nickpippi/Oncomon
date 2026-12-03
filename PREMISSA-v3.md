@@ -27,4 +27,4 @@ Na v2 o jogador derrotava quimioterapia, radioterapia, terapia-alvo e imunoterap
 
 ## Outras mudanças
 
-Tecido de origem, encontros (macrófago e travessia pela circulação), 8 lâminas no mapa, combinação de terapias, adaptação do tumor, biópsia líquida, árvore do clone, resumo em PNG, link de desafio e modo aula (`?aula=1`). Partidas salvas da versão anterior não são aproveitadas.
+Tecido de origem (cólon, mama, pulmão, pele e glia), narração da luta por páginas com setinha, encontros (macrófago e travessia pela circulação), 8 lâminas no mapa, combinação de terapias, adaptação do tumor, biópsia líquida, árvore do clone, resumo em PNG, link de desafio e modo aula (`?aula=1`). Partidas salvas da versão anterior não são aproveitadas.

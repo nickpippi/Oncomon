@@ -148,6 +148,7 @@ export function criarGerenciadorEstado(onChange) {
         app.diagnostico = diag;
         clinicoAtivo = iniciarClinico(s.cenarioClinico || 'metastatico', diag.alvoImune, perfilClinico(app.run));
       }
+      notificar();
       return true;
     } catch {
       try { localStorage.removeItem(SAVE_KEY); } catch {}

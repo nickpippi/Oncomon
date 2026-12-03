@@ -188,7 +188,7 @@ def main(pasta):
         elif n.startswith("inter_"):
             paisagem(f, f"{n}.png", 240, 112)
         elif n.startswith("bg_"):
-            paisagem(f, f"{n}.png", 240, 112, quadros=1 if n == "bg_vaso" else 3)
+            paisagem(f, f"{n}.png", 240, 112, quadros=1 if n in ("bg_vaso", "bg_fibras") else 3)
         elif n.startswith("chefe_"):
             sprite(f, f"sp_{n}.png", lado=-1)
         elif n.startswith("clone_"):

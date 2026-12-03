@@ -457,7 +457,7 @@ summary:focus-visible {
 
 /* Caixa de diálogo limpa estilo Pokémon (clique para avançar com seta ▼) */
 .caixa-texto {
-  min-height: 60px;
+  min-height: 98px;
   padding: 8px 12px;
   background: var(--papel);
   color: var(--noite-1);

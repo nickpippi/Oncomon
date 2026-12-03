@@ -26,6 +26,7 @@ import {
   perfilClinico,
   diagnosticarTumor
 } from '../src/clinico.js';
+import { paginar, textoEvento } from '../src/narracao.js';
 import { iniciarEncontro, responder, concluirEncontro } from '../src/encontros.js';
 
 let passados = 0;
@@ -152,7 +153,7 @@ teste('Motor e simulador são idênticos em 2000 lutas sorteadas', () => {
     const lib = Sim.liberados(ci);
     const eq = lib.map(g => [r(), g]).sort((a, b) => a[0] - b[0]).slice(0, 1 + Math.floor(r() * 4)).map(x => x[1]);
     const derrotas = Math.floor(r() * 5);
-    const tecido = sorteia([null, 'colon', 'pulmao', 'pele'], r);
+    const tecido = sorteia([null, ...Object.keys(D.tecidos)], r);
     const tracos = Object.keys(D.tracos).filter(() => r() < 0.3);
     const inst = 10 + Math.floor(r() * 60);
     const est = ci < 2 ? 0 : ci < 4 ? 1 : 2;
@@ -306,6 +307,40 @@ teste('Necrose só é aceita quando nenhum golpe equipado é usável, e fim() ap
   assert(run2.tracos.includes('mhc'));
 });
 
+// 10b. Narração: toda ação da luta vira texto, sem perder evento
+teste('Narração cobre todos os eventos em lutas sorteadas', () => {
+  const r = rng(9);
+  const n = { jogador: g => D.golpes[g].nome, inimigo: g => D.chefes.find(c => c.golpes[g]).golpes[g].nome, item: i => D.itens[i].nome, efeitoItem: () => 'ok' };
+  const mudos = new Set(['turno_inicio', 'proximo_anuncio', 'cura']);
+  const vistos = new Set();
+  for (let i = 0; i < 1500; i++) {
+    const run = novaRun();
+    const ci = i % D.chefes.length;
+    run.est = Math.floor(r() * D.estagios.length);
+    run.hp = D.estagios[run.est].hp;
+    run.inst = 10 + r() * 80;
+    run.tracos = Object.keys(D.tracos).filter(() => r() < 0.3);
+    run.itens = { glicose: 1, reparo: 1, atp: 1 };
+    const lib = Object.keys(D.golpes).filter(g => g !== 'necrose').sort(() => r() - 0.5).slice(0, 4);
+    const est = iniciarLuta(run, ci, lib, { seed: i + 1 });
+    while (!est.encerrada) {
+      const item = r() < 0.08 ? Object.keys(run.itens).find(k => run.itens[k] > 0) : null;
+      const legais = golpesLegais(est);
+      const { eventos } = turno(est, item ? { item } : { golpe: legais[Math.floor(r() * legais.length)] || 'necrose' });
+      const pgs = paginar(eventos, est, n);
+      assert.deepEqual(pgs.flatMap(p => p.eventos), eventos);
+      for (const ev of eventos) {
+        const t = textoEvento(ev, est, n);
+        assert.equal(t === null, mudos.has(ev.tipo), JSON.stringify(ev));
+        assert(!/undefined|NaN|null/.test(t || ''), t);
+        vistos.add(`${ev.tipo}:${ev.efeito || ''}`);
+      }
+      for (const p of pgs) assert((p.texto || '').length <= 190, p.texto);
+    }
+  }
+  assert(vistos.size >= 28, [...vistos].join(' '));
+});
+
 // 11. Paridade do cuidado clínico com o simulador, com perfil, combinação e adaptação
 teste('clinico() do jogo é idêntico ao do simulador em 4000 planos sorteados', () => {
   const r = rng(5);
@@ -313,7 +348,7 @@ teste('clinico() do jogo é idêntico ao do simulador em 4000 planos sorteados',
   const cens = Object.keys(D.modoClinico.cenarios);
   let validos = 0;
   for (let i = 0; i < 4000; i++) {
-    const run = novaRun('historia', [null, 'colon', 'pulmao', 'pele'][Math.floor(r() * 4)]);
+    const run = novaRun('historia', [null, ...Object.keys(D.tecidos)][Math.floor(r() * 4)]);
     run.inst = 10 + r() * 80;
     run.tracos = ['tam', 'inervacao', 'mhc'].filter(() => r() < 0.5);
     run.historicoGolpes = { sinal: Math.floor(r() * 12), vasos: Math.floor(r() * 2), plasticidade: Math.floor(r() * 9) };
@@ -381,6 +416,19 @@ teste('Adversários são só defesas do corpo e todo conteúdo tem texto', () =>
   }
   for (const t of Object.keys(D.tracos)) assert(TX.tracosDescricao[t]?.resumo, t);
   for (const a of Object.keys(D.modoClinico.acoes)) assert(TX.clinico.acoes[a]?.simples && TX.clinico.acoes[a].ciencia, a);
+  assert.deepEqual(Object.keys(TX.tecidos).sort(), Object.keys(D.tecidos).sort());
+  const existe = (base, novo, onde) => { // toda troca de tecido precisa sobrescrever um texto que existe
+    for (const [k, v] of Object.entries(novo)) {
+      assert(k in base, `${onde}.${k} não existe`);
+      if (v && typeof v === 'object' && !Array.isArray(v)) existe(base[k], v, `${onde}.${k}`);
+    }
+  };
+  for (const [id, t] of Object.entries(TX.tecidos)) {
+    existe(TX, t.troca?.textos || {}, id);
+    assert.equal(t.troca.estagios.length, D.estagios.length);
+    for (const c of Object.keys(t.troca.chefes || {})) assert(D.chefes.some(x => x.id === c));
+    for (const c of Object.keys(t.troca.cenarios || {})) assert(D.modoClinico.cenarios[c]);
+  }
   for (const falas of Object.values(TX.dialogos)) for (const f of falas) assert(TX.personagens[f.quem] && f.fala);
 });
 

@@ -18,10 +18,12 @@ export function perfilClinico(run) {
     vasos: (usos.vasos || 0) > 0,
     TFator: 1 + (P.TFator - 1) * fr('plasticidade'),
     RFator: dna >= P.dnaAlto ? P.RFator : 1,
+    cirurgia: tec.cirurgia || 1,
     crescS: M.crescS + (P.crescSMax - M.crescS) * fr('sinal') + (has(tracos, 'inervacao') ? P.inervacaoCresc : 0),
     quimioS: M.acoes.quimio.S + (P.quimioSMax - M.acoes.quimio.S) * fr('sinal'),
     fator: {
       quimio: 1,
+      parp: tec.parp || 1,
       radio: (tec.radio || 1) * (dna >= P.dnaAlto ? P.radioDnaAlto : 1),
       imuno: (tec.imuno || 1) * (has(tracos, 'tam') ? P.tamImuno : 1),
       alvo: (tec.alvo || 1) * (has(tracos, 'inervacao') ? P.inervacaoAlvo : 1)
@@ -86,7 +88,7 @@ function aplicarCiclo(est, acao) {
   if (partes.includes('antivegf')) est.janela = M.janelaVascular.ciclos;
   if (acao === 'cirurgia') {
     est.cirurgiaUsada = true;
-    const k = 1 - c.cirurgia;
+    const k = 1 - c.cirurgia * (est.perfil?.cirurgia ?? 1);
     S *= k;
     T *= k;
     Re *= k;
@@ -146,7 +148,7 @@ export function diagnosticarTumor(run) {
   if (usouSinal) {
     pistas.push({
       id: 'sinal',
-      usou: 'Sinal Autócrino',
+      usou: 'Grito Autócrino',
       fraqueza: 'Cresce mais rápido, mas a quimioterapia elimina mais células sensíveis'
     });
   }
@@ -164,14 +166,14 @@ export function diagnosticarTumor(run) {
   if (usouVasos) {
     pistas.push({
       id: 'vasos',
-      usou: 'Brotamento de Vasos',
+      usou: 'Chamado Angiogênico',
       fraqueza: 'O anti-VEGF fica disponível e ajuda o remédio a chegar'
     });
   }
   if (usouTolerante) {
     pistas.push({
       id: 'plasticidade',
-      usou: 'Estado Tolerante',
+      usou: 'Latência Camaleônica',
       fraqueza: 'Uma parte dorme e volta: pausas, combinações e ferroptose importam'
     });
   }

@@ -1,4 +1,4 @@
-// Service Worker v5 com atualização imediata em localhost e cache offline completo (Parte I).
+// Service Worker v6 com atualização imediata em localhost e cache offline completo (Parte I).
 const CACHE_NAME = 'oncomon-cache-v6';
 
 const ARQUIVOS_ESSENCIAIS = [
@@ -10,6 +10,7 @@ const ARQUIVOS_ESSENCIAIS = [
   './src/motor.js',
   './src/clinico.js',
   './src/encontros.js',
+  './src/narracao.js',
   './src/arvore.js',
   './src/estado.js',
   './src/cena.js',
@@ -29,6 +30,7 @@ const ARQUIVOS_ESSENCIAIS = [
   './arte/bg_b5.png',
   './arte/bg_b6.png',
   './arte/bg_clinico.png',
+  './arte/bg_fibras.png',
   './arte/bg_vaso.png',
   './arte/fx_apoptose.png',
   './arte/fx_critico.png',
@@ -79,8 +81,12 @@ const ARQUIVOS_ESSENCIAIS = [
   './arte/sp_clone_colon_frente.png',
   './arte/sp_clone_displasica_costas.png',
   './arte/sp_clone_displasica_frente.png',
+  './arte/sp_clone_glia_costas.png',
+  './arte/sp_clone_glia_frente.png',
   './arte/sp_clone_insitu_costas.png',
   './arte/sp_clone_insitu_frente.png',
+  './arte/sp_clone_mama_costas.png',
+  './arte/sp_clone_mama_frente.png',
   './arte/sp_clone_metastatico_costas.png',
   './arte/sp_clone_metastatico_frente.png',
   './arte/sp_clone_pele_costas.png',

@@ -252,7 +252,7 @@
       "nomeCientifico": "Estado Tolerante (Plasticidade)",
       "simples": "Muda de estado: dano recebido cai 65%.",
       "statusNome": "Latente",
-      "resumo": "A célula muda de estado e fica tolerante, quase dormente. Por 2 rodadas recebe só um terço do dano, mas causa menos dano também. Cuidado: no Órgão Distante, a Tempestade Oxidativa acerta em dobro quem está latente.",
+      "resumo": "A célula muda de estado e fica tolerante, quase dormente. Por 2 rodadas recebe só um terço do dano, mas causa menos dano também. Cuidado: na última defesa, a Tempestade Oxidativa acerta em dobro quem está latente.",
       "acaoCombate": "A célula mudou de estado e entrou em latência por 2 rodadas.",
       "hallmark": "Plasticidade celular"
     },
@@ -291,7 +291,7 @@
     },
     "mhc": {
       "nomeCurto": "Esconder Crachá (MHC-I)",
-      "resumo": "O Linfócito T causa 25% menos dano, mas uma Célula NK ataca na rodada 3 (Linfócito T e Órgão Distante).",
+      "resumo": "O Linfócito T causa 25% menos dano, mas uma Célula NK ataca na rodada 3 (Linfócito T e última defesa).",
       "cartaoId": null,
       "biologia": "Sem o crachá MHC-I o Linfócito T enxerga pior, mas a patrulha NK desconfia justamente de quem esconde o crachá!"
     },
@@ -315,7 +315,7 @@
     },
     "nicho": {
       "nomeCurto": "Mensageiros do Nicho",
-      "resumo": "O Órgão Distante começa com menos controle, mas você ganha erros no DNA agora.",
+      "resumo": "A última defesa começa com menos controle, mas você ganha erros no DNA agora.",
       "cartaoId": null,
       "refs": [
         35,
@@ -876,6 +876,30 @@
     "39": {
       "citacao": "June C.H., Sadelain M. (2018). Chimeric antigen receptor therapy. N Engl J Med.",
       "doi": "https://doi.org/10.1056/NEJMra1706169"
+    },
+    "40": {
+      "citacao": "Stupp R. et al. (2005). Radiotherapy plus concomitant and adjuvant temozolomide for glioblastoma. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa043330"
+    },
+    "41": {
+      "citacao": "Reardon D.A. et al. (2020). Effect of nivolumab vs bevacizumab in patients with recurrent glioblastoma: the CheckMate 143 phase 3 randomized clinical trial. JAMA Oncol.",
+      "doi": "https://doi.org/10.1001/jamaoncol.2020.1024"
+    },
+    "42": {
+      "citacao": "Müller C. et al. (2014). Hematogenous dissemination of glioblastoma multiforme. Sci Transl Med.",
+      "doi": "https://doi.org/10.1126/scitranslmed.3009095"
+    },
+    "43": {
+      "citacao": "Cuddapah V.A. et al. (2014). A neurocentric perspective on glioma invasion. Nat Rev Neurosci.",
+      "doi": "https://doi.org/10.1038/nrn3765"
+    },
+    "44": {
+      "citacao": "Robson M. et al. (2017). Olaparib for metastatic breast cancer in patients with a germline BRCA mutation. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1706450"
+    },
+    "45": {
+      "citacao": "Slamon D.J. et al. (2001). Use of chemotherapy plus a monoclonal antibody against HER2 for metastatic breast cancer that overexpresses HER2. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJM200103153441101"
     }
   },
   "familias": {
@@ -1015,7 +1039,40 @@
       "ciencia": "Algumas bactérias do intestino produzem substâncias que danificam o DNA.",
       "refs": [
         16
-      ]
+      ],
+      "troca": {
+        "estagios": [
+          "Célula Displásica",
+          "Carcinoma in situ",
+          "Adenocarcinoma Invasivo"
+        ]
+      }
+    },
+    "mama": {
+      "nome": "Mama (ducto)",
+      "simples": "Começa com alguns erros no DNA. No cuidado, terapia-alvo e inibidor de PARP rendem um pouco mais.",
+      "ciencia": "Câncer de mama são várias doenças. Em tumores com muito HER2, um anticorpo contra HER2 somado à quimioterapia aumentou a sobrevida na doença metastática. Em pessoas com mutação herdada em BRCA e tumor HER2 negativo, o olaparibe adiou a progressão. O jogo junta os dois por simplicidade, e os valores são didáticos.",
+      "refs": [
+        45,
+        44
+      ],
+      "troca": {
+        "estagios": [
+          "Hiperplasia Atípica",
+          "Carcinoma Ductal in situ",
+          "Carcinoma Invasivo"
+        ],
+        "chefes": {
+          "b1": "Barreira Ductal"
+        },
+        "textos": {
+          "lutas": {
+            "b1": {
+              "local": "Jardim dos Ductos"
+            }
+          }
+        }
+      }
     },
     "pulmao": {
       "nome": "Pulmão",
@@ -1023,13 +1080,204 @@
       "ciencia": "Em câncer de pulmão, carga mutacional alta se associou a melhor resposta a anti-PD-1. Os valores do jogo são didáticos.",
       "refs": [
         37
-      ]
+      ],
+      "troca": {
+        "estagios": [
+          "Célula Displásica",
+          "Adenocarcinoma in situ",
+          "Adenocarcinoma Invasivo"
+        ]
+      }
     },
     "pele": {
       "nome": "Pele (melanócito)",
       "simples": "Mais rápida, com alguns erros a mais. No cuidado, terapia-alvo e imunoterapia rendem um pouco mais.",
       "ciencia": "O dano da luz ultravioleta deixa marcas típicas no DNA de melanomas. Os valores do jogo são didáticos.",
-      "refs": []
+      "refs": [],
+      "troca": {
+        "estagios": [
+          "Melanócito Alterado",
+          "Melanoma in situ",
+          "Melanoma Invasivo"
+        ],
+        "chefes": {
+          "b1": "Barreira Epidérmica"
+        },
+        "textos": {
+          "lutas": {
+            "b1": {
+              "local": "Jardim da Epiderme"
+            }
+          }
+        }
+      }
+    },
+    "glia": {
+      "nome": "Glia (glioblastoma)",
+      "simples": "Começa com alguns erros no DNA. Ela se infiltra no cérebro: a cirurgia tira menos e a imunoterapia rende pouco.",
+      "ciencia": "O glioblastoma se espalha pelo próprio cérebro, seguindo vasos e fibras nervosas. Radioterapia com temozolomida aumentou a sobrevida mediana de 12,1 para 14,6 meses num estudo de fase 3. Na recidiva, o nivolumabe não superou o bevacizumabe. Os valores do jogo são didáticos.",
+      "refs": [
+        43,
+        40,
+        41
+      ],
+      "troca": {
+        "estagios": [
+          "Célula Glial Alterada",
+          "Glioma em Expansão",
+          "Glioblastoma"
+        ],
+        "chefes": {
+          "b1": "Vizinhança Glial",
+          "b5": "Matriz Cerebral",
+          "b6": "Hemisfério Oposto"
+        },
+        "cenarios": {
+          "insitu": "Ainda pequeno",
+          "invasivo": "Infiltrado no cérebro",
+          "metastatico": "Nos dois hemisférios"
+        },
+        "textos": {
+          "lutas": {
+            "b1": {
+              "local": "Jardim dos Astrócitos",
+              "cartao": "No cérebro, células da glia se encostam, se comunicam e mantêm a ordem em volta dos neurônios. Uma célula alterada precisa escapar desse controle.",
+              "refs": []
+            },
+            "b2": {
+              "cartao": "A célula NK procura quem tirou o \"crachá\" (MHC-I). No cérebro ela é pouco comum: quem faz a maior parte da ronda é a micróglia. Mantivemos a NK no jogo por simplicidade."
+            },
+            "b5": {
+              "local": "Malha do Cérebro",
+              "papelInimigo": "Malha que preenche o espaço entre as células do cérebro",
+              "dica": "Matriz tensionada? Use Latência Camaleônica. Garra Proteolítica funciona bem aqui.",
+              "cartao": "O glioblastoma não nasce de epitélio, então não há membrana basal de epitélio para romper nem fase in situ. Ele se infiltra entre as células, seguindo vasos e fibras nervosas.",
+              "refs": [
+                43
+              ],
+              "pista": "As células se infiltraram no tecido em volta: a cirurgia não alcança todas."
+            },
+            "b6": {
+              "local": "Além do Corpo Caloso",
+              "papelInimigo": "O outro lado do cérebro, com regras e vigias próprios",
+              "cartao": "O glioblastoma costuma se espalhar dentro do próprio cérebro e pode cruzar para o outro hemisfério. Metástase fora do cérebro é rara, mas em um estudo havia células tumorais no sangue de 29 de 141 pacientes.",
+              "refs": [
+                42,
+                43
+              ],
+              "pista": "Há células longe do tumor visível, no próprio cérebro. O cuidado precisa olhar além da borda."
+            },
+            "interludio": {
+              "quadros": [
+                "Começou com uma célula, pequena demais para qualquer exame.",
+                "Virou uma massa, misturada ao tecido do cérebro.",
+                "Um dia vem um sintoma novo, e a ressonância mostra.",
+                "E o exame é de alguém: a Cida. Na sala, há uma equipe esperando por ela."
+              ],
+              "cartao": "Não existe exame de rastreamento de rotina para glioblastoma. Ele costuma ser descoberto pelos sintomas."
+            }
+          },
+          "golpesInimigosDescricao": {
+            "caderina": {
+              "ciencia": "Caderinas são proteínas que prendem uma célula na outra. Mudanças nelas participam da infiltração de vários tumores.",
+              "refs": []
+            },
+            "colageno": {
+              "nomeCurto": "Rede de Hialuronano",
+              "acaoCombate": "A rede de hialuronano segurou com força!",
+              "ciencia": "A matriz do cérebro é rica em hialuronano, um açúcar longo, e tem pouco colágeno fibroso.",
+              "refs": []
+            },
+            "quiescencia": {
+              "ciencia": "No jogo, o tecido distante também freia a divisão. A evidência de dormência citada aqui vem de mama, em camundongos; não a transferimos para glioblastoma."
+            },
+            "radicais": {
+              "ciencia": "No jogo, o estresse oxidativo soma erros no DNA. A evidência citada vem de melanoma humano implantado em camundongo; não a transferimos para glioblastoma."
+            },
+            "vigia": {
+              "nomeCurto": "Sentinela Microglial",
+              "ciencia": "A micróglia é a célula de defesa residente do cérebro.",
+              "refs": []
+            },
+            "captura": {
+              "ciencia": "No jogo, a patrulha local é uma só. No cérebro, o papel principal é da micróglia e de macrófagos.",
+              "refs": []
+            }
+          },
+          "encontros": {
+            "macrofago": {
+              "titulo": "Uma micróglia se aproxima",
+              "intro": "É a célula de defesa residente do cérebro. Você tem 3 rodadas. Sobreviva ou tente trazê-la para o seu lado.",
+              "ameacas": {
+                "fagocitose": "Ela abre os braços para engolir você.",
+                "patrulha": "Ela estica os ramos em volta, desconfiada."
+              },
+              "vitoria": "Você escapou da micróglia.",
+              "recrutou": "A micróglia mudou de comportamento e passou a ajudar o clone!",
+              "derrota": "A micróglia engoliu boa parte do clone. Sobrou um subclone com mais erros no DNA.",
+              "ciencia": "CD47 funciona como sinal de \"não me coma\" ao se ligar à SIRPα de macrófagos. A evidência citada é de leucemia; aqui usamos a mesma ideia para a micróglia.",
+              "pista": "Há micróglia e macrófagos junto do tumor: a imunoterapia pode render um pouco menos."
+            },
+            "travessia": {
+              "titulo": "Pelas fibras nervosas",
+              "vinheta": "vasos",
+              "intro": "Longe da massa principal, a célula segue fibras nervosas e vasos. Sobreviva a 3 perigos. Repetir a mesma resposta funciona pior.",
+              "ameacas": {
+                "anoikis": "Sem apoio: longe da matriz de origem, ela começa a se desligar.",
+                "cisalhamento": "O espaço entre as fibras é apertado demais.",
+                "nk": "A micróglia vem na sua direção."
+              },
+              "respostas": {
+                "emt": [
+                  "Mudar de forma",
+                  "Ajuda a viver sem o apoio de antes."
+                ],
+                "plaquetas": [
+                  "Seguir um vaso",
+                  "Ajuda a passar e a escapar da ronda."
+                ],
+                "deriva": [
+                  "Ficar parada",
+                  "Quase não protege."
+                ]
+              },
+              "vitoria": "A célula atravessou e chegou ao outro lado.",
+              "derrota": "O tecido conteve quase todas. O subclone que restou tem mais erros no DNA.",
+              "ciencia": "Células de glioma migram ao longo de vasos e de fibras da substância branca. As três ameaças são simplificações do jogo.",
+              "refs": [
+                43
+              ],
+              "pista": "O clone se espalhou pelo cérebro: a borda vista no exame não mostra todas as células."
+            }
+          },
+          "laminas": {
+            "normal": {
+              "titulo": "Epitélio normal (exemplo)"
+            },
+            "displasia": {
+              "titulo": "Displasia (exemplo de epitélio)"
+            },
+            "insitu": {
+              "titulo": "Carcinoma in situ (exemplo)"
+            },
+            "invasao": {
+              "titulo": "Invasão (exemplo de epitélio)"
+            }
+          },
+          "dialogos": {
+            "fim_remissao": [
+              {
+                "quem": "bento",
+                "fala": "No jogo, a carga ficou abaixo do que os exames enxergam. Na vida real, o glioblastoma costuma voltar, então seguimos de perto."
+              },
+              {
+                "quem": "cida",
+                "fala": "Continuo indo às consultas. E remarquei a viagem que eu tinha adiado."
+              }
+            ]
+          }
+        }
+      }
     }
   },
   "encontros": {

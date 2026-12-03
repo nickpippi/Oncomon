@@ -33,7 +33,9 @@
  "tecidos": {
   "colon":{"nome":"Cólon","inst":0,"vel":0,"microbiomaInst":5,"clinico":{}},
   "pulmao":{"nome":"Pulmão","inst":10,"vel":0,"clinico":{"radio":0.9,"imuno":0.9}},
-  "pele":{"nome":"Pele (melanócito)","inst":5,"vel":4,"clinico":{"alvo":0.85,"imuno":0.9}}},
+  "pele":{"nome":"Pele (melanócito)","inst":5,"vel":4,"clinico":{"alvo":0.85,"imuno":0.9}},
+  "mama":{"nome":"Mama (ducto)","inst":5,"vel":0,"clinico":{"alvo":0.9,"parp":0.9}},
+  "glia":{"nome":"Glia (glioblastoma)","inst":5,"vel":2,"clinico":{"cirurgia":0.5,"radio":0.95,"imuno":1.25}}},
  "encontros": {
   "macrofago":{"aposCi":1,"integridade":100,"ameacas":["fagocitose","patrulha","fagocitose"],
    "respostas":{"cd47":{"escudo":2,"recruta":0},"citocinas":{"escudo":0,"recruta":1},"discreta":{"escudo":1,"recruta":0}},

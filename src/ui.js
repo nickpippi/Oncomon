@@ -4,6 +4,7 @@ import { D, liberados, golpesSugeridos, golpesLegais, motivoBloqueioGolpe, fator
 import { acoesClinicasDisponiveis, paresClinicos, nomeAcaoClinica, adaptacoesAtivas } from './clinico.js';
 import { criarGerenciadorEstado } from './estado.js';
 import { RenderizadorCena, NPCS_MAPA, LAMINAS_MAPA, reduzMovimento } from './cena.js';
+import { paginar } from './narracao.js';
 import { desenharArvore, gerarCartaoPng } from './arvore.js';
 import { somAtivo, alternarSom, tocar, iniciarTema, pararTema } from './som.js';
 
@@ -111,8 +112,6 @@ async function iniciarApp() {
 
   const nomeGolpeCurto = gId => TX.golpesDescricao[gId]?.nomeCurto || D.golpes[gId]?.nome || gId;
   const nomeGolpeInimigoCurto = (chefe, gId) => TX.golpesInimigosDescricao[gId]?.nomeCurto || chefe.golpes[gId]?.nome || gId;
-  const descAcaoJogador = gId => TX.golpesDescricao[gId]?.acaoCombate || TX.golpesDescricao[gId]?.resumo || '';
-  const descAcaoInimigo = gId => TX.golpesInimigosDescricao[gId]?.acaoCombate || TX.golpesInimigosDescricao[gId]?.resumo || '';
 
   function coletarStatusInimigo(luta) {
     if (!luta) return [];
@@ -168,7 +167,7 @@ async function iniciarApp() {
         id: 'p_preso',
         rotulo: '⛓ Preso (último)',
         tipo: 'debuff',
-        titulo: 'Preso pelas Vizinhas (Caderina)',
+        titulo: 'Preso ao tecido',
         desc: 'Na próxima rodada sua célula agirá por último (exceto se usar item ou golpe de prioridade). Queda do Guardião remove e previne a prisão!'
       });
     }
@@ -209,18 +208,6 @@ async function iniciarApp() {
         desc: 'Do Turno 6 em diante, os telômeros encurtam e sua célula perde 5% da vida máxima por turno. Use Telômero Eterno ("Sem desgaste") para desligar!'
       });
     }
-    for (const [gId, turnos] of Object.entries(p.sel || {})) {
-      if (turnos > 0) {
-        lista.push({
-          id: `p_sel_${gId}`,
-          rotulo: `🔒 ${nomeGolpeCurto(gId)} (${turnos}t)`,
-          tipo: 'debuff',
-          titulo: `Golpe Trancado (${turnos}t)`,
-          desc: `A Terapia-Alvo bloqueou ${nomeGolpeCurto(gId)} por mais ${turnos} turno(s).`
-        });
-      }
-    }
-
     if (p.st > 0) {
       const pct = Math.round(p.st * D.regras.stackAtk * 100);
       lista.push({
@@ -305,7 +292,33 @@ async function iniciarApp() {
     return lista;
   }
 
+  // Nomes e textos próprios do tecido escolhido, por cima dos textos padrão
+  const TX_BASE = structuredClone(TX);
+  const NOMES_BASE = {
+    chefes: D.chefes.map(c => c.nome),
+    estagios: D.estagios.map(e => e.nome),
+    cenarios: Object.fromEntries(Object.entries(D.modoClinico.cenarios).map(([k, c]) => [k, c.nome]))
+  };
+  let tecidoAtual = null;
+  function mesclar(alvo, novo) {
+    for (const [k, v] of Object.entries(novo)) {
+      if (v && typeof v === 'object' && !Array.isArray(v)) mesclar(alvo[k], v);
+      else alvo[k] = v;
+    }
+  }
+  function aplicarTecido(id) {
+    if (id === tecidoAtual) return;
+    tecidoAtual = id;
+    Object.assign(TX, structuredClone(TX_BASE));
+    const troca = TX_BASE.tecidos[id]?.troca || {};
+    mesclar(TX, structuredClone(troca.textos || {}));
+    D.chefes.forEach((c, i) => { c.nome = troca.chefes?.[c.id] || NOMES_BASE.chefes[i]; });
+    D.estagios.forEach((e, i) => { e.nome = troca.estagios?.[i] || NOMES_BASE.estagios[i]; });
+    for (const [k, c] of Object.entries(D.modoClinico.cenarios)) c.nome = troca.cenarios?.[k] || NOMES_BASE.cenarios[k];
+  }
+
   const gestor = criarGerenciadorEstado((app, luta, clinico) => {
+    aplicarTecido(app.run?.tecido || null);
     atualizarCabecalho(app);
     sincronizarCenaETema(app, luta, clinico);
     if (!animandoTurno) {
@@ -830,7 +843,7 @@ async function iniciarApp() {
         <div class="cartao-membrana">
           <h2 class="titulo-secao" style="font-size:1rem;">Instabilidade no DNA (${instAtual}%)</h2>
           <p class="texto-corrido" style="font-size:0.92rem;">
-            Mede o acúmulo de <strong>mutações e quebras no DNA</strong> do clone (começa em 10%):
+            Mede o acúmulo de <strong>mutações e quebras no DNA</strong> do clone (o começo depende do tecido):
           </p>
           <p class="texto-corrido" style="font-size:0.9rem;">
             • <strong>Vantagem evolutiva:</strong> dá chance de <strong>Acerto Crítico (1,5× dano)</strong> igual à metade do DNA (agora: <strong>${chanceCrit}%</strong> de chance).<br>
@@ -838,7 +851,7 @@ async function iniciarApp() {
             • <strong>Colapso fatal (100%):</strong> se bater 100% no fim do turno, o clone não consegue dividir os cromossomos e sofre <strong>Catástrofe Mitótica</strong> (derrota imediata)!
           </p>
           <p class="aviso-fixo" style="margin:0;font-size:0.85rem;">
-            Alguns golpes seus e o Estresse Oxidativo aumentam os erros. O item <strong>Reparo de DNA</strong> na Mochila reduz 25%.
+            Alguns golpes seus e a Tempestade Oxidativa aumentam os erros. O item <strong>Reparo de DNA</strong> na Mochila reduz 25%.
           </p>
         </div>
       `;
@@ -1014,36 +1027,28 @@ async function iniciarApp() {
       painel.querySelectorAll('button[data-golpe], #btn-mochila-luta').forEach(b => { b.disabled = true; });
       const elTexto = painel.querySelector('#caixa-texto-combate');
 
-      await cena.reproduzirEventosTurno(res.eventos, gestor.luta, {
+      const nomes = {
+        jogador: nomeGolpeCurto,
+        inimigo: gId => nomeGolpeInimigoCurto(gestor.luta.C, gId),
+        item: itId => D.itens[itId].nome,
+        efeitoItem: (itId, alvoG) => itId === 'glicose' ? `${nomeGolpeCurto(alvoG)} recarregou energia.`
+          : itId === 'reparo' ? 'Os erros no DNA diminuíram.' : 'Você recuperou vida e energia.'
+      };
+      const atualizarStatus = () => {
+        hudVisual.statusInimigo = coletarStatusInimigo(gestor.luta);
+        hudVisual.statusJogador = coletarStatusJogador(gestor.luta);
+        atualizarHudPalco(gestor.app, gestor.luta, gestor.clinico);
+      };
+      await cena.reproduzirEventosTurno(paginar(res.eventos, gestor.luta, nomes), gestor.luta, {
         velocidade2x: gestor.app.velocidade2x,
-        nomeGolpeJogador: gId => nomeGolpeCurto(gId),
-        descGolpeJogador: gId => descAcaoJogador(gId),
-        nomeGolpeInimigo: gId => nomeGolpeInimigoCurto(gestor.luta.C, gId),
-        descGolpeInimigo: gId => descAcaoInimigo(gId),
-        descItem: (itId, alvoG) => {
-          if (itId === 'glicose' && alvoG) return `Recarregou +5 de Energia em ${nomeGolpeCurto(alvoG)}!`;
-          return TX.itensDescricao[itId]?.resumo || '';
-        },
         onSom: s => tocar(s),
         onProgressoHud: parcial => {
-          if (hudVisual) Object.assign(hudVisual, parcial);
+          Object.assign(hudVisual, parcial);
           atualizarHudPalco(gestor.app, gestor.luta, gestor.clinico);
         },
-        onFimAnimacaoStatus: () => {
-          if (hudVisual) {
-            hudVisual.statusInimigo = coletarStatusInimigo(gestor.luta);
-            hudVisual.statusJogador = coletarStatusJogador(gestor.luta);
-          }
-        },
-        onHud: () => {
-          if (hudVisual) {
-            hudVisual.statusInimigo = coletarStatusInimigo(gestor.luta);
-            hudVisual.statusJogador = coletarStatusJogador(gestor.luta);
-          }
-          atualizarHudPalco(gestor.app, gestor.luta, gestor.clinico);
-        },
-        onTexto: (msg, instantaneo = false) => {
-          promDigitacaoAtual = escreverCaixaTexto(elTexto, msg, instantaneo);
+        onHud: atualizarStatus,
+        onTexto: msg => {
+          promDigitacaoAtual = escreverCaixaTexto(elTexto, msg);
         },
         aguardarClique: () => aguardarCliqueCaixaTexto(elTexto)
       });
@@ -1131,12 +1136,7 @@ async function iniciarApp() {
       `;
       painel.querySelector('#btn-continuar')?.addEventListener('click', () => {
         tocar('selecao');
-        if (gestor.carregarSave()) {
-          atualizarCabecalho(gestor.app);
-          sincronizarCenaETema(gestor.app, gestor.luta, gestor.clinico);
-          atualizarHudPalco(gestor.app, gestor.luta, gestor.clinico);
-          renderizarTela(gestor.app, gestor.luta, gestor.clinico);
-        }
+        gestor.carregarSave();
       });
       painel.querySelector('#btn-comecar').addEventListener('click', () => {
         tocar('selecao');
@@ -1861,9 +1861,9 @@ async function iniciarApp() {
     if (app.tela === 'clinico' && clinico) {
       const acoes = acoesClinicasDisponiveis(clinico);
       const outrosCenarios = [
-        { id: 'insitu', rotulo: 'Descoberto cedo' },
-        { id: 'invasivo', rotulo: 'Ainda local' },
-        { id: 'metastatico', rotulo: 'Metastático' }
+        { id: 'insitu', rotulo: D.modoClinico.cenarios.insitu.nome },
+        { id: 'invasivo', rotulo: D.modoClinico.cenarios.invasivo.nome },
+        { id: 'metastatico', rotulo: D.modoClinico.cenarios.metastatico.nome }
       ];
 
       if (!clinico.encerrado) {
@@ -1875,7 +1875,7 @@ async function iniciarApp() {
         painel.innerHTML = `
           <div class="cartao-membrana" style="padding:9px 10px;">
             <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
-              <span class="tag-pill">${escaparHtml(clinico.nomeCenario)}</span>
+              <span class="tag-pill">${escaparHtml(D.modoClinico.cenarios[clinico.cen].nome)}</span>
               <span style="font-size:0.8rem;color:var(--terap-claro);">${clinico.alvoImune ? 'Há alvo para imunoterapia' : 'Sem alvo para imunoterapia'}</span>
             </div>
             <p class="texto-corrido" style="font-size:0.86rem;">${escaparHtml(parClinico ? `Combinar ${nomeAcaoClinica(parClinico)} com:` : clinico.ciclo === 0 ? TX.clinico.explicacao : `Último ciclo: ${aliado}.`)}</p>
@@ -1955,7 +1955,7 @@ async function iniciarApp() {
         const clRes = clinico.classificacao;
         painel.innerHTML = `
           <div class="cartao-papel">
-            <span class="tag-pill">Fim dos 6 ciclos • ${escaparHtml(clinico.nomeCenario)}</span>
+            <span class="tag-pill">Fim dos 6 ciclos • ${escaparHtml(D.modoClinico.cenarios[clinico.cen].nome)}</span>
             <h1 class="titulo-secao">${escaparHtml(clRes.titulo)}</h1>
             <p class="texto-corrido">${escaparHtml(clRes.subtitulo)}</p>
             <p class="texto-corrido" style="font-size:0.9rem;">
@@ -2017,7 +2017,7 @@ async function iniciarApp() {
           ${resLista.length ? `
             <div style="font-size:0.86rem;color:var(--tecido-creme);">
               <strong>Resultados clínicos:</strong>
-              ${resLista.map(r => `${escaparHtml(r.nomeCenario)}: ${escaparHtml(r.classificacao.titulo)} (${r.cargaFinal})`).join(' • ')}
+              ${resLista.map(r => `${escaparHtml(D.modoClinico.cenarios[r.cenario].nome)}: ${escaparHtml(r.classificacao.titulo)} (${r.cargaFinal})`).join(' • ')}
             </div>
           ` : ''}
           <strong style="font-size:0.96rem;color:var(--energia);">A árvore do seu clone</strong>
@@ -2045,7 +2045,7 @@ async function iniciarApp() {
           hallmarks: conhecidos.size,
           laminas: app.laminas.length,
           dna: Math.round(app.run.inst),
-          resultados: resLista.map(r => `${r.nomeCenario}: ${r.classificacao.titulo}`),
+          resultados: resLista.map(r => `${D.modoClinico.cenarios[r.cenario].nome}: ${r.classificacao.titulo}`),
           seed: app.seedBase,
           linhagem: app.linhagem,
           historico: resArvore?.historico

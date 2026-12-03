@@ -48,4 +48,9 @@
 37. Rizvi N.A. et al. (2015). Mutational landscape determines sensitivity to PD-1 blockade in non-small cell lung cancer. Science. https://doi.org/10.1126/science.aaa1348
 38. Gottesman M.M. et al. (2002). Multidrug resistance in cancer: role of ATP-dependent transporters. Nat Rev Cancer. https://doi.org/10.1038/nrc706
 39. June C.H., Sadelain M. (2018). Chimeric antigen receptor therapy. N Engl J Med. https://doi.org/10.1056/NEJMra1706169
-
+40. Stupp R. et al. (2005). Radiotherapy plus concomitant and adjuvant temozolomide for glioblastoma. N Engl J Med. https://doi.org/10.1056/NEJMoa043330
+41. Reardon D.A. et al. (2020). Effect of nivolumab vs bevacizumab in patients with recurrent glioblastoma: the CheckMate 143 phase 3 randomized clinical trial. JAMA Oncol. https://doi.org/10.1001/jamaoncol.2020.1024
+42. Müller C. et al. (2014). Hematogenous dissemination of glioblastoma multiforme. Sci Transl Med. https://doi.org/10.1126/scitranslmed.3009095
+43. Cuddapah V.A. et al. (2014). A neurocentric perspective on glioma invasion. Nat Rev Neurosci. https://doi.org/10.1038/nrn3765
+44. Robson M. et al. (2017). Olaparib for metastatic breast cancer in patients with a germline BRCA mutation. N Engl J Med. https://doi.org/10.1056/NEJMoa1706450
+45. Slamon D.J. et al. (2001). Use of chemotherapy plus a monoclonal antibody against HER2 for metastatic breast cancer that overexpresses HER2. N Engl J Med. https://doi.org/10.1056/NEJM200103153441101

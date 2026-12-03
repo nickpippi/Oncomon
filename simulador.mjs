@@ -213,7 +213,7 @@ export function clinico(cen, alvoImune, seq, pf = null) {
     if ((a === 'cirurgia' && cir) || tox + dt > M.toxMax) return null;
     if (ps.length > 1 && (ps[0] === ps[1] || ps.includes('cirurgia') || ps.includes('pausa') || ++comb > M.combinacao.usos)) return null;
     if (ps.includes('antivegf')) { if (!pf?.vasos) return null; jan = M.janelaVascular.ciclos; }
-    if (a === 'cirurgia') { cir = 1; const k = 1 - c.cirurgia; S *= k; T *= k; Re *= k; }
+    if (a === 'cirurgia') { cir = 1; const k = 1 - c.cirurgia * (pf?.cirurgia ?? 1); S *= k; T *= k; Re *= k; }
     else if (a === 'pausa') { const x = T * M.TparaSnaPausa; T -= x; S += x; }
     else {
       const x = S * M.SparaT; S -= x; T += x;
