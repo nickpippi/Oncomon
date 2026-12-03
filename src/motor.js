@@ -25,11 +25,12 @@ export const rng = s => () => { // mulberry32 idêntico ao simulador.mjs
 
 export const has = (run, traco) => Array.isArray(run.tracos) && run.tracos.includes(traco);
 
-export function novaRun(modo = 'historia') {
+export function novaRun(modo = 'historia', tecido = null) {
   return {
     modo,
+    tecido,
     est: 0,
-    inst: R.instInicial,
+    inst: R.instInicial + (D.tecidos[tecido]?.inst || 0),
     tracos: [],
     tracosVistos: [],
     itens: {},
@@ -50,9 +51,7 @@ export const SUGESTAO_GOLPES = [
   ['freio', 'pdl1', 'telomerase', 'sinal'],
   ['freio', 'sinal', 'vasos', 'warburg'],
   ['invasao', 'warburg', 'plasticidade', 'telomerase'],
-  ['invasao', 'warburg', 'plasticidade', 'vasos'],
-  ['invasao', 'warburg', 'plasticidade', 'telomerase'],
-  ['invasao', 'warburg', 'plasticidade', 'vasos']
+  ['warburg', 'freio', 'pdl1', 'telomerase']
 ];
 
 export function golpesSugeridos(ci) {
@@ -63,19 +62,22 @@ export function golpesSugeridos(ci) {
 
 export function proximoGolpeInimigo(estado) {
   const { C, e } = estado;
-  return C.iaBaixoHp && e.hp <= C.hp * C.iaBaixoHp.limite && C.ia[e.idx % C.ia.length] !== 'inibidor'
-    ? C.iaBaixoHp.golpe
-    : C.ia[e.idx % C.ia.length];
+  return C.ia[e.idx % C.ia.length];
 }
 
+// Vantagem ou resistência do adversário à família do golpe
+export const fatorFamilia = (G, C) => !G.familia ? 1 : G.familia === C.fraco ? R.fraco : G.familia === C.resiste ? R.resiste : 1;
+
 export function golpesLegais(estado) {
-  return estado.eq.filter(g => estado.run.pp[g] > 0 && !(estado.p.sel[g] > 0));
+  const comEnergia = estado.eq.filter(g => estado.run.pp[g] > 0);
+  const prontos = comEnergia.filter(g => !(estado.p.rec[g] > 0));
+  return prontos.length ? prontos : comEnergia; // recarga nunca deixa o jogador sem golpe
 }
 
 export function motivoBloqueioGolpe(estado, golpe) {
   if (!estado.eq.includes(golpe)) return 'nao_equipado';
-  if (estado.p.sel[golpe] > 0) return 'selado';
   if (!(estado.run.pp[golpe] > 0)) return 'sem_pp';
+  if (!golpesLegais(estado).includes(golpe)) return 'recarga';
   return null;
 }
 
@@ -96,7 +98,7 @@ export function validarAcao(estado, acao) {
       return leg.length === 0 ? { ok: true } : { ok: false, motivo: 'necrose_indisponivel' };
     }
     const mot = motivoBloqueioGolpe(estado, acao.golpe);
-    if (mot) return { ok: false, motivo: mot, turnosSelado: estado.p.sel[acao.golpe] || 0 };
+    if (mot) return { ok: false, motivo: mot };
     return { ok: true };
   }
   return { ok: false, motivo: 'acao_vazia' };
@@ -107,6 +109,8 @@ export function iniciarLuta(run, ci, eq, opcoes = {}) {
   if (!C) throw new Error(`Chefe inválido: ${ci}`);
   const E = D.estagios[run.est];
   const T = D.tracos;
+  let hpChefe = C.hp;
+  const TC = D.tecidos[run.tecido] || null;
   const equipados = (eq && eq.length ? eq : golpesSugeridos(ci)).slice(0, R.slots);
   const rnd = opcoes.rnd || rng(opcoes.seed ?? 1);
   const derrotas = opcoes.derrotas || 0;
@@ -114,9 +118,10 @@ export function iniciarLuta(run, ci, eq, opcoes = {}) {
   const p = {
     hpM: E.hp,
     hp: run.hp,
-    atk: E.atk * (has(run, 'inflamacao') ? T.inflamacao.atk : 1),
+    atk: E.atk * (has(run, 'inflamacao') ? T.inflamacao.atk : 1) * (has(run, 'inervacao') ? T.inervacao.atk : 1),
     def: E.def * (has(run, 'caf') ? T.caf.def : 1),
-    vel: E.vel + (has(run, 'senescentes') ? T.senescentes.vel : 0),
+    vel: E.vel + (has(run, 'senescentes') ? T.senescentes.vel : 0)
+      + (has(run, 'inervacao') ? T.inervacao.vel : 0) + (TC?.vel || 0),
     st: 0,
     debA: 0,
     debV: 0,
@@ -127,15 +132,16 @@ export function iniciarLuta(run, ci, eq, opcoes = {}) {
     vasos: false,
     warb: false,
     pd: 0,
-    pdOff: false,
     tol: 0,
     preso: false,
     marca: 1,
     poro: false,
-    sel: {},
-    ult: null
+    ult: null,
+    rec: {},
+    cansa: {}
   };
-  const e = { hp: C.hp, hpM: C.hp, acid: 0, foco: false, idx: 0, cura: 0 };
+  if (C.id === 'b6' && has(run, 'nicho')) hpChefe = Math.round(C.hp * T.nicho.controleB6);
+  const e = { hp: hpChefe, hpM: C.hp, acid: 0, foco: false, idx: 0, cura: 0 };
 
   const eventos = [
     { tipo: 'inicio_luta', ci, chefeId: C.id, chefeNome: C.nome, estagioId: E.id, estagioNome: E.nome, derrotas }
@@ -230,12 +236,12 @@ export function turno(estado, acao) {
   };
   const recebe = (poder, cl, m, origem = 'inimigo') => {
     m *= Math.max(R.ajudaMin, 1 - R.ajudaPorDerrota * derrotas);
-    if (p.pd > 0 && !p.pdOff) {
+    if (p.pd > 0) {
       if (cl === 't') m *= GP.pdl1.fatorT;
       if (cl === 'nk') m *= GP.pdl1.fatorNK;
     }
     if (cl === 't' && has(run, 'mhc')) m *= T.mhc.danoT;
-    if (cl === 'quimio' && p.vasos) m *= 1.25;
+    if (cl === 't' && has(run, 'tam')) m *= T.tam.danoT;
     if (p.tol > 0) m *= GP.plasticidade.recebe;
     const dano = Math.max(1, Math.round(poder * C.atk / p.def * R.K * m * varia()));
     p.hp -= dano;
@@ -281,6 +287,12 @@ export function turno(estado, acao) {
     const G = GP[acao.golpe];
     if (acao.golpe === 'necrose') usouNecrose = true;
     if (G.pp !== null) run.pp[acao.golpe]--;
+    if (G.recarga) p.rec[acao.golpe] = G.recarga + 1;
+    const nivel = p.cansa[acao.golpe] || 0;
+    const fRep = R.repete[nivel]; // o corpo se adapta a quem repete
+    for (const g in p.cansa) if (g !== acao.golpe && p.cansa[g] > 0) p.cansa[g]--;
+    if (G.poder || G.efeito === 'cura') p.cansa[acao.golpe] = Math.min(R.repete.length - 1, nivel + 1);
+    const fFam = fatorFamilia(G, C);
     p.ult = acao.golpe;
     estado.stats.golpesUsados[acao.golpe] = (estado.stats.golpesUsados[acao.golpe] || 0) + 1;
     if (run.historicoGolpes) {
@@ -307,7 +319,7 @@ export function turno(estado, acao) {
       const df = C.def * (G.efeito === 'ignoraDef' ? 1 - G.valor : 1);
       const crit = rnd() < run.inst / 200;
       if (crit) estado.stats.criticos++;
-      const m = (has(run, 'microbioma') ? T.microbioma.dano : 1)
+      const m = (has(run, 'microbioma') ? T.microbioma.dano : 1) * fRep * fFam
         * (p.tol > 0 ? GP.plasticidade.causa : 1)
         * (crit ? R.critMult : 1);
       const dano = Math.max(1, Math.round(G.poder * atk / df * R.K * m * varia()));
@@ -319,6 +331,8 @@ export function turno(estado, acao) {
         golpe: acao.golpe,
         valor: dano,
         critico: crit,
+        repeticao: nivel,
+        familia: fFam,
         hpRestante: Math.max(0, e.hp),
         hpMax: C.hp
       });
@@ -341,7 +355,7 @@ export function turno(estado, acao) {
         ev.push({ tipo: 'efeito_jogador', efeito: 'sobrevive', turnos: G.turnos, jaUsado: p.sobUsado });
         break;
       case 'cura': {
-        const curado = heal(G.valor);
+        const curado = heal(G.valor * fRep);
         p.telo = true;
         ev.push({ tipo: 'efeito_jogador', efeito: 'telomerase', valor: curado, hpRestante: p.hp });
         break;
@@ -354,12 +368,8 @@ export function turno(estado, acao) {
         break;
       }
       case 'pdl1':
-        if (!p.pdOff) {
-          p.pd = G.turnos;
-          ev.push({ tipo: 'efeito_jogador', efeito: 'pdl1', turnos: G.turnos });
-        } else {
-          ev.push({ tipo: 'efeito_jogador', efeito: 'pdl1_anulado' });
-        }
+        p.pd = G.turnos;
+        ev.push({ tipo: 'efeito_jogador', efeito: 'pdl1', turnos: G.turnos });
         break;
       case 'acidose':
         e.acid = G.turnos;
@@ -421,10 +431,14 @@ export function turno(estado, acao) {
     }
     if (G.bonusStack) m *= 1 + G.bonusStack * p.st;
     if (G.bonusInst && run.inst >= G.bonusInst.min) m *= G.bonusInst.mult;
+    const ferroptose = Boolean(G.bonusTol && p.tol > 0);
+    if (ferroptose) m *= G.bonusTol;
 
     if (usouMarca || consumiuPoro) {
       ev.push({ tipo: 'efeito_inimigo', efeito: 'potencializado', usouMarca, consumiuPoro });
     }
+
+    if (ferroptose) ev.push({ tipo: 'efeito_inimigo', efeito: 'ferroptose' });
 
     recebe(G.poder, G.classe, m, gE);
 
@@ -453,15 +467,6 @@ export function turno(estado, acao) {
       run.inst += G.inst; // dano externo: epigenética não reduz
       ev.push({ tipo: 'efeito_inimigo', efeito: 'inst_externa', valor: G.inst, inst: run.inst });
     }
-    if (G.anulaPdl1) {
-      p.pdOff = true;
-      p.pd = 0;
-      ev.push({ tipo: 'efeito_inimigo', efeito: 'anulaPdl1' });
-    }
-    if (G.sela && p.ult && p.ult !== 'necrose') {
-      p.sel[p.ult] = G.sela + 1;
-      ev.push({ tipo: 'efeito_inimigo', efeito: 'sela', golpeSelado: p.ult, turnos: G.sela });
-    }
   };
 
   const prio = acao.item ? 2 : (GP[acao.golpe].prio || 0);
@@ -484,7 +489,7 @@ export function turno(estado, acao) {
     e.acid--;
     ev.push({ tipo: 'fim_turno_acidose', valor: GP.warburg.dano, hpInimigo: Math.max(0, e.hp) });
   }
-  if (vivo() && has(run, 'mhc') && t === T.mhc.nkTurno && (C.id === 'b3' || C.id === 't3')) {
+  if (vivo() && has(run, 'mhc') && t === T.mhc.nkTurno && (C.id === 'b3' || C.id === 'b6')) {
     ev.push({ tipo: 'fim_turno_nk_mhc', poder: T.mhc.nkPoder });
     recebe(T.mhc.nkPoder, 'nk', 1, 'nk_mhc');
   }
@@ -508,11 +513,15 @@ export function turno(estado, acao) {
       ev.push({ tipo: 'fim_turno_cura_senescentes', valor: curado, hpRestante: p.hp });
     }
   }
+  if (vivo() && has(run, 'tam')) {
+    const curado = heal(T.tam.curaTurno);
+    if (curado > 0) ev.push({ tipo: 'fim_turno_cura_senescentes', valor: curado, hpRestante: p.hp });
+  }
   for (const k of ['imun', 'sob', 'pd', 'tol']) {
     if (p[k] > 0) p[k]--;
   }
-  for (const g in p.sel) {
-    if (p.sel[g] > 0) p.sel[g]--;
+  for (const g in p.rec) {
+    if (p.rec[g] > 0) p.rec[g]--;
   }
 
   if (vivo() && run.inst >= R.instFatal) {
@@ -541,6 +550,10 @@ export function turno(estado, acao) {
   return { eventos: ev, encerrada: false, resultado: null };
 }
 
+// Erros no DNA somados na hora em que um traço é escolhido
+export const instDoTraco = (run, traco) => (D.tracos[traco]?.instAgora || 0)
+  + (traco === 'microbioma' ? D.tecidos[run.tecido]?.microbiomaInst || 0 : 0);
+
 export function aposVitoria(run, ci, traco = null) {
   const estAntes = run.est;
   const itensRecebidos = D.itensGanhos[ci + 1] || {};
@@ -551,23 +564,14 @@ export function aposVitoria(run, ci, traco = null) {
   if (ci === 3) run.est = 2;
 
   const M = D.estagios[run.est].hp;
-  let tipoRecuperacao;
-  if (ci <= 3) {
-    run.hp = M;
-    for (const k in D.golpes) run.pp[k] = D.golpes[k].pp;
-    run.inst = Math.max(R.instMin, run.inst - R.instAlivioBarreira);
-    tipoRecuperacao = 'centro_metabolico';
-  } else {
-    run.hp = Math.min(M, run.hp + Math.round(M * R.hpEntreTerapias));
-    run.inst = Math.max(R.instMin, run.inst - R.instAlivioTerapia);
-    tipoRecuperacao = 'entre_terapias';
-  }
+  run.hp = M;
+  for (const k in D.golpes) run.pp[k] = D.golpes[k].pp;
+  run.inst = Math.max(R.instMin, run.inst - R.instAlivioBarreira);
+  const tipoRecuperacao = 'centro_metabolico';
 
   if (traco) {
     run.tracos.push(traco);
-    if (traco === 'microbioma') {
-      run.inst += D.tracos.microbioma.instAgora;
-    }
+    run.inst += instDoTraco(run, traco);
   }
   if (Array.isArray(run.lutasVencidas) && !run.lutasVencidas.includes(D.chefes[ci].id)) {
     run.lutasVencidas.push(D.chefes[ci].id);

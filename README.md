@@ -20,7 +20,7 @@ Depois acesse `http://localhost:8080` no navegador (ou celular na mesma rede).
 ## Parâmetros úteis de URL (para testes e depuração)
 
 - `?seed=123` — fixa a semente de números pseudoaleatórios para reproduzir partidas exatas.
-- `?luta=b1` (ou `b2`, `b3`, `b4`, `t1`, `t2`, `t3`, `t4`, `virada`, `clinico`) — abre diretamente em uma etapa específica.
+- `?luta=b1` (ou `b2`, `b3`, `b4`, `b5`, `b6`, `virada`, `clinico`) — abre diretamente em uma etapa específica.
 
 ## Testes automatizados e balanceamento
 
@@ -30,16 +30,13 @@ node tools/testes.mjs
 
 # Simulação Monte Carlo de balanceamento (ex.: 4000 partidas)
 node simulador.mjs 4000
-
-# Regerar todas as 48 folhas de sequências de sprites em ./arte/
-node tools/sprites.mjs
 ```
 
-## Importar artes externas do Nano Banana 2 (opcional)
-
-Consulte [PROMPTS-ARTE.md](./PROMPTS-ARTE.md) para os prompts prontos caso deseje gerar novas variações externas, coloque as imagens em `./arte_externa/` e rode:
+## Importar artes do Flow
 
 ```bash
-python tools/importar_arte_externa.py
-node tools/sprites.mjs
+python tools/importar_folhas.py <pasta com as imagens nomeadas>
 ```
+
+**Não rode `tools/sprites.mjs` nem o fluxo antigo de importação:** eles redesenham `arte/` em formatos antigos e apagam as folhas atuais. A história e as regras novas estão em [PREMISSA-v3.md](./PREMISSA-v3.md). O modo aula abre com `?aula=1`.
+

@@ -1,12 +1,13 @@
 // Máquina de estados, persistência (localStorage oncomon.v1) e parâmetros de URL.
 
-import { D, rng, novaRun, liberados, golpesSugeridos, iniciarLuta, turno, aposVitoria, gerarRelatorioBiopsia } from './motor.js';
-import { iniciarClinico, aplicarAcaoClinica, diagnosticarTumor } from './clinico.js';
+import { D, rng, novaRun, liberados, golpesSugeridos, iniciarLuta, turno, aposVitoria, gerarRelatorioBiopsia, instDoTraco } from './motor.js';
+import { iniciarClinico, aplicarAcaoClinica, biopsiaLiquida, diagnosticarTumor, perfilClinico } from './clinico.js';
+import { encontroDepoisDe, iniciarEncontro, responder, concluirEncontro } from './encontros.js';
 
 export const SAVE_KEY = 'oncomon.v1';
 
-const SEQUENCIA_HISTORIA = [0, 1, 2, 3, 4, 5, 6, 7]; // b1..b4, t1..t4
-const SEQUENCIA_EXPRESSO = [0, 2, 4];                // b1, b3, t1
+const SEQUENCIA_HISTORIA = [0, 1, 2, 3, 4, 5]; // b1..b6
+const SEQUENCIA_EXPRESSO = [0, 2, 4];          // b1, b3, b5
 const ESTAGIO_EXPRESSO = { 0: 0, 2: 1, 4: 2 };
 
 export function lerParametrosUrl(search = window.location.search) {
@@ -16,7 +17,8 @@ export function lerParametrosUrl(search = window.location.search) {
     ? Number(seedRaw)
     : Math.floor(Date.now() % 2147483647);
   const luta = params.get('luta')?.toLowerCase() || null;
-  return { seed, seedFixa: seedRaw !== null, luta };
+  const aula = params.get('aula') === '1' || params.get('pesquisa') === '1';
+  return { seed, seedFixa: seedRaw !== null, luta, aula };
 }
 
 function clonar(obj) {
@@ -49,9 +51,11 @@ export function criarGerenciadorEstado(onChange) {
     tela: 'titulo',
     modo: 'historia',
     seedBase: urlCfg.seed,
+    aula: urlCfg.aula,
+    respostasAula: { pre: [], pos: [] },
     velocidade2x: false,
     passoSeq: 0,           // índice dentro da sequência do modo
-    ciAtual: 0,            // índice em D.chefes (0..7)
+    ciAtual: 0,            // índice em D.chefes (0..5)
     run: novaRun('historia'),
     snapPreLuta: null,     // snapshot da run antes da luta atual
     equipados: ['sinal', 'freio'],
@@ -63,6 +67,10 @@ export function criarGerenciadorEstado(onChange) {
     posVitoriaAtual: null,
     evolucaoPendente: null,
     opcoesEvento: [],
+    linhagem: [],          // uma entrada por luta terminada: vira a árvore do final
+    laminas: [],
+    encontro: null,
+    dialogo: null,         // { id, passo, destino }
     viradaPasso: 0,
     diagnostico: null,
     resultadosClinicos: {} // { metastatico, invasivo, insitu }
@@ -84,10 +92,10 @@ export function criarGerenciadorEstado(onChange) {
         telaSalva = app.passoSeq === 0 && app.modo === 'historia' ? 'mapa' : 'preparacao';
         if (app.snapPreLuta) runSalva = clonar(app.snapPreLuta);
       } else if (telaSalva === 'relatorio' || telaSalva === 'cartao' || telaSalva === 'evolucao') {
-        telaSalva = proximaTelaPosCartao();
+        telaSalva = 'cartao';
       }
       const payload = {
-        versao: 1,
+        versao: 2,
         tela: telaSalva,
         modo: app.modo,
         seedBase: app.seedBase,
@@ -102,6 +110,12 @@ export function criarGerenciadorEstado(onChange) {
         npcsConversados: app.npcsConversados,
         dicasVistas: app.dicasVistas,
         opcoesEvento: app.opcoesEvento,
+        linhagem: app.linhagem,
+        laminas: app.laminas,
+        encontro: app.encontro,
+        dialogo: app.dialogo,
+        aula: app.aula,
+        respostasAula: app.respostasAula,
         viradaPasso: app.viradaPasso,
         diagnostico: app.diagnostico,
         resultadosClinicos: app.resultadosClinicos,
@@ -118,7 +132,7 @@ export function criarGerenciadorEstado(onChange) {
       const bruto = localStorage.getItem(SAVE_KEY);
       if (!bruto) return false;
       const s = JSON.parse(bruto);
-      if (!s || s.versao !== 1 || !s.run || typeof s.ciAtual !== 'number' || !s.tela) {
+      if (!s || s.versao !== 2 || !s.run || typeof s.ciAtual !== 'number' || !s.tela) {
         localStorage.removeItem(SAVE_KEY);
         return false;
       }
@@ -132,7 +146,7 @@ export function criarGerenciadorEstado(onChange) {
       if (app.tela === 'clinico') {
         const diag = app.diagnostico || diagnosticarTumor(app.run);
         app.diagnostico = diag;
-        clinicoAtivo = iniciarClinico(s.cenarioClinico || 'metastatico', diag.alvoImune);
+        clinicoAtivo = iniciarClinico(s.cenarioClinico || 'metastatico', diag.alvoImune, perfilClinico(app.run));
       }
       return true;
     } catch {
@@ -146,7 +160,7 @@ export function criarGerenciadorEstado(onChange) {
       const bruto = localStorage.getItem(SAVE_KEY);
       if (!bruto) return false;
       const s = JSON.parse(bruto);
-      return Boolean(s && s.versao === 1 && s.run && s.tela && s.tela !== 'titulo');
+      return Boolean(s && s.versao === 2 && s.run && s.tela && s.tela !== 'titulo');
     } catch {
       try { localStorage.removeItem(SAVE_KEY); } catch {}
       return false;
@@ -161,6 +175,12 @@ export function criarGerenciadorEstado(onChange) {
     app.npcsConversados = [];
     app.dicasVistas = [];
     app.resultadosClinicos = {};
+    app.linhagem = [];
+    app.laminas = [];
+    app.encontro = null;
+    app.dialogo = null;
+    app.respostasAula = { pre: [], pos: [] };
+    app.aula = urlCfg.aula;
     app.tela = 'titulo';
     notificar();
   }
@@ -173,22 +193,26 @@ export function criarGerenciadorEstado(onChange) {
     const est = ESTAGIO_EXPRESSO[ci] ?? (ci >= 4 ? 2 : ci >= 2 ? 1 : 0);
     app.run.est = est;
     app.run.hp = D.estagios[est].hp;
-    app.run.inst = D.regras.instInicial;
+    app.run.inst = D.regras.instInicial + (D.tecidos[app.run.tecido]?.inst || 0);
     app.run.itens = { glicose: 1, reparo: 1, atp: 1 };
     for (const k in D.golpes) app.run.pp[k] = D.golpes[k].pp;
     app.equipados = golpesSugeridos(ci);
     app.conhecidos14 = registrarConhecidosPorCi(app.conhecidos14, ci);
   }
 
-  function iniciarPartida(modo) {
+  function iniciarPartida(modo, tecido = null) {
     lutaAtiva = null;
     clinicoAtivo = null;
     app.modo = modo;
     app.passoSeq = 0;
     app.ciAtual = sequenciaModo()[0];
-    app.run = novaRun(modo);
+    app.run = novaRun(modo, tecido);
     app.derrotasSeguidas = 0;
     app.npcsConversados = [];
+    app.linhagem = [];
+    app.laminas = [];
+    app.encontro = null;
+    app.respostasAula = { pre: [], pos: [] };
     app.resultadosClinicos = {};
     app.diagnostico = null;
     app.viradaPasso = 0;
@@ -199,7 +223,45 @@ export function criarGerenciadorEstado(onChange) {
       prepararEstadoExpressoParaCi(0);
     }
     app.snapPreLuta = clonar(app.run);
-    app.tela = 'mapa';
+    if (app.aula) {
+      app.tela = 'questoes';
+      salvar();
+      notificar();
+      return;
+    }
+    abrirDialogo('prologo', 'mapa');
+  }
+
+  // Conversa com retratos; ao terminar, segue para a tela de destino
+  function abrirDialogo(id, destino) {
+    app.dialogo = { id, passo: 0, destino };
+    app.tela = 'dialogo';
+    salvar();
+    notificar();
+  }
+
+  function avancarDialogo(total) {
+    const d = app.dialogo;
+    if (d.passo < total - 1) {
+      d.passo += 1;
+      salvar();
+      notificar();
+      return;
+    }
+    app.dialogo = null;
+    if (d.destino === 'clinico') return iniciarModoClinico('metastatico');
+    if (d.destino === 'virada') return irParaVirada();
+    app.tela = d.destino;
+    salvar();
+    notificar();
+  }
+
+  // Modo aula: as mesmas 3 perguntas antes e depois
+  function responderQuestoes(respostas) {
+    const pre = app.respostasAula.pre.length === 0;
+    app.respostasAula[pre ? 'pre' : 'pos'] = respostas;
+    if (pre) return abrirDialogo('prologo', 'mapa');
+    app.tela = 'final';
     salvar();
     notificar();
   }
@@ -229,6 +291,7 @@ export function criarGerenciadorEstado(onChange) {
     app.ciAtual = idx;
     app.run = novaRun('historia');
     app.run.est = idx >= 4 ? 2 : idx >= 2 ? 1 : 0;
+    app.run.lutasVencidas = D.chefes.slice(0, idx).map(c => c.id);
     app.run.hp = D.estagios[app.run.est].hp;
     app.run.itens = { glicose: 2, reparo: 2, atp: 2 };
     app.equipados = golpesSugeridos(idx);
@@ -274,6 +337,14 @@ export function criarGerenciadorEstado(onChange) {
   function concluirLuta() {
     if (!lutaAtiva || !lutaAtiva.encerrada) return;
     app.relatorioAtual = gerarRelatorioBiopsia(lutaAtiva);
+    app.linhagem.push({
+      ci: app.ciAtual,
+      v: lutaAtiva.resultado.v,
+      causa: app.relatorioAtual.subcausa || app.relatorioAtual.causa,
+      inst: Math.round(app.run.inst),
+      est: app.run.est,
+      golpe: app.relatorioAtual.golpeMaisUsadoId
+    });
 
     if (lutaAtiva.resultado.v) {
       app.derrotasSeguidas = 0;
@@ -283,12 +354,8 @@ export function criarGerenciadorEstado(onChange) {
         const proxCi = app.ciAtual + 1;
         if (proxCi < D.chefes.length) {
           app.conhecidos14 = registrarConhecidosPorCi(app.conhecidos14, proxCi);
-          // Auto-adiciona golpes novos se ainda houver slot livre (< 4)
-          for (const g of app.posVitoriaAtual.novosGolpes) {
-            if (app.equipados.length < D.regras.slots && !app.equipados.includes(g)) {
-              app.equipados.push(g);
-            }
-          }
+          // Sugere um kit viável para a próxima luta; o jogador troca à vontade na preparação
+          app.equipados = golpesSugeridos(proxCi);
         }
         if (app.posVitoriaAtual.evoluiu) {
           app.evolucaoPendente = {
@@ -309,6 +376,7 @@ export function criarGerenciadorEstado(onChange) {
     } else {
       app.derrotasSeguidas += 1;
       app.tela = 'derrota';
+      salvar();
       notificar();
     }
   }
@@ -324,57 +392,58 @@ export function criarGerenciadorEstado(onChange) {
     notificar();
   }
 
-  function proximaTelaPosCartao() {
-    const seq = sequenciaModo();
-    const ultimoDaSeq = app.passoSeq >= seq.length - 1;
-    if (ultimoDaSeq) {
-      return 'virada';
-    }
-    // Em História, após B1 (ci=0), B2 (ci=1) e B3 (ci=2), há Evento de Traço
-    if (app.modo === 'historia' && app.ciAtual <= 2) {
-      return 'evento';
-    }
-    const proxCi = seq[app.passoSeq + 1];
-    // Antes de T1 (ci=4), exibe o Interlúdio "Diagnóstico"
-    if (proxCi === 4 && app.ciAtual < 4) {
-      return 'interludio';
-    }
-    return 'preparacao';
-  }
+  const tracosDoEvento = () => Object.keys(D.tracos).filter(k => D.tracos[k].aposBarreira === app.ciAtual + 1);
 
-  function avancarDeCartao() {
-    const destino = proximaTelaPosCartao();
-    if (destino === 'virada') {
-      irParaVirada();
-      return;
-    }
-    if (destino === 'evento') {
-      const aposB = app.ciAtual + 1;
-      app.opcoesEvento = Object.keys(D.tracos).filter(k => D.tracos[k].aposBarreira === aposB);
-      app.conhecidos14 = registrarConhecidosEvento(app.conhecidos14, aposB);
+  // Depois do cartão: evento de vizinhança > encontro > próxima luta (ou diagnóstico, no fim)
+  function seguirDe(etapa) {
+    const historia = app.modo === 'historia';
+    if (etapa === 'cartao' && historia && tracosDoEvento().length) {
+      app.opcoesEvento = tracosDoEvento();
+      app.conhecidos14 = registrarConhecidosEvento(app.conhecidos14, app.ciAtual + 1);
       app.tela = 'evento';
       salvar();
       notificar();
       return;
     }
-    prepararProximaLuta(destino);
+    const enc = historia && etapa !== 'encontro' ? encontroDepoisDe(app.ciAtual) : null;
+    if (enc) {
+      app.encontro = iniciarEncontro(enc, app.run);
+      app.tela = 'encontro';
+      salvar();
+      notificar();
+      return;
+    }
+    if (app.passoSeq >= sequenciaModo().length - 1) return irParaInterludio();
+    prepararProximaLuta();
+  }
+
+  function responderEncontro(resposta) {
+    responder(app.encontro, resposta);
+    if (app.encontro.encerrado) concluirEncontro(app.encontro, app.run);
+    salvar();
+    notificar();
+  }
+
+  function avancarDeEncontro() {
+    app.encontro = null;
+    seguirDe('encontro');
+  }
+
+  function avancarDeCartao() {
+    seguirDe('cartao');
   }
 
   function escolherTraco(tracoId) {
     if (!app.opcoesEvento.includes(tracoId)) return;
     if (!app.run.tracos.includes(tracoId)) {
       app.run.tracos.push(tracoId);
-      if (tracoId === 'microbioma') {
-        app.run.inst += D.tracos.microbioma.instAgora;
-      }
+      app.run.inst += instDoTraco(app.run, tracoId);
     }
     app.opcoesEvento = [];
-    const seq = sequenciaModo();
-    const proxCi = seq[app.passoSeq + 1];
-    prepararProximaLuta(proxCi === 4 ? 'interludio' : 'preparacao');
+    seguirDe('evento');
   }
 
-  function prepararProximaLuta(telaDestino = 'preparacao') {
+  function prepararProximaLuta() {
     const seq = sequenciaModo();
     app.passoSeq += 1;
     app.ciAtual = seq[app.passoSeq];
@@ -386,15 +455,21 @@ export function criarGerenciadorEstado(onChange) {
       app.conhecidos14 = registrarConhecidosPorCi(app.conhecidos14, app.ciAtual);
     }
     app.snapPreLuta = clonar(app.run);
-    app.tela = telaDestino;
+    app.tela = 'preparacao';
+    salvar();
+    notificar();
+  }
+
+  function irParaInterludio() {
+    lutaAtiva = null;
+    app.diagnostico = diagnosticarTumor(app.run);
+    app.tela = 'interludio';
     salvar();
     notificar();
   }
 
   function avancarDeInterludio() {
-    app.tela = 'preparacao';
-    salvar();
-    notificar();
+    irParaVirada();
   }
 
   function definirEquipados(lista) {
@@ -434,11 +509,11 @@ export function criarGerenciadorEstado(onChange) {
   }
 
   function avancarVirada() {
-    if (app.viradaPasso < 2) {
+    if (app.viradaPasso < 1) {
       app.viradaPasso += 1;
       notificar();
     } else {
-      iniciarModoClinico('metastatico');
+      abrirDialogo('equipe', 'clinico');
     }
   }
 
@@ -446,7 +521,7 @@ export function criarGerenciadorEstado(onChange) {
     if (!app.diagnostico) {
       app.diagnostico = diagnosticarTumor(app.run);
     }
-    clinicoAtivo = iniciarClinico(cenario, app.diagnostico.alvoImune);
+    clinicoAtivo = iniciarClinico(cenario, app.diagnostico.alvoImune, perfilClinico(app.run));
     app.tela = 'clinico';
     salvar();
     notificar();
@@ -463,10 +538,17 @@ export function criarGerenciadorEstado(onChange) {
         cargaInicial: clinicoAtivo.cargaInicial,
         toxFinal: clinicoAtivo.tox,
         classificacao: clinicoAtivo.classificacao,
-        sequencia: [...clinicoAtivo.sequencia]
+        sequencia: [...clinicoAtivo.sequencia],
+        historico: clinicoAtivo.historico
       };
       salvar();
     }
+    notificar();
+  }
+
+  function usarBiopsiaLiquida() {
+    if (!clinicoAtivo || clinicoAtivo.encerrado || clinicoAtivo.biopsia) return;
+    biopsiaLiquida(clinicoAtivo);
     notificar();
   }
 
@@ -476,9 +558,16 @@ export function criarGerenciadorEstado(onChange) {
   }
 
   function irParaFinal() {
-    app.tela = 'final';
+    const res = Object.values(app.resultadosClinicos);
+    const melhor = ['remissao', 'controle', 'ativa'].find(c => res.some(r => r.classificacao.codigo === c));
+    abrirDialogo(melhor ? `fim_${melhor}` : 'fim_ativa', app.aula && app.respostasAula.pos.length === 0 ? 'questoes' : 'final');
+  }
+
+  function coletarLamina(id) {
+    if (app.laminas.includes(id)) return false;
+    app.laminas.push(id);
     salvar();
-    notificar();
+    return true;
   }
 
   function irParaTela(novaTela) {
@@ -538,6 +627,14 @@ export function criarGerenciadorEstado(onChange) {
     avancarDeCartao,
     escolherTraco,
     avancarDeInterludio,
+    irParaInterludio,
+    abrirDialogo,
+    avancarDialogo,
+    responderQuestoes,
+    responderEncontro,
+    avancarDeEncontro,
+    usarBiopsiaLiquida,
+    coletarLamina,
     definirEquipados,
     irParaMapaOuLuta,
     tentarDeNovo,

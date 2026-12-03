@@ -455,10 +455,10 @@ summary:focus-visible {
   color: var(--tecido-creme);
 }
 
-/* Caixa de diálogo limpa */
+/* Caixa de diálogo limpa estilo Pokémon (clique para avançar com seta ▼) */
 .caixa-texto {
-  min-height: 56px;
-  padding: 8px 11px;
+  min-height: 60px;
+  padding: 8px 12px;
   background: var(--papel);
   color: var(--noite-1);
   border: 3px double var(--clone-esc);
@@ -470,6 +470,45 @@ summary:focus-visible {
   cursor: pointer;
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  position: relative;
+  user-select: none;
+}
+
+.caixa-texto.aguardando-clique {
+  border-color: var(--clone-med);
+  box-shadow: 0 0 0 2px rgba(246, 216, 74, 0.55);
+}
+
+.caixa-texto-conteudo {
+  flex: 1;
+}
+
+@keyframes quicarSetaPokemon {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(3px); }
+}
+
+.caixa-texto-seta {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--clone-med);
+  color: var(--papel);
+  font-family: var(--fonte-pixel);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  flex-shrink: 0;
+  animation: quicarSetaPokemon 0.7s ease-in-out infinite;
+}
+
+.caixa-texto-seta[hidden] {
+  display: none;
 }
 
 /* Grade 2 x 2 de golpes sem nenhum texto cortado */
@@ -779,7 +818,8 @@ summary:focus-visible {
 }
 
 details.saiba-mais {
-  background: rgba(27, 20, 48, 0.08);
+  background: var(--papel);
+  color: var(--noite-1);
   border-radius: 6px;
   padding: 8px 10px;
   border: 1px solid rgba(27, 20, 48, 0.25);
@@ -999,6 +1039,32 @@ dialog::backdrop {
   background: var(--clone-esc);
   color: var(--papel);
 }
+
+/* ---------- v3: linguagem simples, diálogos, mapa e cuidado ---------- */
+.golpe-simples { font-family: var(--fonte-rpg); font-size: 0.78rem; line-height: 1.25; color: var(--papel); }
+.mais { color: var(--terap-claro); font-size: 0.74rem; }
+.menos { color: var(--energia); font-size: 0.74rem; }
+.lista-simples { margin: 0; padding-left: 18px; font-size: 0.88rem; line-height: 1.45; color: var(--tecido-creme); }
+.vinheta { display: block; width: 100%; max-width: 288px; height: auto; aspect-ratio: 3 / 2; margin: 4px auto; border: 3px solid var(--noite-1); border-radius: 6px; image-rendering: pixelated; }
+.retrato { width: 72px; height: 72px; flex-shrink: 0; border: 2px solid var(--noite-1); border-radius: 8px; image-rendering: pixelated; background: var(--noite-2); }
+.mini-sprite { width: 64px; height: 64px; flex-shrink: 0; background-size: 800% 100%; image-rendering: pixelated; }
+.dialogo-topo { display: flex; align-items: center; gap: 12px; }
+.dialogo-fala { font-size: 1.02rem; min-height: 4.8em; }
+.sub-botao { font-size: 0.78rem; font-family: var(--fonte-rpg); font-weight: 400; text-align: right; }
+.pista-dossie { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 8px; border-left: 4px solid var(--terap-claro); background: #14363C; color: var(--papel); }
+.pista-dossie .texto-corrido { color: inherit; margin: 0; }
+.pista-dossie .retrato { width: 48px; height: 48px; }
+.mapa-ferramentas { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
+.mapa-ferramentas .btn-secundario { flex: 1; min-height: 44px; }
+.dpad { display: flex; gap: 4px; }
+.btn-dpad { width: 44px; height: 44px; border-radius: 8px; border: 2px solid var(--adapt-claro); background: var(--noite-2); color: var(--papel); font-size: 1rem; cursor: pointer; }
+.acao-clinica-wrap { position: relative; display: flex; }
+.acao-clinica-wrap .btn-acao-clinica { flex: 1; padding-right: 30px; }
+.btn-duvida-canto { position: absolute; top: 2px; right: 2px; width: 30px; height: 30px; border: none; border-radius: 999px; background: transparent; color: var(--energia); font-weight: 700; font-size: 1rem; cursor: pointer; }
+.campo-aula { display: flex; flex-direction: column; gap: 4px; font-size: 0.92rem; }
+.campo-aula textarea { font: inherit; padding: 8px; border-radius: 8px; border: 2px solid var(--adapt-claro); background: var(--noite-1); color: var(--papel); }
+.arvore-final { width: 100%; height: auto; border-radius: 8px; }
+@media (max-width: 420px) { .mapa-ferramentas { flex-direction: column; align-items: stretch; } .dpad { justify-content: center; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

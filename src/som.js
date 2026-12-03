@@ -327,8 +327,8 @@ const TRILHAS = {
     onda: 'triangle', volMelodia: 0.09, vibrato: 0.012,
     bateria: { k: 'x--x------------', s: '----------------', h: '--------x-------' }
   },
-  // Quimioterapia: tóxica e insistente (Sol menor)
-  t1: {
+  // Membrana Basal: insistente (Sol menor)
+  b5: {
     bpm: 140,
     acordes: ['Gm', 'Eb', 'Cm', 'D', 'Gm', 'Eb', 'Cm', 'D'],
     baixo: 'pulso', volBaixo: 0.1,
@@ -340,21 +340,8 @@ const TRILHAS = {
     onda: 'p12', volMelodia: 0.065,
     bateria: { k: 'x---x---x---x---', s: '----x-------x---', h: '-x-x-x-x-x-x-x-x' }
   },
-  // Radioterapia: pulsos eletrônicos de feixe (Fá# menor)
-  t2: {
-    bpm: 128,
-    acordes: ['F#m', 'D', 'A', 'E', 'F#m', 'D', 'A', 'E'],
-    baixo: 'oitavas', volBaixo: 0.1,
-    arpejo: 'sobe', volArpejo: 0.03,
-    melodia: [
-      'C#5 . . . F#5 . E5 .', 'D5 . . . A4 . . .', 'C#5 . E5 . A5 . G#5 .', 'B4 . . . G#4 . . .',
-      'F#5 . G#5 . A5 . C#6 .', 'B5 . A5 . F#5 . D5 .', 'E5 . A5 . C#6 . B5 .', 'G#5 . . . E5 . . -'
-    ],
-    onda: 'triangle', volMelodia: 0.1,
-    bateria: { k: 'x---x---x---x---', s: '----x-------x---', h: 'x-xxx-xxx-xxx-xx' }
-  },
-  // Imunoterapia: épica, o corpo desperta (Si menor)
-  t3: {
+  // Órgão Distante: épica (Si menor)
+  b6: {
     bpm: 138,
     acordes: ['Bm', 'G', 'D', 'A', 'Bm', 'G', 'D', 'A'],
     baixo: 'batida', volBaixo: 0.1,
@@ -366,19 +353,6 @@ const TRILHAS = {
     ],
     onda: 'p25', volMelodia: 0.065,
     bateria: { k: 'x-----x-x-------', s: '----x-------x---', h: 'x-x-x-x-x-x-x-x-' }
-  },
-  // Terapia-Alvo: chefe final, intenso (Dó menor harmônico)
-  t4: {
-    bpm: 156,
-    acordes: ['Cm', 'Ab', 'Fm', 'G', 'Cm', 'Ab', 'Fm', 'G'],
-    baixo: 'galope', volBaixo: 0.1,
-    arpejo: 'sobe', volArpejo: 0.022,
-    melodia: [
-      'C5 Eb5 G5 C6 B5 G5 Eb5 D5', 'C5 Eb5 Ab5 C6 Bb5 Ab5 G5 F5', 'F5 Ab5 C6 F6 Eb6 C6 Ab5 F5', 'G5 . B5 . D6 . F6 .',
-      'Eb6 . D6 . C6 . G5 .', 'Ab5 . G5 . F5 . Eb5 .', 'F5 . G5 . Ab5 . B5 .', 'C6 . B5 . G5 . . -'
-    ],
-    onda: 'square', volMelodia: 0.055,
-    bateria: { k: 'x-x---x-x-x---x-', s: '----x-------x---', h: 'xxxxxxxxxxxxxxxx' }
   },
   // Modo Clínico: calma para pensar (Dó maior)
   clinico: {
@@ -674,29 +648,21 @@ const EFEITOS = {
   inimigo_clonal: () => { [392, 494, 587, 784, 988].forEach((f, i) => { bip(f, 0.07, { tipo: 'triangle', vol: 0.05, atraso: i * 0.07 }); bip(f * 1.5, 0.05, { tipo: 'p12', vol: 0.025, atraso: i * 0.07 + 0.035 }); }); },
   inimigo_acido: () => { chiado(0.55, { vol: 0.11, freq: 2600, ate: 5000, filtro: 'highpass' }); for (let i = 0; i < 5; i++) bip(140 + i * 25, 0.06, { tipo: 'triangle', vol: 0.06, atraso: 0.05 + i * 0.08, ate: 260 }); },
   inimigo_pressao: () => { bip(62, 0.55, { tipo: 'sawtooth', vol: 0.09, ate: 44 }); chiado(0.55, { vol: 0.09, freq: 220, filtro: 'lowpass' }); },
-  inimigo_mitose: () => { bip(1000, 0.06, { vol: 0.06 }); bip(520, 0.22, { tipo: 'sawtooth', vol: 0.07, atraso: 0.05, ate: 100 }); chiado(0.1, { vol: 0.09, freq: 1300, atraso: 0.04 }); },
-  inimigo_toxicidade: () => { for (let i = 0; i < 5; i++) bip(220 - i * 12, 0.09, { tipo: 'triangle', vol: 0.07, atraso: i * 0.07, ate: 120, vib: 0.05 }); chiado(0.4, { vol: 0.05, freq: 500, q: 4 }); },
-  inimigo_dsb: () => { bip(2400, 0.36, { tipo: 'sawtooth', vol: 0.045, ate: 2700, vib: 0.05 }); chiado(0.15, { vol: 0.16, freq: 2200, filtro: 'highpass', atraso: 0.32 }); bip(180, 0.15, { vol: 0.06, atraso: 0.32, ate: 60 }); },
+  inimigo_tensao: () => { bip(1000, 0.06, { vol: 0.06 }); bip(520, 0.22, { tipo: 'sawtooth', vol: 0.07, atraso: 0.05, ate: 100 }); chiado(0.1, { vol: 0.09, freq: 1300, atraso: 0.04 }); },
+  inimigo_colageno: () => { for (let i = 0; i < 5; i++) bip(220 - i * 12, 0.09, { tipo: 'triangle', vol: 0.07, atraso: i * 0.07, ate: 120, vib: 0.05 }); chiado(0.4, { vol: 0.05, freq: 500, q: 4 }); },
+  inimigo_vigia: () => { bip(2400, 0.36, { tipo: 'sawtooth', vol: 0.045, ate: 2700, vib: 0.05 }); chiado(0.15, { vol: 0.16, freq: 2200, filtro: 'highpass', atraso: 0.32 }); bip(180, 0.15, { vol: 0.06, atraso: 0.32, ate: 60 }); },
   inimigo_radicais: () => { [0, 0.05, 0.13, 0.17, 0.26, 0.31].forEach((a, i) => chiado(0.03, { vol: 0.12, freq: 3500 + i * 400, filtro: 'highpass', atraso: a })); },
-  inimigo_antipd1: () => { [660, 880, 1320].forEach((f, i) => bip(f, 0.07, { tipo: 'p25', vol: 0.05, atraso: i * 0.07 })); bip(150, 0.15, { tipo: 'sine', vol: 0.12, atraso: 0.22, ate: 60 }); },
-  inimigo_linfocitos: () => { bip(200, 0.35, { vol: 0.06, ate: 850 }); chiado(0.16, { vol: 0.14, freq: 1100, atraso: 0.35 }); bip(160, 0.2, { tipo: 'sawtooth', vol: 0.07, atraso: 0.35, ate: 60 }); },
-  inimigo_inibidor: () => { bip(320, 0.05, { vol: 0.06 }); chiado(0.05, { vol: 0.13, freq: 2200, filtro: 'highpass', atraso: 0.04 }); bip(150, 0.22, { vol: 0.07, atraso: 0.07, ate: 85 }); },
-  inimigo_corte: () => { chiado(0.22, { vol: 0.13, freq: 800, ate: 4200 }); bip(520, 0.16, { tipo: 'sawtooth', vol: 0.06, atraso: 0.09, ate: 150 }); },
-  inimigo_sinergia: () => {
-    chiado(0.2, { vol: 0.13, freq: 800, ate: 4200 });
-    bip(1900, 0.2, { vol: 0.06, atraso: 0.16, ate: 180 });
-    chiado(0.16, { vol: 0.15, freq: 900, filtro: 'lowpass', atraso: 0.22 });
-  },
+  inimigo_quiescencia: () => { [660, 880, 1320].forEach((f, i) => bip(f, 0.07, { tipo: 'p25', vol: 0.05, atraso: i * 0.07 })); bip(150, 0.15, { tipo: 'sine', vol: 0.12, atraso: 0.22, ate: 60 }); },
+  inimigo_captura: () => { bip(200, 0.35, { vol: 0.06, ate: 850 }); chiado(0.16, { vol: 0.14, freq: 1100, atraso: 0.35 }); bip(160, 0.2, { tipo: 'sawtooth', vol: 0.07, atraso: 0.35, ate: 60 }); },
+  inimigo_integrina: () => { bip(320, 0.05, { vol: 0.06 }); chiado(0.05, { vol: 0.13, freq: 2200, filtro: 'highpass', atraso: 0.04 }); bip(150, 0.22, { vol: 0.07, atraso: 0.07, ate: 85 }); },
 
   // ---- Mortes ----
   morte_b1: () => { for (let i = 0; i < 6; i++) { bip(210 - i * 24, 0.13, { vol: 0.07, atraso: i * 0.13, ate: 60 }); chiado(0.1, { vol: 0.1, freq: 600, filtro: 'lowpass', atraso: i * 0.13 }); } },
   morte_b2: () => { for (let i = 0; i < 14; i++) bip(2200 - i * 120, 0.06, { tipo: 'sine', vol: 0.045, atraso: i * 0.06 }); },
   morte_b3: () => { bip(620, 1.1, { vol: 0.06, ate: 70, vib: 0.03 }); bip(90, 0.25, { tipo: 'sine', vol: 0.12, atraso: 1.05, ate: 40 }); },
   morte_b4: () => { chiado(1.4, { vol: 0.09, freq: 1600, ate: 180, filtro: 'lowpass' }); for (let i = 0; i < 7; i++) bip(500 + i * 110, 0.08, { tipo: 'sine', vol: 0.05, atraso: 0.2 + i * 0.15, ate: 900 + i * 120 }); },
-  morte_t1: () => { for (let i = 0; i < 7; i++) bip(1300 - i * 90, 0.09, { tipo: 'sine', vol: 0.06, atraso: i * 0.16, ate: 600 - i * 40 }); },
-  morte_t2: () => { bip(1500, 0.7, { tipo: 'sawtooth', vol: 0.05, ate: 45 }); chiado(0.5, { vol: 0.05, freq: 5000, filtro: 'highpass' }); bip(3200, 0.02, { vol: 0.06, atraso: 0.95 }); },
-  morte_t3: () => { chiado(0.45, { vol: 0.17, freq: 3200, filtro: 'highpass' }); [2600, 3100, 2200, 3500, 2800].forEach((f, i) => bip(f, 0.12, { tipo: 'triangle', vol: 0.04, atraso: 0.05 + i * 0.07 })); },
-  morte_t4: () => { bip(380, 1.0, { vol: 0.05, ate: 1800, vib: 0.08 }); bip(2600, 0.15, { tipo: 'triangle', vol: 0.07, atraso: 1.05 }); bip(3900, 0.25, { tipo: 'triangle', vol: 0.05, atraso: 1.12 }); },
+  morte_b5: () => { bip(1500, 0.7, { tipo: 'sawtooth', vol: 0.05, ate: 45 }); chiado(0.5, { vol: 0.05, freq: 5000, filtro: 'highpass' }); bip(3200, 0.02, { vol: 0.06, atraso: 0.95 }); },
+  morte_b6: () => { chiado(0.45, { vol: 0.17, freq: 3200, filtro: 'highpass' }); [2600, 3100, 2200, 3500, 2800].forEach((f, i) => bip(f, 0.12, { tipo: 'triangle', vol: 0.04, atraso: 0.05 + i * 0.07 })); },
   morte_apoptose: () => {
     bip(523.25, 0.7, { tipo: 'triangle', vol: 0.07, ate: 247 });
     [0.75, 0.9, 1.02, 1.15].forEach((a, i) => bip(600 + i * 90, 0.06, { tipo: 'sine', vol: 0.06, atraso: a, ate: 1250 }));

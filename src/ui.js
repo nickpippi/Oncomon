@@ -1,9 +1,10 @@
 // Interface HTML nítida e acessível (linguagem Ensino Médio, dicas contextuais únicas, ícones 24x24).
 
-import { D, liberados, golpesSugeridos, golpesLegais, motivoBloqueioGolpe } from './motor.js';
-import { acoesClinicasDisponiveis } from './clinico.js';
+import { D, liberados, golpesSugeridos, golpesLegais, motivoBloqueioGolpe, fatorFamilia } from './motor.js';
+import { acoesClinicasDisponiveis, paresClinicos, nomeAcaoClinica, adaptacoesAtivas } from './clinico.js';
 import { criarGerenciadorEstado } from './estado.js';
-import { RenderizadorCena, NPCS_MAPA, reduzMovimento } from './cena.js';
+import { RenderizadorCena, NPCS_MAPA, LAMINAS_MAPA, reduzMovimento } from './cena.js';
+import { desenharArvore, gerarCartaoPng } from './arvore.js';
 import { somAtivo, alternarSom, tocar, iniciarTema, pararTema } from './som.js';
 
 const ORDEM_GOLPES_ICONE = ['sinal', 'freio', 'apoptose', 'telomerase', 'vasos', 'pdl1', 'warburg', 'plasticidade', 'invasao', 'necrose'];
@@ -54,6 +55,12 @@ function iconeItemHtml(itemId) {
   return `<span class="icone-24 icone-item-anim" aria-hidden="true" style="background-image:url('./arte/icones_itens.png');background-size:600% 100%;--pos-f0:${f0}%;--pos-f1:${f1}%;background-position:${f0}% 0;"></span>`;
 }
 
+const vinhetaHtml = id => id
+  ? `<img class="vinheta" src="./arte/vin_${id}.png" alt="" width="288" height="192" onerror="this.remove()">`
+  : '';
+
+const retratoHtml = id => `<img class="retrato" src="./arte/ret_${id}.png" alt="" width="96" height="96" onerror="this.remove()">`;
+
 async function iniciarApp() {
   instalarFallbackClosedBy();
 
@@ -93,7 +100,14 @@ async function iniciarApp() {
   let textoCombateAtual = '';
   let timerDigitacao = null;
   let textoCompletoPendente = '';
+  let concluirDigitacaoAtual = null;
+  let resolverAvancoTexto = null;
+  let promDigitacaoAtual = Promise.resolve();
   let golpeInspecionadoPrep = null;
+  let modoEscolhido = 'historia';
+  let interludioPasso = 0;
+  let parClinico = null;   // primeira modalidade de uma combinação em montagem
+  let avisoClinico = '';
 
   const nomeGolpeCurto = gId => TX.golpesDescricao[gId]?.nomeCurto || D.golpes[gId]?.nome || gId;
   const nomeGolpeInimigoCurto = (chefe, gId) => TX.golpesInimigosDescricao[gId]?.nomeCurto || chefe.golpes[gId]?.nome || gId;
@@ -109,7 +123,7 @@ async function iniciarApp() {
         rotulo: '🎯 Certeiro 100%',
         tipo: 'alerta',
         titulo: 'Certeiro (Foco Total)',
-        desc: 'Após Checar Crachá, a Célula NK não erra mais nenhum ataque pelo resto desta luta (100% de precisão).'
+        desc: 'Após Caça ao Ausente, a Célula NK não erra mais nenhum ataque pelo resto desta luta (100% de precisão).'
       });
     }
     if (luta.e.acid > 0) {
@@ -119,15 +133,6 @@ async function iniciarApp() {
         tipo: 'buff',
         titulo: 'Meio Ácido (Fermentação)',
         desc: `O ácido lático tira ${D.golpes.warburg.dano} de Controle de ${luta.C.nome} ao fim de cada turno (${luta.e.acid} turno(s) restante(s)).`
-      });
-    }
-    if (luta.C.iaBaixoHp && luta.e.hp > 0 && luta.e.hp <= luta.C.hp * luta.C.iaBaixoHp.limite) {
-      lista.push({
-        id: 'e_sinergia',
-        rotulo: '⚡ Combinação',
-        tipo: 'alerta',
-        titulo: 'Terapia Combinada Ativa',
-        desc: 'Com Controle abaixo de 30%, o tratamento intensifica os ciclos com Dose Combinada (poder 72).'
       });
     }
     return lista;
@@ -145,7 +150,7 @@ async function iniciarApp() {
         rotulo: `↓Atq −${pct}%`,
         tipo: 'debuff',
         titulo: `Ataque Reduzido (−${pct}%)`,
-        desc: `Seus ataques causam ${pct}% a menos de dano. Use Freio Cortado para limpar essa redução!`
+        desc: `Seus ataques causam ${pct}% a menos de dano. Use Queda do Guardião para limpar essa redução!`
       });
     }
     if (p.debV > 0) {
@@ -155,7 +160,7 @@ async function iniciarApp() {
         rotulo: `↓Vel −${pct}%`,
         tipo: 'debuff',
         titulo: `Velocidade Reduzida (−${pct}%)`,
-        desc: `Sua célula está ${pct}% mais lenta na ordem do turno. Freio Cortado limpa essa redução!`
+        desc: `Sua célula está ${pct}% mais lenta na ordem do turno. Queda do Guardião limpa essa redução!`
       });
     }
     if (p.preso) {
@@ -164,7 +169,7 @@ async function iniciarApp() {
         rotulo: '⛓ Preso (último)',
         tipo: 'debuff',
         titulo: 'Preso pelas Vizinhas (Caderina)',
-        desc: 'Na próxima rodada sua célula agirá por último (exceto se usar item ou golpe de prioridade). Freio Cortado remove e previne a prisão!'
+        desc: 'Na próxima rodada sua célula agirá por último (exceto se usar item ou golpe de prioridade). Queda do Guardião remove e previne a prisão!'
       });
     }
     if (p.poro) {
@@ -173,7 +178,7 @@ async function iniciarApp() {
         rotulo: '⚠ Poro aberto',
         tipo: 'debuff',
         titulo: 'Poro na Membrana (Perforina)',
-        desc: 'Há uma brecha aberta na sua membrana! O golpe Enzima Letal (Granzima B) causará 1,5× de dano se acertar.'
+        desc: 'Há um poro aberto na sua membrana! O golpe Veneno de Granzima causará 1,5× de dano se acertar.'
       });
     }
     if (p.marca > 1) {
@@ -183,16 +188,7 @@ async function iniciarApp() {
         rotulo: `🎯 Marcado ${multTxt}×`,
         tipo: 'debuff',
         titulo: `Alvo Marcado (${multTxt}×)`,
-        desc: `O Linfócito T reconheceu seu antígeno: o próximo ataque inimigo causará ${multTxt}× de dano! Proteja-se com Sinal de "Pare" ou Modo Dormência.`
-      });
-    }
-    if (p.pdOff) {
-      lista.push({
-        id: 'p_pdoff',
-        rotulo: '🚫 Sem "Pare"',
-        tipo: 'debuff',
-        titulo: 'Sinal de "Pare" Anulado',
-        desc: 'O anticorpo Anti-PD-1 desativou o PD-L1: usar Sinal de "Pare" não reduz mais o dano nesta luta.'
+        desc: `O próximo ataque de ${C.nome} causará ${multTxt}× de dano! Proteja-se com Latência Camaleônica ou, se for célula de defesa, com Máscara PD-L1.`
       });
     }
     if (C.passiva?.hipoxia && !p.vasos && !p.warb) {
@@ -201,7 +197,7 @@ async function iniciarApp() {
         rotulo: '🫧 Sem O₂ (−8%/t)',
         tipo: 'debuff',
         titulo: 'Falta de Oxigênio (Hipóxia)',
-        desc: 'Sem vasos sanguíneos por perto, sua célula perde 8% da vida máxima todo fim de turno. Use Chamar Vasos ou Fermentação Rápida para resolver!'
+        desc: 'Sem vasos sanguíneos por perto, sua célula perde 8% da vida máxima todo fim de turno. Use Chamado Angiogênico ou Fúria de Warburg para resolver!'
       });
     }
     if (luta.t >= D.regras.senescTurno && !p.telo) {
@@ -210,7 +206,7 @@ async function iniciarApp() {
         rotulo: '⏳ Desgaste (−5%/t)',
         tipo: 'debuff',
         titulo: 'Desgaste Celular (Senescência)',
-        desc: 'Do Turno 6 em diante, os telômeros encurtam e sua célula perde 5% da vida máxima por turno. Use Telomerase Ativa ("Sem desgaste") para desligar!'
+        desc: 'Do Turno 6 em diante, os telômeros encurtam e sua célula perde 5% da vida máxima por turno. Use Telômero Eterno ("Sem desgaste") para desligar!'
       });
     }
     for (const [gId, turnos] of Object.entries(p.sel || {})) {
@@ -232,7 +228,7 @@ async function iniciarApp() {
         rotulo: `↑Atq +${pct}%`,
         tipo: 'buff',
         titulo: `Ataque Ampliado (+${pct}%)`,
-        desc: `Acúmulo ${p.st}/${D.regras.stackMax} de Ordem Própria. Aumenta o dano dos seus ataques (mas na Quimioterapia aumenta o dano de Travar Divisão em +${p.st * 15}%).`
+        desc: `Acúmulo ${p.st}/${D.regras.stackMax} de Grito Autócrino. Aumenta o dano dos seus ataques`
       });
     }
     if (p.imun > 0) {
@@ -249,16 +245,16 @@ async function iniciarApp() {
         id: 'p_sob',
         rotulo: `♥ Anti-apoptose (${p.sob}t)`,
         tipo: 'buff',
-        titulo: `Travar Autodestruição (${p.sob}t)`,
+        titulo: `Recusa da Morte (${p.sob}t)`,
         desc: `Pelos próximos ${p.sob} turno(s), um golpe fatal deixará sua célula com 1 de vida (funciona 1 vez na luta).`
       });
     }
-    if (p.pd > 0 && !p.pdOff) {
+    if (p.pd > 0) {
       lista.push({
         id: 'p_pd',
         rotulo: `✋ PD-L1 (${p.pd}t)`,
         tipo: 'buff',
-        titulo: `Sinal de "Pare" Ativo (${p.pd}t)`,
+        titulo: `Máscara PD-L1 ativa (${p.pd}t)`,
         desc: `Pelos próximos ${p.pd} turno(s), corta o dano de Linfócito T em 50% e o de Célula NK em 25%.`
       });
     }
@@ -267,7 +263,7 @@ async function iniciarApp() {
         id: 'p_tol',
         rotulo: `💤 Dormência (${p.tol}t)`,
         tipo: 'buff',
-        titulo: `Modo Dormência (${p.tol}t)`,
+        titulo: `Latência Camaleônica (${p.tol}t)`,
         desc: `Pelos próximos ${p.tol} turno(s), recebe apenas 35% do dano inimigo, mas seus próprios golpes causam 60%.`
       });
     }
@@ -276,18 +272,17 @@ async function iniciarApp() {
         id: 'p_telo',
         rotulo: '∞ Sem desgaste',
         tipo: 'buff',
-        titulo: 'Telomerase Ativa (Sem desgaste)',
+        titulo: 'Telômero Eterno (Sem desgaste)',
         desc: 'Telômeros refeitos: sua célula está protegida contra a perda de 5% de vida por turno a partir do Turno 6.'
       });
     }
     if (p.vasos) {
-      const ehQuimio = C.id === 't1';
       lista.push({
         id: 'p_vasos',
-        rotulo: ehQuimio ? '🩸 Vasos (+25% Quimio)' : '🩸 Vasos ativos',
-        tipo: ehQuimio ? 'debuff' : 'buff',
+        rotulo: '🩸 Vasos ativos',
+        tipo: 'buff',
         titulo: 'Novos Vasos Sanguíneos',
-        desc: 'Fornece oxigênio à célula nesta luta, mas aumenta em +25% o dano sofrido contra Quimioterapia.'
+        desc: 'Fornece oxigênio à célula nesta luta. Fica anotado no dossiê: o anti-VEGF poderá ser usado no cuidado.'
       });
     } else if (p.warb && C.passiva?.hipoxia) {
       lista.push({
@@ -295,16 +290,16 @@ async function iniciarApp() {
         rotulo: '⚡ Adaptado s/ O₂',
         tipo: 'buff',
         titulo: 'Fermentação Ativa',
-        desc: 'A Fermentação Rápida desligou o dano por falta de oxigênio nesta luta.'
+        desc: 'A Fúria de Warburg desligou o dano por falta de oxigênio nesta luta.'
       });
     }
-    if (run.inst >= 40 && C.id === 't3') {
+    if (run.inst >= 40 && C.id === 'b3') {
       lista.push({
         id: 'p_visivel_imuno',
-        rotulo: '⚠ Visível (+20% Imuno)',
+        rotulo: '⚠ Mais visível',
         tipo: 'alerta',
         titulo: 'Muitas Mutações Visíveis (DNA ≥ 40%)',
-        desc: 'Com 40% ou mais de erros no DNA, o tumor exibe mais proteínas alteradas e sofre 1,2× de dano da Tropa Desperta!'
+        desc: 'Com 40% ou mais de erros no DNA, o tumor exibe mais proteínas alteradas e sofre 1,2× de dano do Disparo Citotóxico!'
       });
     }
     return lista;
@@ -331,6 +326,10 @@ async function iniciarApp() {
       cartao: 'Biologia Real',
       evento: 'Vizinhança Celular',
       interludio: 'Diagnóstico',
+      tecido: 'Tecido de Origem',
+      dialogo: 'Conversa',
+      encontro: 'Encontro',
+      questoes: 'Modo Aula',
       preparacao: 'Preparação',
       derrota: 'Clone Contido',
       virada: 'A Virada',
@@ -429,7 +428,7 @@ async function iniciarApp() {
           <div style="color:#F6D84A;">■ Resistentes: <strong>${clinico.R.toFixed(1)}</strong></div>
           <div style="border-top:1px solid #433266;margin-top:3px;padding-top:2px;">
             Total: <strong>${clinico.carga.toFixed(1)}</strong><br>
-            Tox: <strong style="color:${clinico.tox >= 80 ? 'var(--alerta)' : 'var(--terap-claro)'};">${clinico.tox}/100</strong>
+            Cansaço: <strong style="color:${clinico.tox >= 80 ? 'var(--alerta)' : 'var(--terap-claro)'};">${clinico.tox}/100</strong>
           </div>
         </div>
       `;
@@ -439,7 +438,7 @@ async function iniciarApp() {
   }
 
   function sincronizarCenaETema(app, luta, clinico) {
-    const telasComCanvas = ['titulo', 'mapa', 'luta', 'derrota', 'evolucao', 'interludio', 'virada', 'clinico'];
+    const telasComCanvas = ['titulo', 'mapa', 'luta', 'derrota', 'evolucao', 'interludio', 'virada', 'clinico', 'encontro'];
     palcoContainer.hidden = !telasComCanvas.includes(app.tela);
 
     if (app.tela === 'titulo') {
@@ -453,9 +452,16 @@ async function iniciarApp() {
         estagio: app.run.est,
         lutasVencidas: app.run.lutasVencidas,
         npcsConversados: app.npcsConversados,
-        temCaf: app.run.tracos?.includes('caf')
+        temCaf: app.run.tracos?.includes('caf'),
+        tecido: app.run.tecido,
+        laminas: app.laminas
       });
       iniciarTema('mapa');
+    } else if (app.tela === 'encontro') {
+      cena.definirCena('encontro', { encontro: app.encontro, estagio: app.run.est, tecido: app.run.tecido });
+      iniciarTema(app.encontro?.id === 'travessia' ? 'b6' : 'b2');
+    } else if (app.tela === 'dialogo' || app.tela === 'questoes' || app.tela === 'tecido') {
+      iniciarTema(app.dialogo?.id === 'prologo' || app.tela === 'tecido' ? 'menu' : 'clinico');
     } else if (app.tela === 'preparacao' || app.tela === 'evento' || app.tela === 'relatorio' || app.tela === 'cartao') {
       iniciarTema('mapa');
     } else if (app.tela === 'luta' && luta) {
@@ -465,10 +471,10 @@ async function iniciarApp() {
       cena.definirCena('derrota', { luta });
       iniciarTema('reflexao');
     } else if (app.tela === 'evolucao') {
-      cena.definirCena('evolucao', app.evolucaoPendente || {});
+      cena.definirCena('evolucao', { ...app.evolucaoPendente, tecido: app.run.tecido });
       tocar('evolucao');
     } else if (app.tela === 'interludio') {
-      cena.definirCena('interludio');
+      cena.definirCena('interludio', { passo: interludioPasso });
       iniciarTema('reflexao');
     } else if (app.tela === 'virada') {
       cena.definirCena('virada', { estagio: app.run.est, viradaPasso: app.viradaPasso });
@@ -516,8 +522,12 @@ async function iniciarApp() {
     }
   });
 
-  // Toque direto nas casinhas celulares do mapa!
+  // Toque direto nas casinhas celulares do mapa ou avanço de diálogo na luta!
   canvas.addEventListener('click', ev => {
+    if (gestor.app.tela === 'luta' && (timerDigitacao || resolverAvancoTexto)) {
+      interagirCaixaTexto();
+      return;
+    }
     if (gestor.app.tela !== 'mapa') return;
     const rect = canvas.getBoundingClientRect();
     const cx = ((ev.clientX - rect.left) / rect.width) * 240;
@@ -531,7 +541,72 @@ async function iniciarApp() {
         return;
       }
     }
+    cena.andarPara(Math.floor(cx / 16), Math.floor(cy / 16));
   });
+
+  cena.onChegar = (x, y) => {
+    const lam = LAMINAS_MAPA.find(l => l.x === x && l.y === y);
+    if (gestor.app.tela === 'mapa' && lam && gestor.coletarLamina(lam.id)) {
+      tocar('item');
+      sincronizarCenaETema(gestor.app, gestor.luta, gestor.clinico);
+      const n = painel.querySelector('#contador-laminas');
+      if (n) n.textContent = `${gestor.app.laminas.length}/${LAMINAS_MAPA.length}`;
+      abrirModalLaminas(lam.id);
+    }
+  };
+
+  window.addEventListener('keydown', ev => {
+    const seta = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0] }[ev.key];
+    if (seta && gestor.app.tela === 'mapa' && !dlgFicha.open) {
+      ev.preventDefault();
+      cena.andarPasso(...seta);
+      return;
+    }
+    if (gestor.app.tela !== 'luta') return;
+    if (dlgFicha.open || dlgMochila.open || dlgApagar.open) return;
+    if ((ev.key === 'Enter' || ev.key === ' ') && (timerDigitacao || resolverAvancoTexto)) {
+      ev.preventDefault();
+      interagirCaixaTexto();
+    }
+  });
+
+  painel.addEventListener('click', ev => {
+    if (gestor.app.tela !== 'luta') return;
+    if (!(timerDigitacao || resolverAvancoTexto)) return;
+    if (ev.target.closest('[data-info-status], #btn-mochila-luta, #btn-ajuda-luta, #btn-vel-luta')) return;
+    interagirCaixaTexto();
+  });
+
+  function garantirEstruturaCaixaTexto(el) {
+    if (!el) return { conteudo: null, seta: null };
+    let conteudo = el.querySelector('.caixa-texto-conteudo');
+    let seta = el.querySelector('.caixa-texto-seta');
+    if (!conteudo || !seta) {
+      el.innerHTML = `<span class="caixa-texto-conteudo"></span><span class="caixa-texto-seta" hidden aria-hidden="true">▼</span>`;
+      conteudo = el.querySelector('.caixa-texto-conteudo');
+      seta = el.querySelector('.caixa-texto-seta');
+    }
+    return { conteudo, seta };
+  }
+
+  function interagirCaixaTexto() {
+    if (concluirDigitacaoAtual) {
+      concluirDigitacaoAtual();
+      return;
+    }
+    if (resolverAvancoTexto) {
+      const fn = resolverAvancoTexto;
+      resolverAvancoTexto = null;
+      const el = painel.querySelector('#caixa-texto-combate');
+      if (el) {
+        el.classList.remove('aguardando-clique');
+        const seta = el.querySelector('.caixa-texto-seta');
+        if (seta) seta.hidden = true;
+      }
+      tocar('selecao');
+      fn();
+    }
+  }
 
   function escreverCaixaTexto(el, msg, forcarInstantaneo = false) {
     textoCombateAtual = msg;
@@ -540,25 +615,53 @@ async function iniciarApp() {
       clearInterval(timerDigitacao);
       timerDigitacao = null;
     }
-    if (!el) return;
+    concluirDigitacaoAtual = null;
+    if (!el) return Promise.resolve();
+
+    const { conteudo, seta } = garantirEstruturaCaixaTexto(el);
+    el.classList.remove('aguardando-clique');
+    if (seta) seta.hidden = true;
+
     if (forcarInstantaneo || gestor.app.velocidade2x || reduzMovimento()) {
-      el.textContent = msg;
+      conteudo.textContent = msg;
       textoCompletoPendente = '';
-      return;
+      return Promise.resolve();
     }
-    el.textContent = '';
+
+    conteudo.textContent = '';
     let i = 0;
-    timerDigitacao = setInterval(() => {
-      i += 2;
-      if (i >= msg.length) {
-        el.textContent = msg;
+    return new Promise(resolve => {
+      const finalizar = () => {
+        if (timerDigitacao) {
+          clearInterval(timerDigitacao);
+          timerDigitacao = null;
+        }
+        concluirDigitacaoAtual = null;
+        conteudo.textContent = msg;
         textoCompletoPendente = '';
-        clearInterval(timerDigitacao);
-        timerDigitacao = null;
-      } else {
-        el.textContent = msg.slice(0, i);
-      }
-    }, 18);
+        resolve();
+      };
+      concluirDigitacaoAtual = finalizar;
+      timerDigitacao = setInterval(() => {
+        i += 2;
+        if (i >= msg.length) {
+          finalizar();
+        } else {
+          conteudo.textContent = msg.slice(0, i);
+        }
+      }, 16);
+    });
+  }
+
+  async function aguardarCliqueCaixaTexto(el) {
+    await promDigitacaoAtual;
+    if (!el) return;
+    const { seta } = garantirEstruturaCaixaTexto(el);
+    el.classList.add('aguardando-clique');
+    if (seta) seta.hidden = false;
+    await new Promise(resolve => {
+      resolverAvancoTexto = resolve;
+    });
   }
 
   function renderizarRefsHtml(refs = []) {
@@ -617,44 +720,85 @@ async function iniciarApp() {
       </div>
       <p class="texto-corrido">${escaparHtml(h.tela)}</p>
       <details class="saiba-mais">
-        <summary>Aprofundar (${escaparHtml(h.hallmark)})</summary>
+        <summary>Ciência por trás (${escaparHtml(h.hallmark)})</summary>
         <p class="texto-corrido" style="font-size:0.9rem;margin-top:6px;">${escaparHtml(h.saibaMais)}</p>
         ${renderizarRefsHtml(h.refs)}
       </details>
     `;
   }
 
-  function abrirModalGolpe(golpeId, destacarStatus = false) {
+  const rotuloDano = (gId, luta) => {
+    const G = D.golpes[gId];
+    const base = G.poder ? `Dano ${G.poder}` : G.valor && G.efeito !== 'ignoraDef' ? `Cura ${Math.round(G.valor * 100)}%` : G.prio ? 'Age primeiro' : 'Efeito';
+    if (!luta) return base;
+    const f = fatorFamilia(G, luta.C);
+    const cansaco = luta.p.cansa[gId] || 0;
+    return base
+      + (f > 1 ? ' <b class="mais">▲ forte aqui</b>' : f < 1 ? ' <b class="menos">▼ fraco aqui</b>' : '')
+      + (cansaco && (G.poder || G.efeito === 'cura') ? ` <b class="menos">cansado ${Math.round(D.regras.repete[cansaco] * 100)}%</b>` : '');
+  };
+
+  const cartaoPista = pista => pista
+    ? `<div class="pista-dossie">${retratoHtml('iris')}<div><strong>Pista para o dossiê</strong><p class="texto-corrido" style="font-size:0.88rem;">${escaparHtml(pista)}</p></div></div>`
+    : '';
+
+  function abrirModalGolpe(golpeId) {
     const G = D.golpes[golpeId];
     const desc = TX.golpesDescricao[golpeId] || {};
-    const cartao14 = TX.hallmarks14.find(h => h.id === golpeId);
+    const h = TX.hallmarks14.find(x => x.id === golpeId);
+    const luta = gestor.app.tela === 'luta' ? gestor.luta : null;
+    const fam = TX.familias[G.familia];
     dlgFichaTitulo.textContent = desc.nomeCurto || G.nome;
     dlgFichaCorpo.innerHTML = `
-      ${desc.statusNome && desc.statusExplicacao ? `
-        <div class="cartao-membrana" style="border-color:var(--energia);background:${destacarStatus ? '#332248' : 'var(--noite-2)'};">
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="bolinha-interrogacao" aria-hidden="true">?</span>
-            <strong style="color:var(--energia);font-size:0.98rem;">O que significa "${escaparHtml(desc.statusNome)}"?</strong>
-          </div>
-          <p class="texto-corrido" style="font-size:0.92rem;">${escaparHtml(desc.statusExplicacao)}</p>
-        </div>
-      ` : ''}
       <div class="cartao-membrana">
         <div style="display:flex;align-items:center;gap:8px;">
           ${iconeGolpeHtml(golpeId)}
-          <div>
-            <strong>${escaparHtml(desc.nomeCurto || G.nome)}</strong>
-            <div style="font-size:0.78rem;color:var(--tecido-creme);">Termo científico: ${escaparHtml(desc.nomeCientifico || G.nome)}</div>
-          </div>
+          <strong>${rotuloDano(golpeId, luta)}</strong>
+          <span class="tag-pill" style="margin-left:auto;">⚡ ${G.pp ?? '∞'}</span>
         </div>
         <p class="texto-corrido">${escaparHtml(desc.resumo || '')}</p>
-        <div class="grade-metricas">
-          <div class="metrica-box"><span class="metrica-rotulo">Poder / Acerto</span><span class="metrica-valor">${G.poder || '–'} / ${G.prec}%</span></div>
-          <div class="metrica-box"><span class="metrica-rotulo">Energia / Erros DNA</span><span class="metrica-valor">${G.pp ?? '∞'} / +${G.inst}%</span></div>
-        </div>
+        <ul class="lista-simples">
+          ${G.poder ? `<li>${escaparHtml(TX.regrasSimples.repete)}</li>` : ''}
+          ${fam ? `<li>Tipo: <strong>${escaparHtml(fam.nome)}</strong>. ${escaparHtml(fam.simples)}</li>` : ''}
+          ${G.inst ? `<li>Soma ${G.inst}% de erros no DNA.</li>` : ''}
+          ${G.prec < 100 ? `<li>Acerta ${G.prec} de cada 100 vezes.</li>` : ''}
+        </ul>
       </div>
-      ${cartao14 ? `<div class="cartao-papel">${renderizarDetalheHallmark(cartao14)}</div>` : ''}
+      <details class="saiba-mais">
+        <summary>Ciência por trás</summary>
+        <p class="texto-corrido" style="font-size:0.92rem;margin-top:6px;"><strong>${escaparHtml(desc.nomeCientifico || G.nome)}</strong>${h ? ` (${escaparHtml(h.hallmark)})` : ''}</p>
+        <p class="texto-corrido" style="font-size:0.9rem;">${escaparHtml(h ? `${h.tela} ${h.saibaMais}` : desc.ciencia || '')}</p>
+        ${h ? renderizarRefsHtml(h.refs) : ''}
+        ${G.poder ? `<p class="texto-corrido" style="font-size:0.82rem;">${escaparHtml(TX.regrasSimples.repeteCiencia)}</p>` : ''}
+      </details>
     `;
+    if (!dlgFicha.open) dlgFicha.showModal();
+  }
+
+  function abrirModalLaminas(destaque = null) {
+    const tem = gestor.app.laminas;
+    const ids = destaque ? [destaque, ...tem.filter(x => x !== destaque)] : tem;
+    dlgFichaTitulo.textContent = `Lâminas (${tem.length} de ${LAMINAS_MAPA.length})`;
+    dlgFichaCorpo.innerHTML = ids.length ? ids.map(id => {
+      const l = TX.laminas[id];
+      return `<div class="cartao-papel"><h2 class="titulo-secao" style="font-size:1.02rem;">${escaparHtml(l.titulo)}</h2>${vinhetaHtml(l.vinheta)}<p class="texto-corrido">${escaparHtml(l.texto)}</p>${renderizarRefsHtml(l.refs)}</div>`;
+    }).join('') : '<p class="texto-corrido">Ande pelo mapa e procure os vidrinhos brilhantes.</p>';
+    if (!dlgFicha.open) dlgFicha.showModal();
+  }
+
+  function abrirModalTerapia(id) {
+    const t = TX.clinico.acoes[id];
+    const quem = TX.personagens[t.quem];
+    dlgFichaTitulo.textContent = t.nome;
+    dlgFichaCorpo.innerHTML = `
+      <div class="cartao-membrana">
+        <div class="dialogo-topo">${retratoHtml(t.quem)}<div><strong>${escaparHtml(quem.nome)}, ${escaparHtml(quem.papel)}</strong><p class="texto-corrido">${escaparHtml(t.simples)}</p></div></div>
+      </div>
+      <details class="saiba-mais"><summary>Ciência por trás</summary>
+        <p class="texto-corrido" style="font-size:0.9rem;margin-top:6px;">${escaparHtml(t.ciencia)}</p>
+        ${TX.clinico.adaptacao[id] ? `<p class="texto-corrido" style="font-size:0.9rem;">Se for usada vezes demais: ${escaparHtml(TX.clinico.adaptacao[id])}</p>` : ''}
+        ${renderizarRefsHtml(t.refs)}
+      </details>`;
     if (!dlgFicha.open) dlgFicha.showModal();
   }
 
@@ -665,16 +809,16 @@ async function iniciarApp() {
         <div class="cartao-membrana">
           <h2 class="titulo-secao" style="font-size:1rem;">Por que a barra se chama "Controle"?</h2>
           <p class="texto-corrido" style="font-size:0.92rem;">
-            Os adversários não são vilões nem pessoas: são <strong>defesas naturais do corpo</strong> (barreiras celulares e imunes) ou <strong>tratamentos médicos</strong>.
+            Os adversários não são vilões: são <strong>defesas naturais do corpo</strong>, como barreiras de tecido e células imunes.
           </p>
           <p class="texto-corrido" style="font-size:0.92rem;">
-            Por isso eles não têm "vida" para ser morta — a barra mede quanto <strong>Controle</strong> aquela defesa ou terapia ainda exerce para segurar o clone. Quando chega a zero, o clone escapa daquela barreira.
+            Por isso eles não têm "vida" para ser morta: a barra mede quanto <strong>Controle</strong> aquela defesa ainda exerce para segurar o clone. Quando chega a zero, o clone escapa daquela barreira.
           </p>
         </div>
         <div class="cartao-membrana">
           <h2 class="titulo-secao" style="font-size:1rem;">O que conta o Turno?</h2>
           <p class="texto-corrido" style="font-size:0.92rem;">
-            Mostra a rodada atual da luta${luta ? ` (agora: <strong>Turno ${luta.t || 1}</strong>)` : ''}. A partir do <strong>Turno 6</strong>, se você não tiver usado <em>Telomerase Ativa</em>, começa o desgaste celular (−5% de vida por turno). Se chegar ao <strong>Turno 40</strong>, o corpo contém o clone.
+            Mostra a rodada atual da luta${luta ? ` (agora: <strong>Turno ${luta.t || 1}</strong>)` : ''}. A partir do <strong>Turno 6</strong>, se você não tiver usado <em>Telômero Eterno</em>, começa o desgaste celular (−5% de vida por turno). Se chegar ao <strong>Turno 40</strong>, o corpo contém o clone.
           </p>
         </div>
       `;
@@ -690,11 +834,11 @@ async function iniciarApp() {
           </p>
           <p class="texto-corrido" style="font-size:0.9rem;">
             • <strong>Vantagem evolutiva:</strong> dá chance de <strong>Acerto Crítico (1,5× dano)</strong> igual à metade do DNA (agora: <strong>${chanceCrit}%</strong> de chance).<br>
-            • <strong>Visibilidade imune (40%+):</strong> muitos erros geram proteínas estranhas e fazem a <em>Imunoterapia</em> bater 20% mais forte.<br>
+            • <strong>Visibilidade imune (40%+):</strong> muitos erros geram proteínas estranhas e fazem o <em>Disparo Citotóxico</em> do Linfócito T causar 20% mais dano.<br>
             • <strong>Colapso fatal (100%):</strong> se bater 100% no fim do turno, o clone não consegue dividir os cromossomos e sofre <strong>Catástrofe Mitótica</strong> (derrota imediata)!
           </p>
           <p class="aviso-fixo" style="margin:0;font-size:0.85rem;">
-            Golpes sem freio (+5%) e a Radioterapia (+5% a +12%) sobem o DNA. O item <strong>Reparo de DNA</strong> na Mochila reduz 25%.
+            Alguns golpes seus e o Estresse Oxidativo aumentam os erros. O item <strong>Reparo de DNA</strong> na Mochila reduz 25%.
           </p>
         </div>
       `;
@@ -713,7 +857,7 @@ async function iniciarApp() {
           <h2 class="titulo-secao" style="font-size:0.98rem;">${escaparHtml(titulo)}</h2>
           ${itens.map(s => `
             <div style="padding:7px 8px;border-radius:6px;background:rgba(24,17,44,0.72);border-left:4px solid ${s.id === destaqueId ? 'var(--energia)' : s.tipo === 'buff' ? 'var(--terap-claro)' : 'var(--alerta)'};">
-              <div style="font-weight:700;font-size:0.9rem;color:${s.id === destaqueId ? 'var(--energia)' : 'var(--papel)'};">${escaparHtml(s.rotulo)} — ${escaparHtml(s.titulo)}</div>
+              <div style="font-weight:700;font-size:0.9rem;color:${s.id === destaqueId ? 'var(--energia)' : 'var(--papel)'};">${escaparHtml(s.rotulo)}: ${escaparHtml(s.titulo)}</div>
               <p class="texto-corrido" style="font-size:0.86rem;margin-top:3px;color:var(--tecido-creme);">${escaparHtml(s.desc)}</p>
             </div>
           `).join('')}
@@ -742,7 +886,24 @@ async function iniciarApp() {
         <p class="aviso-fixo" style="margin:0;"><strong>Dica:</strong> ${escaparHtml(infoLuta.dica || '')}</p>
       </div>
       <div class="cartao-membrana">
-        <h2 class="titulo-secao" style="font-size:1rem;">Seus golpes e status</h2>
+        <p class="texto-corrido" style="font-size:0.88rem;">${luta.C.fraco ? `Funciona melhor aqui: <strong class="mais">${escaparHtml(TX.familias[luta.C.fraco].nome)}</strong>. ` : ''}${luta.C.resiste ? `Funciona pior: <strong class="menos">${escaparHtml(TX.familias[luta.C.resiste].nome)}</strong>.` : ''}</p>
+        <p class="texto-corrido" style="font-size:0.88rem;">${escaparHtml(TX.regrasSimples.repete)} ${escaparHtml(TX.regrasSimples.recarga)}</p>
+      </div>
+      <div class="cartao-membrana">
+        <h2 class="titulo-secao" style="font-size:1rem;">O que ${escaparHtml(luta.C.nome)} faz (nesta ordem)</h2>
+        ${luta.C.ia.map((gId, i) => {
+          const d = TX.golpesInimigosDescricao[gId];
+          return `<div style="border-top:1px solid #413163;padding-top:6px;">
+            <strong>${i + 1}. ${escaparHtml(d.nomeCurto)}</strong>
+            <p class="texto-corrido" style="font-size:0.86rem;">${escaparHtml(d.resumo)}</p>
+            <details class="saiba-mais"><summary>Ciência por trás</summary>
+              <p class="texto-corrido" style="font-size:0.84rem;"><strong>${escaparHtml(luta.C.golpes[gId].nome)}.</strong> ${escaparHtml(d.ciencia)}</p>${renderizarRefsHtml(d.refs)}
+            </details>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="cartao-membrana">
+        <h2 class="titulo-secao" style="font-size:1rem;">Seus golpes</h2>
         ${luta.eq.map(g => {
           const G = D.golpes[g];
           const desc = TX.golpesDescricao[g] || {};
@@ -753,11 +914,6 @@ async function iniciarApp() {
               <span style="margin-left:auto;font-size:0.78rem;color:var(--energia);">⚡ ${luta.run.pp[g]}/${G.pp}</span>
             </div>
             <p class="texto-corrido" style="font-size:0.86rem;margin-top:2px;">${escaparHtml(desc.resumo || '')}</p>
-            ${desc.statusNome && desc.statusExplicacao ? `
-              <p class="texto-corrido" style="font-size:0.8rem;margin-top:3px;color:var(--tecido-creme);">
-                <strong style="color:var(--energia);">${escaparHtml(desc.statusNome)}:</strong> ${escaparHtml(desc.statusExplicacao)}
-              </p>
-            ` : ''}
           </div>`;
         }).join('')}
       </div>
@@ -826,7 +982,9 @@ async function iniciarApp() {
       estagio: gestor.app.run.est,
       lutasVencidas: gestor.app.run.lutasVencidas,
       npcsConversados: gestor.app.npcsConversados,
-      temCaf: gestor.app.run.tracos?.includes('caf')
+      temCaf: gestor.app.run.tracos?.includes('caf'),
+      tecido: gestor.app.run.tecido,
+      laminas: gestor.app.laminas
     });
     const elFala = painel.querySelector('#mapa-fala-npc');
     if (elFala) {
@@ -884,7 +1042,10 @@ async function iniciarApp() {
           }
           atualizarHudPalco(gestor.app, gestor.luta, gestor.clinico);
         },
-        onTexto: msg => escreverCaixaTexto(elTexto, msg, true)
+        onTexto: (msg, instantaneo = false) => {
+          promDigitacaoAtual = escreverCaixaTexto(elTexto, msg, instantaneo);
+        },
+        aguardarClique: () => aguardarCliqueCaixaTexto(elTexto)
       });
 
       if (gestor.luta.run.inst >= 80 && !res.encerrada) {
@@ -893,10 +1054,7 @@ async function iniciarApp() {
 
       if (res.encerrada) {
         hudVisual = null;
-        const msgFim = res.resultado.v ? TX.mensagensCombate.vitoria : TX.mensagensCombate.derrota;
-        escreverCaixaTexto(elTexto, msgFim, true);
-        const pausaFim = (gestor.app.velocidade2x || reduzMovimento()) ? 240 : 650;
-        await new Promise(r => setTimeout(r, pausaFim));
+        textoCombateAtual = '';
         animandoTurno = false;
         gestor.concluirLuta();
         return;
@@ -905,7 +1063,10 @@ async function iniciarApp() {
       console.warn(err);
     }
 
+    resolverAvancoTexto = null;
+    concluirDigitacaoAtual = null;
     hudVisual = null;
+    textoCombateAtual = '';
     animandoTurno = false;
     atualizarHudPalco(gestor.app, gestor.luta, gestor.clinico);
     renderizarTela(gestor.app, gestor.luta, gestor.clinico);
@@ -997,29 +1158,162 @@ async function iniciarApp() {
         <div class="cartao-membrana">
           <h1 class="titulo-secao">Como prefere jogar?</h1>
           <div class="cartao-traco">
-            <strong style="font-size:1.05rem;color:var(--clone-claro);">Modo História (12 a 15 min)</strong>
-            <p class="texto-corrido" style="font-size:0.9rem;">Jornada completa pelas 4 defesas do corpo, 4 tratamentos, A Virada e o Modo Clínico.</p>
+            <strong style="font-size:1.05rem;color:var(--clone-claro);">Modo História (20 a 25 min)</strong>
+            <p class="texto-corrido" style="font-size:0.9rem;">O clone contra seis defesas do corpo, com encontros e escolhas. Depois a virada: com as pistas, você cuida da Cida junto com a equipe.</p>
             <button type="button" class="btn-primario" id="btn-modo-historia">Modo História</button>
           </div>
           <div class="cartao-traco">
             <strong style="font-size:1.05rem;color:var(--terap-claro);">Modo Expresso (~5 min)</strong>
-            <p class="texto-corrido" style="font-size:0.9rem;">Direto ao ponto para palestras e eventos: 3 encontros principais + A Virada e Modo Clínico.</p>
+            <p class="texto-corrido" style="font-size:0.9rem;">Para palestras e eventos: 3 defesas, a virada e o cuidado.</p>
             <button type="button" class="btn-secundario" id="btn-modo-expresso">Modo Expresso</button>
           </div>
           <button type="button" class="btn-secundario" id="btn-voltar-titulo">Voltar</button>
         </div>
       `;
       painel.querySelector('#btn-modo-historia').addEventListener('click', () => {
-        tocar('transicao');
-        gestor.iniciarPartida('historia');
+        tocar('selecao');
+        modoEscolhido = 'historia';
+        gestor.irParaTela('tecido');
       });
       painel.querySelector('#btn-modo-expresso').addEventListener('click', () => {
-        tocar('transicao');
-        gestor.iniciarPartida('expresso');
+        tocar('selecao');
+        modoEscolhido = 'expresso';
+        gestor.irParaTela('tecido');
       });
       painel.querySelector('#btn-voltar-titulo').addEventListener('click', () => {
         tocar('voltar');
         gestor.irParaTela('titulo');
+      });
+      return;
+    }
+
+    if (app.tela === 'tecido') {
+      painel.innerHTML = `
+        <div class="cartao-membrana">
+          <h1 class="titulo-secao">Onde a história começa?</h1>
+          ${Object.entries(TX.tecidos).map(([id, t]) => `
+            <div class="cartao-traco">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="mini-sprite" style="background-image:url('./arte/sp_clone_${id}_frente.png');" aria-hidden="true"></span>
+                <div>
+                  <strong style="font-size:1.02rem;color:var(--clone-claro);">${escaparHtml(t.nome)}</strong>
+                  <p class="texto-corrido" style="font-size:0.88rem;">${escaparHtml(t.simples)}</p>
+                </div>
+              </div>
+              <details class="saiba-mais"><summary>Ciência por trás</summary>
+                <p class="texto-corrido" style="font-size:0.86rem;">${escaparHtml(t.ciencia)}</p>${renderizarRefsHtml(t.refs)}
+              </details>
+              <button type="button" class="btn-primario" data-tecido="${id}">Começar em: ${escaparHtml(t.nome)}</button>
+            </div>
+          `).join('')}
+          <button type="button" class="btn-secundario" id="btn-voltar-modo">Voltar</button>
+        </div>
+      `;
+      painel.querySelectorAll('[data-tecido]').forEach(btn => btn.addEventListener('click', () => {
+        tocar('transicao');
+        gestor.iniciarPartida(modoEscolhido, btn.dataset.tecido);
+      }));
+      painel.querySelector('#btn-voltar-modo').addEventListener('click', () => {
+        tocar('voltar');
+        gestor.irParaTela('modo');
+      });
+      return;
+    }
+
+    if (app.tela === 'dialogo' && app.dialogo) {
+      const falas = TX.dialogos[app.dialogo.id];
+      const atual = falas[app.dialogo.passo];
+      const quem = TX.personagens[atual.quem];
+      painel.innerHTML = `
+        <div class="cartao-membrana dialogo-caixa">
+          <img src="./arte/${app.dialogo.id === 'prologo' ? 'vin_displasia' : 'vin_equipe'}.png" alt="" width="288" height="192" style="image-rendering:pixelated;border-radius:8px;width:min(100%,288px);height:auto;align-self:center;margin:0 auto 10px;display:block;">
+          <div class="dialogo-topo">
+            ${retratoHtml(atual.quem)}
+            <div>
+              <strong style="font-size:1.1rem;color:var(--energia);">${escaparHtml(quem.nome)}</strong>
+              <div style="font-size:0.84rem;color:var(--tecido-creme);">${escaparHtml(quem.papel)}</div>
+            </div>
+          </div>
+          <p class="texto-corrido dialogo-fala">${escaparHtml(atual.fala)}</p>
+          <div class="linha-botoes">
+            <button type="button" class="btn-primario" id="btn-dialogo">Continuar (${app.dialogo.passo + 1}/${falas.length})</button>
+            ${falas.length > 3 && app.dialogo.passo < falas.length - 1 ? '<button type="button" class="btn-secundario" id="btn-pular-dialogo">Pular</button>' : ''}
+          </div>
+        </div>
+      `;
+      painel.querySelector('#btn-dialogo').addEventListener('click', () => {
+        tocar('selecao');
+        gestor.avancarDialogo(falas.length);
+      });
+      painel.querySelector('#btn-pular-dialogo')?.addEventListener('click', () => {
+        tocar('voltar');
+        gestor.avancarDialogo(0);
+      });
+      return;
+    }
+
+    if (app.tela === 'questoes') {
+      const pre = app.respostasAula.pre.length === 0;
+      painel.innerHTML = `
+        <form class="cartao-membrana" id="form-aula">
+          <span class="tag-pill">Modo aula: ${pre ? 'antes' : 'depois'}</span>
+          <h1 class="titulo-secao">${escaparHtml(TX.aula.titulo)}</h1>
+          <p class="aviso-fixo" style="margin:0;">${escaparHtml(TX.aula.aviso)}</p>
+          ${TX.aula.perguntas.map((q, i) => `
+            <label class="campo-aula">${i + 1}. ${escaparHtml(q)}
+              <textarea name="q${i}" maxlength="240" rows="2"></textarea>
+            </label>
+          `).join('')}
+          <button type="submit" class="btn-primario">${pre ? 'Começar' : 'Ver o resumo'}</button>
+        </form>
+      `;
+      painel.querySelector('#form-aula').addEventListener('submit', ev => {
+        ev.preventDefault();
+        tocar('transicao');
+        const dados = new FormData(ev.target);
+        gestor.responderQuestoes(TX.aula.perguntas.map((_, i) => String(dados.get(`q${i}`) || '').trim()));
+      });
+      return;
+    }
+
+    if (app.tela === 'encontro' && app.encontro) {
+      const enc = app.encontro;
+      const tx = TX.encontros[enc.id];
+      const E = D.encontros[enc.id];
+      const ultimo = enc.log[enc.log.length - 1];
+      painel.innerHTML = enc.encerrado ? `
+        <div class="cartao-papel">
+          <span class="tag-pill">${enc.v ? 'Passou' : 'Contido'}</span>
+          <h1 class="titulo-secao">${escaparHtml(tx.titulo)}</h1>
+          ${vinhetaHtml(tx.vinheta)}
+          <p class="texto-corrido">${escaparHtml(!enc.v ? tx.derrota : enc.recrutou ? tx.recrutou : tx.vitoria)}</p>
+          ${enc.v ? cartaoPista(tx.pista) : ''}
+          <details class="saiba-mais"><summary>Ciência por trás</summary>
+            <p class="texto-corrido" style="font-size:0.9rem;">${escaparHtml(tx.ciencia)}</p>${renderizarRefsHtml(tx.refs)}
+          </details>
+        </div>
+        <button type="button" class="btn-primario" id="btn-sair-encontro">Continuar</button>
+      ` : `
+        <div class="cartao-membrana">
+          <span class="tag-pill">Rodada ${enc.passo + 1} de ${E.ameacas.length}</span>
+          <h1 class="titulo-secao">${escaparHtml(tx.titulo)}</h1>
+          ${enc.passo === 0 ? `<p class="texto-corrido" style="font-size:0.9rem;">${escaparHtml(tx.intro)}</p>` : `<p class="texto-corrido" style="font-size:0.9rem;">Você perdeu ${ultimo.dano} de integridade.</p>`}
+          <div class="hud-trilho" style="height:12px;"><div class="hud-preenchimento" style="width:${enc.vida}%;background:#E0559A;"></div></div>
+          <div style="font-size:0.84rem;">Integridade ${enc.vida}/${E.integridade}${enc.escudo ? ' • Protegida' : ''}${enc.recruta ? ` • Recados ${enc.recruta}/${E.recrutaMeta}` : ''}</div>
+          <p class="aviso-fixo" style="margin:0;">${escaparHtml(tx.ameacas[E.ameacas[enc.passo]])}</p>
+          ${Object.entries(tx.respostas).map(([id, [nome, desc]]) => `
+            <button type="button" class="btn-menu-rpg" data-resposta="${id}"><span>${escaparHtml(nome)}</span><span class="sub-botao">${escaparHtml(desc)}</span></button>
+          `).join('')}
+        </div>
+      `;
+      painel.querySelectorAll('[data-resposta]').forEach(btn => btn.addEventListener('click', () => {
+        tocar('selecao');
+        gestor.responderEncontro(btn.dataset.resposta);
+        tocar(gestor.app.encontro.encerrado ? (gestor.app.encontro.v ? 'vitoria' : 'derrota') : 'acerto');
+      }));
+      painel.querySelector('#btn-sair-encontro')?.addEventListener('click', () => {
+        tocar('transicao');
+        gestor.avancarDeEncontro();
       });
       return;
     }
@@ -1036,13 +1330,19 @@ async function iniciarApp() {
             <span style="font-size:0.82rem;color:var(--tecido-creme);">${escaparHtml(D.estagios[app.run.est].nome)}</span>
           </div>
           <div id="mapa-fala-npc" class="aviso-fixo" hidden></div>
-          ${mostrarDicaNpc ? `<p id="dica-unica-mapa" class="texto-corrido" style="font-size:0.84rem;color:var(--tecido-creme);">💡 Dica: toque nas casinhas celulares pelo mapa (ou abaixo) para ouvir as células vizinhas.</p>` : ''}
+          ${mostrarDicaNpc ? `<p id="dica-unica-mapa" class="texto-corrido" style="font-size:0.84rem;color:var(--tecido-creme);">💡 Toque no mapa para andar (ou use as setas). Há lâminas de microscópio escondidas e células para conversar.</p>` : ''}
           <div class="linha-botoes">
             ${TX.falasMapa.map((npc, i) => `
               <button type="button" class="btn-secundario" style="min-height:36px;font-size:0.8rem;font-family:var(--fonte-rpg);padding:4px 8px;" data-npc="${i}">
                 💬 ${escaparHtml(npc.nome)}
               </button>
             `).join('')}
+          </div>
+          <div class="mapa-ferramentas">
+            <button type="button" class="btn-secundario" id="btn-laminas">🔬 Lâminas <span id="contador-laminas">${app.laminas.length}/${LAMINAS_MAPA.length}</span></button>
+            <div class="dpad" role="group" aria-label="Andar no mapa">
+              ${[['←', -1, 0, 'esquerda'], ['↑', 0, -1, 'cima'], ['↓', 0, 1, 'baixo'], ['→', 1, 0, 'direita']].map(([s, dx, dy, n]) => `<button type="button" class="btn-dpad" data-dx="${dx}" data-dy="${dy}" aria-label="Andar para ${n}">${s}</button>`).join('')}
+            </div>
           </div>
           <button type="button" class="btn-primario" id="btn-iniciar-luta">▶ Enfrentar ${escaparHtml(C.nome)}</button>
           ${app.passoSeq > 0 || app.modo === 'expresso' ? `<button type="button" class="btn-secundario" id="btn-rever-prep">Golpes e Mochila</button>` : ''}
@@ -1054,6 +1354,11 @@ async function iniciarApp() {
           mostrarFalaNpc(Number(btn.dataset.npc));
         });
       });
+      painel.querySelector('#btn-laminas').addEventListener('click', () => {
+        tocar('selecao');
+        abrirModalLaminas();
+      });
+      painel.querySelectorAll('[data-dx]').forEach(btn => btn.addEventListener('click', () => cena.andarPasso(Number(btn.dataset.dx), Number(btn.dataset.dy))));
       painel.querySelector('#btn-iniciar-luta').addEventListener('click', () => {
         tocar('transicao');
         textoCombateAtual = '';
@@ -1097,9 +1402,10 @@ async function iniciarApp() {
                   <span class="golpe-nome">${escaparHtml(descNec.nomeCurto)}</span>
                 </div>
                 <div class="golpe-meta">
-                  <span>${escaparHtml(descNec.danoRotulo || 'Dano 30')}</span>
+                  <span>Dano ${D.golpes.necrose.poder}</span>
                   <span class="golpe-pp-badge">Emergência</span>
                 </div>
+                <span class="golpe-simples">${escaparHtml(descNec.simples)}</span>
               </button>
               <div class="golpe-rodape-info">
                 <button type="button" class="chip-status-duvida" data-info-status="necrose" aria-label="O que significa ${escaparHtml(descNec.statusNome)}?">
@@ -1114,7 +1420,7 @@ async function iniciarApp() {
             const bloq = motivoBloqueioGolpe(luta, g);
             const ppAtual = luta.run.pp[g];
             let rotuloBloq = '';
-            if (bloq === 'selado') rotuloBloq = `Trancado (${luta.p.sel[g]}t)`;
+            if (bloq === 'recarga') rotuloBloq = `Descansando ${luta.p.rec[g]}`;
             else if (bloq === 'sem_pp') rotuloBloq = 'Sem Energia';
             return `
               <div class="cartao-golpe-wrap ${bloq ? 'bloqueado' : ''}">
@@ -1124,15 +1430,16 @@ async function iniciarApp() {
                     <span class="golpe-nome">${escaparHtml(descG.nomeCurto || G.nome)}</span>
                   </div>
                   <div class="golpe-meta">
-                    <span>${escaparHtml(descG.danoRotulo || '')}</span>
+                    <span>${rotuloDano(g, luta)}</span>
                     ${rotuloBloq
                       ? `<span class="golpe-motivo-bloqueio">${escaparHtml(rotuloBloq)}</span>`
                       : `<span class="golpe-pp-badge">⚡ ${ppAtual}/${G.pp}</span>`}
                   </div>
+                  <span class="golpe-simples">${escaparHtml(descG.simples)}</span>
                 </button>
                 <div class="golpe-rodape-info">
                   <button type="button" class="chip-status-duvida" data-info-status="${g}" aria-label="O que significa ${escaparHtml(descG.statusNome || descG.nomeCurto || G.nome)}?">
-                    <span>${escaparHtml(descG.statusNome || descG.tag || '')}</span>
+                    <span>${escaparHtml(descG.statusNome || '')}</span>
                     <span class="bolinha-interrogacao" aria-hidden="true">?</span>
                   </button>
                 </div>
@@ -1151,15 +1458,7 @@ async function iniciarApp() {
       `;
 
       const elCaixa = painel.querySelector('#caixa-texto-combate');
-      escreverCaixaTexto(elCaixa, msgTurno);
-      elCaixa.addEventListener('click', () => {
-        if (textoCompletoPendente && timerDigitacao) {
-          clearInterval(timerDigitacao);
-          timerDigitacao = null;
-          elCaixa.textContent = textoCompletoPendente;
-          textoCompletoPendente = '';
-        }
-      });
+      promDigitacaoAtual = escreverCaixaTexto(elCaixa, msgTurno);
 
       /* Listener da faixa "Vem aí" comentado caso queira reativar:
       painel.querySelector('#btn-faixa-anuncio')?.addEventListener('click', () => {
@@ -1198,6 +1497,7 @@ async function iniciarApp() {
         btn.addEventListener('pointerleave', cancelarLongo);
         btn.addEventListener('pointercancel', cancelarLongo);
         btn.addEventListener('click', ev => {
+          ev.stopPropagation();
           if (abriuFicha) {
             ev.preventDefault();
             abriuFicha = false;
@@ -1261,11 +1561,10 @@ async function iniciarApp() {
             <div class="metrica-box"><span class="metrica-rotulo">Erros no DNA</span><span class="metrica-valor">${rel?.instabilidade ?? 10}%</span></div>
             <div class="metrica-box"><span class="metrica-rotulo">Mais usado</span><span class="metrica-valor">${escaparHtml(maisUsadoCurto)}</span></div>
           </div>
+          ${cartaoPista(TX.lutas[rel?.chefeId]?.pista)}
           ${pv?.tipoRecuperacao === 'centro_metabolico'
-            ? `<p class="texto-corrido" style="font-size:0.9rem;color:var(--terap-claro);">Vida e Energia recuperadas a 100% (−15% de erros no DNA).</p>`
-            : pv?.tipoRecuperacao === 'entre_terapias'
-              ? `<p class="texto-corrido" style="font-size:0.9rem;color:var(--energia);">+50% de Vida e −10% de erros no DNA (a Energia dos golpes não recarrega entre tratamentos).</p>`
-              : ''}
+            ? `<p class="texto-corrido" style="font-size:0.9rem;color:var(--terap-claro);">Vida e energia cheias, e menos erros no DNA.</p>`
+            : ''}
           ${novosGolpesLista ? `<p class="texto-corrido" style="font-size:0.9rem;"><strong>Novos golpes liberados:</strong> ${escaparHtml(novosGolpesLista)}</p>` : ''}
           ${ganhosLista ? `<p class="texto-corrido" style="font-size:0.9rem;"><strong>Na mochila:</strong> +${escaparHtml(ganhosLista)}</p>` : ''}
           <button type="button" class="btn-primario" id="btn-avancar-relatorio">Ver Biologia Real</button>
@@ -1287,6 +1586,7 @@ async function iniciarApp() {
         <div class="cartao-papel">
           <span class="tag-pill">Na Vida Real</span>
           <h1 class="titulo-secao">${escaparHtml(C.nome)}</h1>
+          ${vinhetaHtml(infoL.vinheta)}
           <p class="texto-corrido">${escaparHtml(infoL.cartao || '')}</p>
           ${infoL.refs?.length ? `
             <details class="saiba-mais">
@@ -1338,8 +1638,11 @@ async function iniciarApp() {
                     ${hCard ? iconeHallmarkHtml(hCard.numero) : ''}
                     <strong style="font-size:1.02rem;color:var(--energia);">${escaparHtml(dT.nomeCurto || T.nome)}</strong>
                   </div>
-                  <p class="texto-corrido" style="font-size:0.9rem;"><strong>Efeito:</strong> ${escaparHtml(dT.resumo || '')}</p>
-                  <p class="texto-corrido" style="font-size:0.88rem;color:var(--tecido-creme);">${escaparHtml(hCard ? hCard.tela : dT.biologia || '')}</p>
+                  <p class="texto-corrido" style="font-size:0.9rem;">${escaparHtml(dT.resumo || '')}</p>
+                  <details class="saiba-mais"><summary>Ciência por trás</summary>
+                    <p class="texto-corrido" style="font-size:0.88rem;">${escaparHtml(hCard ? `${hCard.tela} ${hCard.saibaMais}` : dT.biologia || '')}</p>
+                    ${renderizarRefsHtml(hCard ? hCard.refs : dT.refs)}
+                  </details>
                   <button type="button" class="btn-primario" data-escolher-traco="${tId}">Escolher ${escaparHtml(dT.nomeCurto || T.nome)}</button>
                 </div>
               `;
@@ -1358,18 +1661,26 @@ async function iniciarApp() {
 
     if (app.tela === 'interludio') {
       const infoInt = TX.lutas.interludio;
+      const ultimoQuadro = interludioPasso >= infoInt.quadros.length - 1;
       painel.innerHTML = `
         <div class="cartao-papel">
-          <span class="tag-pill">Mudança de Escala</span>
+          <span class="tag-pill">${interludioPasso + 1} de ${infoInt.quadros.length}</span>
           <h1 class="titulo-secao">${escaparHtml(infoInt.titulo)}</h1>
-          <p class="texto-corrido">${escaparHtml(infoInt.cartao)}</p>
-          <p class="texto-corrido" style="font-size:0.9rem;color:var(--terap-esc);"><strong>${escaparHtml(infoInt.subtexto)}</strong></p>
+          <p class="texto-corrido">${escaparHtml(infoInt.quadros[interludioPasso])}</p>
+          ${ultimoQuadro ? `<p class="texto-corrido" style="font-size:0.9rem;color:var(--terap-esc);">${escaparHtml(infoInt.cartao)}</p>` : ''}
         </div>
-        <button type="button" class="btn-primario" id="btn-avancar-interludio">Seguir para os Tratamentos</button>
+        <button type="button" class="btn-primario" id="btn-avancar-interludio">Continuar</button>
       `;
       painel.querySelector('#btn-avancar-interludio').addEventListener('click', () => {
         tocar('transicao');
-        gestor.avancarDeInterludio();
+        if (ultimoQuadro) {
+          interludioPasso = 0;
+          gestor.avancarDeInterludio();
+        } else {
+          interludioPasso += 1;
+          sincronizarCenaETema(app, luta, clinico);
+          renderizarTela(app, luta, clinico);
+        }
       });
       return;
     }
@@ -1424,8 +1735,8 @@ async function iniciarApp() {
             </div>
             ${descFoco.statusNome ? `
               <div>
-                <button type="button" class="chip-status-duvida" id="btn-prep-status-duvida" aria-label="O que significa ${escaparHtml(descFoco.statusNome)}?">
-                  <span>Status: ${escaparHtml(descFoco.statusNome)}</span>
+                <button type="button" class="chip-status-duvida" id="btn-prep-status-duvida" aria-label="Abrir o card do golpe">
+                  <span>Abrir o card</span>
                   <span class="bolinha-interrogacao" aria-hidden="true">?</span>
                 </button>
               </div>
@@ -1493,11 +1804,12 @@ async function iniciarApp() {
         <div class="cartao-membrana">
           <span class="tag-pill">${escaparHtml(TX.mensagensCombate.derrota)}</span>
           <h1 class="titulo-secao">${escaparHtml(C.nome)} conteve o clone</h1>
+          ${chaveCausa === 'catastrofe' ? vinhetaHtml('fuso') : ''}
           <p class="texto-corrido">${escaparHtml(TX.derrotas[chaveCausa])}</p>
           <div class="aviso-fixo"><strong>Dica:</strong> ${escaparHtml(infoL.dica || '')}</div>
           <button type="button" class="btn-primario" id="btn-tentar-novo">Tentar de novo (novo subclone)</button>
           <button type="button" class="btn-secundario" id="btn-ajustar-derrota">Trocar golpes</button>
-          ${app.derrotasSeguidas >= 2 ? `<button type="button" class="btn-secundario" id="btn-pular-virada">Seguir para a Virada</button>` : ''}
+          ${app.derrotasSeguidas >= 2 ? `<button type="button" class="btn-secundario" id="btn-pular-virada">Seguir a história daqui</button>` : ''}
         </div>
       `;
       painel.querySelector('#btn-tentar-novo').addEventListener('click', () => {
@@ -1511,7 +1823,7 @@ async function iniciarApp() {
       });
       painel.querySelector('#btn-pular-virada')?.addEventListener('click', () => {
         tocar('transicao');
-        gestor.irParaVirada();
+        gestor.irParaInterludio();
       });
       return;
     }
@@ -1521,22 +1833,22 @@ async function iniciarApp() {
       const diag = app.diagnostico;
       painel.innerHTML = `
         <div class="cartao-papel">
-          <span class="tag-pill">A Virada (${p + 1}/3)</span>
-          <h1 class="titulo-secao">${p === 2 ? 'Troque de Lado' : 'Pistas do Tumor'}</h1>
+          <span class="tag-pill">A Virada (${p + 1}/2)</span>
+          <h1 class="titulo-secao">${p === 0 ? 'Mudando de lado' : 'O dossiê da Íris'}</h1>
           <p class="texto-corrido">${escaparHtml(TX.virada.telas[p])}</p>
           ${p === 1 && diag ? `
             <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
               ${diag.pistas.map(pi => `
                 <div style="background:rgba(27,20,48,0.08);padding:8px;border-radius:6px;border-left:4px solid var(--terap-med);">
                   <div style="font-weight:700;font-size:0.9rem;">Usou: ${escaparHtml(pi.usou)}</div>
-                  <div style="font-size:0.9rem;color:var(--terap-esc);">↳ Ponto fraco: ${escaparHtml(pi.fraqueza)}</div>
+                  <div style="font-size:0.9rem;color:var(--terap-esc);">↳ No cuidado: ${escaparHtml(pi.fraqueza)}</div>
                 </div>
               `).join('')}
             </div>
           ` : ''}
         </div>
         <button type="button" class="btn-primario" id="btn-avancar-virada">
-          ${p < 2 ? 'Continuar' : 'Planejar o Tratamento'}
+          ${p < 1 ? 'Abrir o dossiê' : 'Conhecer a equipe'}
         </button>
       `;
       painel.querySelector('#btn-avancar-virada').addEventListener('click', () => {
@@ -1555,30 +1867,89 @@ async function iniciarApp() {
       ];
 
       if (!clinico.encerrado) {
+        const adaptadas = adaptacoesAtivas(clinico);
+        const pares = parClinico ? paresClinicos(clinico, parClinico)
+          : parClinico === '' ? acoes.filter(a => paresClinicos(clinico, a.id).length).map(a => a.id) : [];
+        const podeCombinar = clinico.combinacoesUsadas < D.modoClinico.combinacao.usos;
+        const aliado = clinico.sequencia.length ? nomeAcaoClinica(clinico.sequencia[clinico.sequencia.length - 1]) : '';
         painel.innerHTML = `
           <div class="cartao-membrana" style="padding:9px 10px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
               <span class="tag-pill">${escaparHtml(clinico.nomeCenario)}</span>
-              <span style="font-size:0.8rem;color:var(--terap-claro);">${clinico.alvoImune ? 'Com alvo p/ Imunoterapia' : 'Sem alvo imune'}</span>
+              <span style="font-size:0.8rem;color:var(--terap-claro);">${clinico.alvoImune ? 'Há alvo para imunoterapia' : 'Sem alvo para imunoterapia'}</span>
             </div>
+            <p class="texto-corrido" style="font-size:0.86rem;">${escaparHtml(parClinico ? `Combinar ${nomeAcaoClinica(parClinico)} com:` : clinico.ciclo === 0 ? TX.clinico.explicacao : `Último ciclo: ${aliado}.`)}</p>
+            ${avisoClinico ? `<p class="aviso-fixo" style="margin:0;font-size:0.86rem;">${escaparHtml(avisoClinico)}</p>` : ''}
             <div class="grade-clinico" role="group" aria-label="Ações de tratamento">
-              ${acoes.map(a => `
-                <button type="button" class="btn-acao-clinica" data-acao-clinica="${a.id}" ${a.bloqueada ? 'disabled' : ''}>
-                  <span style="font-weight:700;font-size:0.9rem;">${escaparHtml(a.nome)}</span>
-                  <span style="font-size:0.75rem;color:${a.bloqueada ? 'var(--energia)' : 'var(--tecido-creme)'};">
-                    ${a.bloqueada ? escaparHtml(a.motivo) : escaparHtml(TX.clinico.acoes[a.id])}
-                  </span>
-                </button>
-              `).join('')}
+              ${acoes.map(a => {
+                const bloq = parClinico !== null ? !pares.includes(a.id) : a.bloqueada;
+                const tx = TX.clinico.acoes[a.id];
+                return `
+                <div class="acao-clinica-wrap">
+                  <button type="button" class="btn-acao-clinica" data-acao-clinica="${a.id}" ${bloq ? 'disabled' : ''}>
+                    <span style="font-weight:700;font-size:0.9rem;">${escaparHtml(a.nome)}${adaptadas.includes(a.id) ? ' <b class="menos">▼ rende menos</b>' : ''}</span>
+                    <span class="golpe-simples">${escaparHtml(a.bloqueada ? a.motivo : tx.simples)}</span>
+                    <span style="font-size:0.74rem;color:var(--energia);">Cansaço do corpo ${a.deltaTox > 0 ? '+' : ''}${a.deltaTox}</span>
+                  </button>
+                  <button type="button" class="btn-duvida-canto" data-info-terapia="${a.id}" aria-label="Saber mais sobre ${escaparHtml(a.nome)}">?</button>
+                </div>`;
+              }).join('')}
             </div>
+            <div class="linha-botoes">
+              ${parClinico !== null
+                ? '<button type="button" class="btn-secundario" id="btn-cancelar-par">Cancelar combinação</button>'
+                : `<button type="button" class="btn-secundario" id="btn-combinar" ${podeCombinar ? '' : 'disabled'}>${podeCombinar ? `Combinar dois (${D.modoClinico.combinacao.usos - clinico.combinacoesUsadas} restantes)` : 'Combinações usadas'}</button>`}
+              <button type="button" class="btn-secundario" id="btn-biopsia" ${clinico.biopsia ? 'disabled' : ''}>Biópsia líquida</button>
+            </div>
+            ${clinico.biopsia && clinico.biopsiaCiclo === clinico.ciclo ? `
+              <div class="aviso-fixo" style="margin:0;font-size:0.84rem;">
+                <strong>Biópsia líquida:</strong> ${Math.round(clinico.biopsia.fracaoR * 100)}% das células são resistentes. Previsão da carga no próximo ciclo:
+                ${clinico.biopsia.previsao.slice(0, 3).map(x => `${escaparHtml(nomeAcaoClinica(x.acao))} ${x.carga.toFixed(0)}`).join(' • ')}
+              </div>` : ''}
             <div style="font-size:0.75rem;color:var(--tecido-creme);">${escaparHtml(TX.clinico.avisoTaxas)}</div>
           </div>
         `;
+        const aplicar = acao => {
+          const antes = adaptacoesAtivas(clinico);
+          parClinico = null;
+          avisoClinico = '';
+          const novas = () => adaptacoesAtivas(clinico).filter(a => !antes.includes(a));
+          gestor.escolherAcaoClinica(acao);
+          if (!clinico.encerrado && novas().length) {
+            avisoClinico = TX.clinico.adaptacao[novas()[0]];
+            tocar('debuff');
+            renderizarTela(gestor.app, gestor.luta, gestor.clinico);
+          }
+        };
         painel.querySelectorAll('[data-acao-clinica]').forEach(btn => {
           btn.addEventListener('click', () => {
             tocar('selecao');
-            gestor.escolherAcaoClinica(btn.dataset.acaoClinica);
+            const id = btn.dataset.acaoClinica;
+            if (parClinico === '') {
+              parClinico = id;
+              renderizarTela(app, luta, clinico);
+            } else aplicar(parClinico ? `${parClinico}+${id}` : id);
           });
+        });
+        painel.querySelectorAll('[data-info-terapia]').forEach(btn => btn.addEventListener('click', () => {
+          tocar('selecao');
+          abrirModalTerapia(btn.dataset.infoTerapia);
+        }));
+        painel.querySelector('#btn-combinar')?.addEventListener('click', () => {
+          tocar('selecao');
+          parClinico = '';
+          avisoClinico = 'Escolha a primeira modalidade da combinação (cirurgia e pausa não combinam).';
+          renderizarTela(app, luta, clinico);
+        });
+        painel.querySelector('#btn-cancelar-par')?.addEventListener('click', () => {
+          tocar('voltar');
+          parClinico = null;
+          avisoClinico = '';
+          renderizarTela(app, luta, clinico);
+        });
+        painel.querySelector('#btn-biopsia').addEventListener('click', () => {
+          tocar('item');
+          gestor.usarBiopsiaLiquida();
         });
       } else {
         const clRes = clinico.classificacao;
@@ -1588,7 +1959,7 @@ async function iniciarApp() {
             <h1 class="titulo-secao">${escaparHtml(clRes.titulo)}</h1>
             <p class="texto-corrido">${escaparHtml(clRes.subtitulo)}</p>
             <p class="texto-corrido" style="font-size:0.9rem;">
-              Carga inicial: <strong>${clinico.cargaInicial}</strong> → Final: <strong>${clinico.carga.toFixed(1)}</strong>
+              Carga inicial: <strong>${clinico.cargaInicial.toFixed(1)}</strong> → Final: <strong>${clinico.carga.toFixed(1)}</strong>
             </p>
           </div>
 
@@ -1610,6 +1981,8 @@ async function iniciarApp() {
         painel.querySelectorAll('[data-cenario-clinico]').forEach(btn => {
           btn.addEventListener('click', () => {
             tocar('selecao');
+            parClinico = null;
+            avisoClinico = '';
             gestor.iniciarModoClinico(btn.dataset.cenarioClinico);
           });
         });
@@ -1632,7 +2005,7 @@ async function iniciarApp() {
         </div>
 
         <div class="cartao-membrana">
-          <strong style="font-size:0.96rem;color:var(--energia);">Coleção (${conhecidos.size}/14 — toque para abrir)</strong>
+          <strong style="font-size:0.96rem;color:var(--energia);">Coleção (${conhecidos.size}/14, toque para abrir)</strong>
           <div class="grade-14">
             ${TX.hallmarks14.map(h => `
               <button type="button" class="celula-14 ${conhecidos.has(h.id) ? '' : 'desconhecido'}" data-final-h14="${h.id}" aria-label="${h.numero}. ${escaparHtml(h.titulo)}">
@@ -1647,12 +2020,53 @@ async function iniciarApp() {
               ${resLista.map(r => `${escaparHtml(r.nomeCenario)}: ${escaparHtml(r.classificacao.titulo)} (${r.cargaFinal})`).join(' • ')}
             </div>
           ` : ''}
+          <strong style="font-size:0.96rem;color:var(--energia);">A árvore do seu clone</strong>
+          <canvas id="arvore-final" width="640" height="240" class="arvore-final" role="img" aria-label="Linhagem do clone nas lutas e populações de células durante o tratamento"></canvas>
+          <p class="texto-corrido" style="font-size:0.8rem;color:var(--tecido-creme);">À esquerda, as lutas: cada ramo que se fecha é um subclone contido. À direita, o tratamento: sensíveis, dormentes e resistentes.</p>
+          <div class="linha-botoes">
+            <button type="button" class="btn-secundario" id="btn-png">Baixar resumo (PNG)</button>
+            <button type="button" class="btn-secundario" id="btn-desafio">Copiar link do desafio</button>
+            ${app.aula ? '<button type="button" class="btn-secundario" id="btn-copiar-aula">Copiar respostas da aula</button>' : ''}
+          </div>
           <button type="button" class="btn-primario" id="btn-jogar-novamente">Jogar de novo</button>
           <p class="texto-corrido" style="font-size:0.8rem;text-align:center;color:var(--tecido-creme);">
             ${escaparHtml(TX.final.creditosCurto)} • <a href="./CREDITOS.md" target="_blank" style="color:var(--adapt-claro);">Créditos e Artigos</a>
           </p>
         </div>
       `;
+      const resArvore = app.resultadosClinicos.metastatico || resLista[0] || null;
+      const arv = painel.querySelector('#arvore-final');
+      desenharArvore(arv.getContext('2d'), 0, 0, arv.width, arv.height, app.linhagem, resArvore?.historico);
+      painel.querySelector('#btn-png').addEventListener('click', () => {
+        tocar('item');
+        gerarCartaoPng({
+          tecido: TX.tecidos[app.run.tecido]?.nome || 'Não informado',
+          estagio: D.estagios[app.run.est].nome,
+          hallmarks: conhecidos.size,
+          laminas: app.laminas.length,
+          dna: Math.round(app.run.inst),
+          resultados: resLista.map(r => `${r.nomeCenario}: ${r.classificacao.titulo}`),
+          seed: app.seedBase,
+          linhagem: app.linhagem,
+          historico: resArvore?.historico
+        });
+      });
+      const copiar = async (btn, texto) => {
+        try {
+          await navigator.clipboard.writeText(texto);
+          btn.textContent = 'Copiado!';
+        } catch {
+          window.prompt('Copie o texto:', texto);
+        }
+      };
+      painel.querySelector('#btn-desafio').addEventListener('click', ev => {
+        tocar('selecao');
+        copiar(ev.currentTarget, `${location.origin}${location.pathname}?seed=${app.seedBase}`);
+      });
+      painel.querySelector('#btn-copiar-aula')?.addEventListener('click', ev => {
+        tocar('selecao');
+        copiar(ev.currentTarget, JSON.stringify({ jogo: 'oncomon', v: 3, seed: app.seedBase, perguntas: TX.aula.perguntas, ...app.respostasAula }));
+      });
       painel.querySelectorAll('[data-final-h14]').forEach(btn => {
         btn.addEventListener('click', () => {
           tocar('selecao');
