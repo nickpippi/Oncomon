@@ -208,6 +208,7 @@ export function criarGerenciadorEstado(onChange) {
     app.passoSeq = 0;
     app.ciAtual = sequenciaModo()[0];
     app.run = novaRun(modo, tecido);
+    app.run.sorte = urlCfg.seedFixa ? app.seedBase : Date.now() % 2147483647;
     app.derrotasSeguidas = 0;
     app.npcsConversados = [];
     app.linhagem = [];
@@ -406,8 +407,9 @@ export function criarGerenciadorEstado(onChange) {
       notificar();
       return;
     }
-    const enc = historia && etapa !== 'encontro' ? encontroDepoisDe(app.ciAtual) : null;
+    const enc = historia && etapa !== 'encontro' ? encontroDepoisDe(app.ciAtual, app.run, app.run.sorte ?? app.seedBase) : null;
     if (enc) {
+      app.run.encontros = [...(app.run.encontros || []), enc];
       app.encontro = iniciarEncontro(enc, app.run);
       app.tela = 'encontro';
       salvar();

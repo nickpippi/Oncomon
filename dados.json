@@ -31,18 +31,225 @@
   "inervacao":{"nome":"Inervação Tumoral","aposBarreira":4,"vel":8,"atk":1.08},
   "tam":{"nome":"Macrófago Recrutado (TAM)","aposBarreira":null,"encontro":"macrofago","curaTurno":0.02,"danoT":0.9}},
  "tecidos": {
-  "colon":{"nome":"Cólon","inst":0,"vel":0,"microbiomaInst":5,"clinico":{}},
-  "pulmao":{"nome":"Pulmão","inst":10,"vel":0,"clinico":{"radio":0.9,"imuno":0.9}},
-  "pele":{"nome":"Pele (melanócito)","inst":5,"vel":4,"clinico":{"alvo":0.85,"imuno":0.9}},
-  "mama":{"nome":"Mama (ducto)","inst":5,"vel":0,"clinico":{"alvo":0.9,"parp":0.9}},
-  "glia":{"nome":"Glia (glioblastoma)","inst":5,"vel":2,"clinico":{"cirurgia":0.5,"radio":0.95,"imuno":1.25}}},
- "encontros": {
+    "colon": {
+      "nome": "Cólon",
+      "inst": 0,
+      "vel": 0,
+      "microbiomaInst": 5,
+      "clinico": {},
+      "chefes": {
+        "b1": {"nome": "Barreira da Cripta"},
+        "b6": {"nome": "Fígado"}
+      }
+    },
+    "pulmao": {
+      "nome": "Pulmão",
+      "inst": 10,
+      "vel": 0,
+      "clinico": {"radio": 0.9, "imuno": 0.9},
+      "golpes": {
+        "sinal": {"poder": 40, "inst": 4},
+        "pdl1": {"turnos": 4, "pp": 6}
+      },
+      "chefes": {
+        "b1": { "nome": "Vizinhança Alveolar", "hp": 110, "ia": ["surfactante", "alveolo"],
+          "golpes": {
+            "surfactante": {"nome": "Filme de Surfactante", "poder": 20, "prec": 100, "classe": "ambiente", "som": "acido", "debuffVel": 0.15},
+            "alveolo": {"nome": "Junção Alveolar", "poder": 24, "prec": 100, "classe": "fisico", "som": "caderina", "preso": true}
+          } },
+        "b2": { "nome": "Neutrófilo de Patrulha", "hp": 128, "atk": 20, "ia": ["rede", "oxidantes", "elastase"],
+          "golpes": {
+            "rede": {"nome": "Rede Extracelular", "poder": 18, "prec": 100, "classe": "ambiente", "som": "integrina", "preso": true},
+            "oxidantes": {"nome": "Explosão Oxidativa", "poder": 26, "prec": 100, "classe": "ambiente", "som": "radicais", "inst": 3},
+            "elastase": {"nome": "Grânulos de Elastase", "poder": 36, "prec": 95, "classe": "ambiente", "som": "granzima"}
+          } },
+        "b3": { "nome": "Estrutura Linfoide", "hp": 205, "atk": 35, "ia": ["foliculo", "anticorpos", "salva", "reforco"],
+          "golpes": {
+            "foliculo": {"nome": "Apresentação no Folículo", "poder": 0, "prec": 100, "classe": "t", "som": "antigeno", "marca": 1.6},
+            "anticorpos": {"nome": "Chuva de Anticorpos", "poder": 50, "prec": 95, "classe": "t", "som": "ausente"},
+            "salva": {"nome": "Salva de Linfócitos", "poder": 60, "prec": 95, "classe": "t", "som": "disparo", "bonusInst": {"min": 40, "mult": 1.2}},
+            "reforco": {"nome": "Centro Germinativo", "poder": 0, "prec": 100, "classe": "t", "som": "clonal", "cura": 0.15, "curaUsos": 1}
+          } },
+        "b4": { "nome": "Alvéolo Colapsado", "hp": 340, "passiva": {"hipoxia": 0.07}, "ia": ["colapso", "cicatriz"],
+          "golpes": {
+            "colapso": {"nome": "Colapso Alveolar", "poder": 50, "prec": 95, "classe": "ambiente", "som": "pressao"},
+            "cicatriz": {"nome": "Cicatriz Central", "poder": 30, "prec": 100, "classe": "ambiente", "som": "colageno", "debuffAtk": 0.1}
+          } },
+        "b5": { "nome": "Malha Elástica", "hp": 460, "ia": ["estira", "retorno", "ancoraalv"],
+          "golpes": {
+            "estira": {"nome": "Estiramento Elástico", "poder": 0, "prec": 100, "classe": "fisico", "som": "tensao", "marca": 2},
+            "retorno": {"nome": "Recuo Elástico", "poder": 58, "prec": 95, "classe": "fisico", "som": "colageno"},
+            "ancoraalv": {"nome": "Âncora de Laminina", "poder": 40, "prec": 100, "classe": "fisico", "som": "integrina", "preso": true, "debuffVel": 0.15}
+          } },
+        "b6": { "nome": "Cérebro", "hp": 420, "atk": 104, "ia": ["barreirahe", "plasmina", "radar", "fasl"],
+          "golpes": {
+            "barreirahe": {"nome": "Barreira Hematoencefálica", "poder": 28, "prec": 100, "classe": "ambiente", "som": "pressao", "debuffVel": 0.2},
+            "plasmina": {"nome": "Plasmina", "poder": 44, "prec": 100, "classe": "ambiente", "som": "acido", "bonusTol": 2, "debuffAtk": 0.1},
+            "radar": {"nome": "Vigília da Micróglia", "poder": 0, "prec": 100, "classe": "nk", "som": "vigia", "marca": 1.6},
+            "fasl": {"nome": "Sinal FasL", "poder": 52, "prec": 95, "classe": "nk", "som": "granzima"}
+          } }
+      }
+    },
+    "pele": {
+      "nome": "Pele (melanócito)",
+      "inst": 5,
+      "vel": 4,
+      "clinico": {"alvo": 0.85, "imuno": 0.9},
+      "golpes": {
+        "freio": {"poder": 42, "inst": 7},
+        "invasao": {"prec": 95, "poder": 72},
+        "vasos": {"valor": 0.25, "recarga": 2}
+      },
+      "chefes": {
+        "b1": { "nome": "Vizinhança de Queratinócitos", "hp": 110, "ia": ["freioq", "ecad"],
+          "golpes": {
+            "freioq": {"nome": "Controle de Queratinócito", "poder": 24, "prec": 100, "classe": "fisico", "som": "contato", "debuffAtk": 0.15},
+            "ecad": {"nome": "E-caderina", "poder": 20, "prec": 100, "classe": "fisico", "som": "caderina", "preso": true}
+          } },
+        "b2": { "nome": "Célula de Langerhans", "hp": 130, "atk": 22, "ia": ["amostra", "abraco", "alarme"],
+          "golpes": {
+            "amostra": {"nome": "Captura de Amostra", "poder": 0, "prec": 100, "classe": "t", "som": "vigia", "marca": 1.4},
+            "abraco": {"nome": "Rede de Dendritos", "poder": 24, "prec": 100, "classe": "t", "som": "integrina", "preso": true},
+            "alarme": {"nome": "Alarme Imune", "poder": 36, "prec": 95, "classe": "t", "som": "ausente"}
+          } },
+        "b3": { "nome": "Linfócito T Antimelanócito", "hp": 200, "ia": ["melana", "lancamel", "cerca", "lancamel"],
+          "golpes": {
+            "melana": {"nome": "Reconhecer Melan-A", "poder": 0, "prec": 100, "classe": "t", "som": "antigeno", "marca": 1.6},
+            "lancamel": {"nome": "Ataque ao Melanócito", "poder": 60, "prec": 95, "classe": "t", "som": "disparo", "bonusInst": {"min": 40, "mult": 1.2}},
+            "cerca": {"nome": "Mancha Branca", "poder": 36, "prec": 100, "classe": "t", "som": "granzima", "debuffAtk": 0.1}
+          } },
+        "b4": { "nome": "Epiderme Sem Vasos", "hp": 340, "ia": ["uv", "sede"],
+          "golpes": {
+            "uv": {"nome": "Radiação Ultravioleta", "poder": 46, "prec": 95, "classe": "ambiente", "som": "radicais", "inst": 4},
+            "sede": {"nome": "Distância dos Vasos", "poder": 32, "prec": 100, "classe": "ambiente", "som": "pressao", "debuffVel": 0.2}
+          } },
+        "b5": { "nome": "Junção Dermoepidérmica", "hp": 460, "ia": ["hemides", "colagenosete", "rebite"],
+          "golpes": {
+            "hemides": {"nome": "Hemidesmossomos", "poder": 40, "prec": 100, "classe": "fisico", "som": "integrina", "preso": true, "debuffVel": 0.15},
+            "colagenosete": {"nome": "Tensão de Colágeno VII", "poder": 0, "prec": 100, "classe": "fisico", "som": "tensao", "marca": 2},
+            "rebite": {"nome": "Rede de Colágeno IV", "poder": 60, "prec": 95, "classe": "fisico", "som": "colageno"}
+          } },
+        "b6": { "nome": "Pulmão", "hp": 500, "ia": ["capilar", "oxigenio", "vigiapulm", "cacapulm"],
+          "golpes": {
+            "capilar": {"nome": "Aperto do Capilar", "poder": 28, "prec": 100, "classe": "ambiente", "som": "pressao", "debuffVel": 0.2},
+            "oxigenio": {"nome": "Estresse Oxidativo", "poder": 44, "prec": 100, "classe": "ambiente", "som": "radicais", "inst": 6, "bonusTol": 2},
+            "vigiapulm": {"nome": "Vigia do Pulmão", "poder": 0, "prec": 100, "classe": "nk", "som": "vigia", "marca": 1.6},
+            "cacapulm": {"nome": "Patrulha do Pulmão", "poder": 52, "prec": 95, "classe": "nk", "som": "captura"}
+          } }
+      }
+    },
+    "mama": {
+      "nome": "Mama (ducto)",
+      "inst": 5,
+      "vel": 0,
+      "clinico": {"alvo": 0.9, "parp": 0.9},
+      "golpes": {
+        "sinal": {"poder": 38, "inst": 2},
+        "plasticidade": {"turnos": 3, "causa": 0.45}
+      },
+      "chefes": {
+        "b1": { "nome": "Vizinhança Luminal", "hp": 108, "ia": ["lumen", "polaridade"],
+          "golpes": {
+            "lumen": {"nome": "Junções do Ducto", "poder": 20, "prec": 100, "classe": "fisico", "som": "caderina", "preso": true},
+            "polaridade": {"nome": "Polaridade Celular", "poder": 24, "prec": 100, "classe": "fisico", "som": "contato", "debuffVel": 0.15}
+          } },
+        "b2": { "nome": "Linfócito T Gama-Delta", "hp": 130, "atk": 20, "ia": ["nkg2d", "rajadagd", "interferon"],
+          "golpes": {
+            "nkg2d": {"nome": "Alarme NKG2D", "poder": 0, "prec": 100, "classe": "t", "som": "antigeno", "marca": 1.4},
+            "rajadagd": {"nome": "Grânulos Citotóxicos", "poder": 36, "prec": 95, "classe": "t", "som": "perforina"},
+            "interferon": {"nome": "Interferon Gama", "poder": 24, "prec": 100, "classe": "t", "som": "ausente", "debuffAtk": 0.1}
+          } },
+        "b3": { "nome": "Linfócito T Residente", "hp": 200, "ia": ["memoria", "rajadares", "tocaia", "rajadares"],
+          "golpes": {
+            "memoria": {"nome": "Memória de Antígeno", "poder": 0, "prec": 100, "classe": "t", "som": "antigeno", "marca": 1.6},
+            "rajadares": {"nome": "Ataque Residente", "poder": 60, "prec": 95, "classe": "t", "som": "disparo", "bonusInst": {"min": 40, "mult": 1.2}},
+            "tocaia": {"nome": "Tocaia no Tecido", "poder": 34, "prec": 100, "classe": "t", "som": "captura", "preso": true}
+          } },
+        "b4": { "nome": "Ducto Sufocado", "hp": 340, "ia": ["comedo", "calcio"],
+          "golpes": {
+            "comedo": {"nome": "Necrose Central", "poder": 48, "prec": 95, "classe": "ambiente", "som": "acido", "inst": 2},
+            "calcio": {"nome": "Microcalcificação", "poder": 32, "prec": 100, "classe": "ambiente", "som": "pressao", "preso": true}
+          } },
+        "b5": { "nome": "Camada Mioepitelial", "hp": 460, "ia": ["cercomio", "contracao", "recaptura"],
+          "golpes": {
+            "cercomio": {"nome": "Cerco Contrátil", "poder": 0, "prec": 100, "classe": "fisico", "som": "tensao", "marca": 1.9},
+            "contracao": {"nome": "Contração de Actina", "poder": 60, "prec": 95, "classe": "fisico", "som": "colageno"},
+            "recaptura": {"nome": "Recaptura por P-caderina", "poder": 42, "prec": 100, "classe": "fisico", "som": "integrina", "preso": true, "debuffVel": 0.1}
+          } },
+        "b6": { "nome": "Medula Óssea", "hp": 420, "ia": ["sonoosso", "calciolivre", "guardaossea", "esmaga"],
+          "golpes": {
+            "sonoosso": {"nome": "Nicho de Dormência", "poder": 28, "prec": 100, "classe": "ambiente", "som": "quiescencia", "debuffAtk": 0.2},
+            "calciolivre": {"nome": "Remodelação Óssea", "poder": 44, "prec": 100, "classe": "ambiente", "som": "radicais", "inst": 4, "bonusTol": 2},
+            "guardaossea": {"nome": "Vigia da Medula", "poder": 0, "prec": 100, "classe": "nk", "som": "vigia", "marca": 1.6},
+            "esmaga": {"nome": "Cerco da Medula", "poder": 52, "prec": 95, "classe": "nk", "som": "captura"}
+          } }
+      }
+    },
+    "glia": {
+      "nome": "Glia (glioblastoma)",
+      "inst": 5,
+      "vel": 2,
+      "clinico": {"cirurgia": 0.5, "radio": 0.95, "imuno": 1.25},
+      "golpes": {
+        "invasao": {"poder": 66, "prec": 100},
+        "vasos": {"valor": 0.35, "recarga": 4},
+        "pdl1": {"fatorT": 0.45, "fatorNK": 0.85}
+      },
+      "chefes": {
+        "b1": { "nome": "Rede de Astrócitos", "hp": 110, "ia": ["gapj", "pes"],
+          "golpes": {
+            "gapj": {"nome": "Junções Comunicantes", "poder": 24, "prec": 100, "classe": "fisico", "som": "ausente", "debuffAtk": 0.15},
+            "pes": {"nome": "Pés Astrocitários", "poder": 20, "prec": 100, "classe": "fisico", "som": "caderina", "preso": true}
+          } },
+        "b2": { "nome": "Micróglia", "hp": 130, "atk": 23, "ia": ["ramos", "mordida", "citotoxinas"],
+          "golpes": {
+            "ramos": {"nome": "Varredura de Ramos", "poder": 0, "prec": 100, "classe": "nk", "som": "ausente", "foco": true},
+            "mordida": {"nome": "Fagocitose", "poder": 28, "prec": 95, "classe": "nk", "som": "captura", "debuffVel": 0.1},
+            "citotoxinas": {"nome": "Sinais Inflamatórios", "poder": 36, "prec": 95, "classe": "nk", "som": "granzima"}
+          } },
+        "b3": { "nome": "Linfócito T das Meninges", "hp": 200, "ia": ["meninge", "infiltra", "infiltra", "drenagem"],
+          "golpes": {
+            "meninge": {"nome": "Apresentação nas Meninges", "poder": 0, "prec": 100, "classe": "t", "som": "antigeno", "marca": 1.6},
+            "infiltra": {"nome": "Infiltração Citotóxica", "poder": 60, "prec": 95, "classe": "t", "som": "disparo", "bonusInst": {"min": 40, "mult": 1.2}},
+            "drenagem": {"nome": "Drenagem Linfática", "poder": 0, "prec": 100, "classe": "t", "som": "clonal", "cura": 0.15, "curaUsos": 1}
+          } },
+        "b4": { "nome": "Paliçada Necrótica", "hp": 340, "passiva": {"hipoxia": 0.09}, "ia": ["trombo", "edema"],
+          "golpes": {
+            "trombo": {"nome": "Vaso Entupido", "poder": 50, "prec": 95, "classe": "ambiente", "som": "acido"},
+            "edema": {"nome": "Edema Cerebral", "poder": 30, "prec": 100, "classe": "ambiente", "som": "pressao", "debuffVel": 0.2}
+          } },
+        "b5": { "nome": "Malha de Hialuronano", "hp": 460, "ia": ["gel", "tenascina", "cadeias"],
+          "golpes": {
+            "gel": {"nome": "Gel de Hialuronano", "poder": 40, "prec": 100, "classe": "fisico", "som": "acido", "debuffVel": 0.2},
+            "tenascina": {"nome": "Nó de Tenascina", "poder": 0, "prec": 100, "classe": "fisico", "som": "tensao", "marca": 2},
+            "cadeias": {"nome": "Rede Perineuronal", "poder": 60, "prec": 95, "classe": "fisico", "som": "colageno", "preso": true}
+          } },
+        "b6": { "nome": "Hemisfério Oposto", "hp": 500, "ia": ["mielina", "excito", "vigiamic", "cercomic"],
+          "golpes": {
+            "mielina": {"nome": "Freio da Mielina", "poder": 28, "prec": 100, "classe": "ambiente", "som": "quiescencia", "debuffVel": 0.2},
+            "excito": {"nome": "Estresse Excitatório", "poder": 44, "prec": 100, "classe": "ambiente", "som": "radicais", "inst": 4, "bonusTol": 2},
+            "vigiamic": {"nome": "Alerta Microglial", "poder": 0, "prec": 100, "classe": "nk", "som": "vigia", "marca": 1.6},
+            "cercomic": {"nome": "Cerco da Micróglia", "poder": 52, "prec": 95, "classe": "nk", "som": "captura"}
+          } }
+      }
+    }
+  },
+  "encontrosChance": 0.75,
+  "encontros": {
   "macrofago":{"aposCi":1,"integridade":100,"ameacas":["fagocitose","patrulha","fagocitose"],
    "respostas":{"cd47":{"escudo":2,"recruta":0},"citocinas":{"escudo":0,"recruta":1},"discreta":{"escudo":1,"recruta":0}},
    "dano":{"fagocitose":60,"patrulha":30},"escudoFator":{"0":1,"1":0.6,"2":0.1},"escudoDura":2,"recrutaMeta":2,"inflamacaoFator":0.6,"traco":"tam"},
   "travessia":{"aposCi":4,"integridade":100,"ameacas":["anoikis","cisalhamento","nk"],
    "respostas":{"emt":{"anoikis":0.15,"cisalhamento":0.8,"nk":1},"plaquetas":{"anoikis":1,"cisalhamento":0.3,"nk":0.35},"deriva":{"anoikis":1,"cisalhamento":0.6,"nk":0.9}},
-   "dano":{"anoikis":60,"cisalhamento":55,"nk":60},"repeteFator":1.25,"premio":{"glicose":1},"penalInst":5}},
+   "dano":{"anoikis":60,"cisalhamento":55,"nk":60},"repeteFator":1.25,"premio":{"glicose":1},"penalInst":5},
+    "senescencia": {"sorteio": [0], "integridade": 100, "ameacas": ["p16", "p53", "parada"], "respostas": {"p53mut": {"p16": 1, "p53": 0.2, "parada": 1}, "baixar": {"p16": 1, "p53": 1, "parada": 0.2}, "rb": {"p16": 0.2, "p53": 1, "parada": 1}}, "dano": {"p16": 55, "p53": 60, "parada": 60}, "repeteFator": 1.25, "premio": {"reparo": 1}, "penalInst": 5},
+    "competicao": {"sorteio": [0], "tecidos": ["colon", "mama", "pulmao", "pele"], "integridade": 100, "ameacas": ["cerco", "empurrao", "conserto"], "respostas": {"identidade": {"cerco": 1, "empurrao": 1, "conserto": 0.2}, "ancora": {"cerco": 1, "empurrao": 0.2, "conserto": 1}, "fila": {"cerco": 0.2, "empurrao": 1, "conserto": 1}}, "dano": {"cerco": 55, "empurrao": 60, "conserto": 60}, "repeteFator": 1.25, "premio": {"atp": 1}, "penalInst": 5},
+    "divisao": {"sorteio": [0, 2, 3], "integridade": 100, "ameacas": ["atraso", "micronucleo", "cgas"], "respostas": {"nfkb": {"atraso": 1, "micronucleo": 1, "cgas": 0.2}, "esperar": {"atraso": 0.2, "micronucleo": 1, "cgas": 1}, "recolher": {"atraso": 1, "micronucleo": 0.2, "cgas": 1}}, "dano": {"atraso": 55, "micronucleo": 60, "cgas": 60}, "repeteFator": 1.25, "premio": {"reparo": 1}, "penalInst": 5},
+    "fome": {"sorteio": [2, 3], "integridade": 100, "ameacas": ["glicose", "tcel", "acido"], "respostas": {"glut": {"glicose": 1, "tcel": 0.2, "acido": 1}, "bomba": {"glicose": 1, "tcel": 1, "acido": 0.2}, "combustivel": {"glicose": 0.2, "tcel": 1, "acido": 1}}, "dano": {"glicose": 55, "tcel": 60, "acido": 60}, "repeteFator": 1.25, "premio": {"glicose": 1}, "penalInst": 5},
+    "fibroblasto": {"sorteio": [2, 3], "tecidos": ["colon", "mama", "pulmao", "pele"], "integridade": 100, "ameacas": ["cicatriz", "duvida", "distancia"], "respostas": {"tgfb": {"cicatriz": 1, "duvida": 0.2, "distancia": 1}, "cxcr4": {"cicatriz": 1, "duvida": 1, "distancia": 0.2}, "mmp": {"cicatriz": 0.2, "duvida": 1, "distancia": 1}}, "dano": {"cicatriz": 55, "duvida": 60, "distancia": 60}, "repeteFator": 1.25, "premio": {"atp": 1}, "penalInst": 5},
+    "sinapse": {"sorteio": [2, 3], "tecidos": ["glia"], "integridade": 100, "ameacas": ["silencio", "pulso", "potassio"], "respostas": {"rede": {"silencio": 1, "pulso": 1, "potassio": 0.2}, "glutamato": {"silencio": 0.2, "pulso": 1, "potassio": 1}, "ampa": {"silencio": 1, "pulso": 0.2, "potassio": 1}}, "dano": {"silencio": 55, "pulso": 60, "potassio": 60}, "repeteFator": 1.25, "premio": {"glicose": 1}, "penalInst": 5},
+    "oxigenio": {"sorteio": [3], "integridade": 100, "ameacas": ["falta", "volta", "oscila"], "respostas": {"vasos": {"falta": 1, "volta": 1, "oscila": 0.2}, "hif": {"falta": 0.2, "volta": 1, "oscila": 1}, "antiox": {"falta": 1, "volta": 0.2, "oscila": 1}}, "dano": {"falta": 55, "volta": 60, "oscila": 60}, "repeteFator": 1.25, "premio": {"atp": 1}, "penalInst": 5}
+  },
  "chefes": [
   {"id":"b1","nome":"Barreira Epitelial","hp":110,"atk":18,"def":15,"vel":12,"fraco":"crescer","ia":["contato","caderina"],"golpes":{
    "contato":{"nome":"Inibição por Contato","poder":25,"prec":100,"classe":"fisico","debuffAtk":0.15},

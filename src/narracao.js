@@ -29,13 +29,13 @@ export function textoEvento(ev, luta, n) {
       ].filter(Boolean).join(' ');
       return `${ele} perdeu ${ev.valor} de controle. ${extra}`.trim();
     }
-    case 'sobreviveu_apoptose': return 'Recusa da Morte segurou sua célula com 1 de vida!';
+    case 'sobreviveu_apoptose': return `${n.jogador('apoptose')} segurou sua célula com 1 de vida!`;
     case 'efeito_jogador':
       switch (ev.efeito) {
         case 'stackAtk': return `Sua força subiu (nível ${ev.stacks}).`;
         case 'limpaDebuffs': return `Travas removidas. Novas travas não pegam por ${rodadas(ev.turnos)}.`;
         case 'sobrevive': return ev.jaUsado
-          ? 'Mas a Recusa da Morte já foi gasta nesta luta.'
+          ? `Mas o golpe ${n.jogador('apoptose')} já foi gasto nesta luta.`
           : `Por ${rodadas(ev.turnos)}, um golpe fatal deixa 1 de vida.`;
         case 'telomerase': return `Você recuperou ${ev.valor} de vida e não se desgasta mais nesta luta.`;
         case 'vasos': return `Você recuperou ${ev.valor} de vida. Seus outros golpes ganharam ${ev.ppGanho} de energia.`;
@@ -56,8 +56,8 @@ export function textoEvento(ev, luta, n) {
         case 'poro': return 'Um poro abriu na sua membrana.';
         case 'debuffAtk': return `Sua força está ${pct(ev.total)}% menor.`;
         case 'debuffVel': return `Sua velocidade está ${pct(ev.total)}% menor.`;
-        case 'preso': return 'Sua célula ficou presa: na próxima rodada você age por último.';
-        case 'bloqueado_imunidade': return 'Queda do Guardião bloqueou a trava!';
+        case 'preso': return 'Presa! Na próxima rodada, sua célula age por último.';
+        case 'bloqueado_imunidade': return `${n.jogador('freio')} bloqueou a trava!`;
         case 'inst_externa': return `Seus erros no DNA subiram ${ev.valor}%.`;
       }
       return null;
@@ -86,7 +86,8 @@ export function paginar(eventos, luta, n) {
   for (const ev of eventos) {
     const texto = textoEvento(ev, luta, n);
     const junta = ['dano', 'sobreviveu_apoptose', 'efeito_jogador', 'efeito_inimigo', 'erro'].includes(ev.tipo);
-    if (junta && resultado) {
+    const cabe = !texto || (resultado?.texto || '').length + texto.length < 190; // o que não cabe na caixa vira outra página
+    if (junta && resultado && cabe) {
       resultado.eventos.push(ev);
       if (texto) resultado.texto = `${resultado.texto || ''} ${texto}`.trim();
       continue;

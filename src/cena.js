@@ -1,6 +1,8 @@
 // Renderizador pixel-art em <canvas> (buffer 720x480 = 3x escala inteira de 240x160).
 // Textos e barras de HUD ficam em HTML nativo sobreposto (#palco-hud) para nitidez perfeita.
 
+import { D } from './motor.js';
+
 const W = 240;
 const H = 160;
 const ESCALA = 3;
@@ -22,6 +24,7 @@ const LISTA_IMAGENS = {
   chefe_b5: './arte/sp_chefe_b5.png',
   chefe_b6: './arte/sp_chefe_b6.png',
   ...Object.fromEntries(['colon', 'mama', 'pulmao', 'pele', 'glia'].flatMap(t => ['frente', 'costas'].map(l => [`clone_${t}_${l}`, `./arte/sp_clone_${t}_${l}.png`]))),
+  ...Object.fromEntries(['senescencia', 'competicao', 'divisao', 'fome', 'fibroblasto', 'sinapse', 'oxigenio'].map(k => [`enc_${k}`, `./arte/sp_enc_${k}.png`])),
   macrofago_m1: './arte/sp_macrofago_m1.png',
   macrofago_tam: './arte/sp_macrofago_tam.png',
   parp: './arte/sp_parp.png',
@@ -33,10 +36,13 @@ const LISTA_IMAGENS = {
   evolucao_metastatico: './arte/sp_evolucao_metastatico.png',
 
   // Tratamentos: aliados na cena do cuidado
+  ...Object.fromEntries(['mama', 'pulmao', 'pele', 'glia'].flatMap(t => [1, 2, 3, 4, 5, 6].flatMap(k =>
+    ['chefe', 'morte', 'bg'].map(p => [`${p}_${t}_b${k}`, `./arte/${p === 'bg' ? '' : 'sp_'}${p}_${t}_b${k}.png`])))),
   chefe_t1: './arte/sp_chefe_t1.png',
   chefe_t2: './arte/sp_chefe_t2.png',
   chefe_t3: './arte/sp_chefe_t3.png',
   chefe_t4: './arte/sp_chefe_t4.png',
+  ...Object.fromEntries(['cirurgia', 'antivegf', 'ferroptose', 'pausa'].map(k => [`trat_${k}`, `./arte/sp_trat_${k}.png`])),
 
   // Cenários animados (3 quadros 240x112 = 720x112)
   bg_b1: './arte/bg_b1.png',
@@ -66,15 +72,16 @@ const LISTA_IMAGENS = {
   fx_inimigo_nk: './arte/fx_inimigo_nk.png',
   fx_inimigo_t: './arte/fx_inimigo_t.png',
   fx_inimigo_ambiente: './arte/fx_inimigo_ambiente.png',
-  // usados quando um tratamento age na cena do cuidado
-  fx_inimigo_quimio: './arte/fx_inimigo_quimio.png',
-  fx_inimigo_radio: './arte/fx_inimigo_radio.png',
-  fx_inimigo_alvo: './arte/fx_inimigo_alvo.png',
   fx_critico: './arte/fx_critico.png',
 
   // Mapa elaborado (16 azulejos 16x16 e 16 sprites 24x24)
   mapa_sprites: './arte/mapa_sprites.png',
-  mapa_tiles: './arte/mapa_tiles.png'
+  mapa_vizinhas: './arte/mapa_vizinhas.png',
+  ...Object.fromEntries(['colon', 'mama', 'pulmao', 'pele', 'glia'].map(t => [`mapa_tiles_${t}`, `./arte/mapa_tiles_${t}.png`])),
+  ...Object.fromEntries(['mama', 'pulmao', 'pele', 'glia'].flatMap(t => [
+    [`mapa_clone_${t}`, `./arte/mapa_clone_${t}.png`],
+    ...['insitu', 'metastatico'].flatMap(e => [[`evolucao_${t}_${e}`, `./arte/sp_evolucao_${t}_${e}.png`], ...['frente', 'costas'].map(l => [`clone_${t}_${e}_${l}`, `./arte/sp_clone_${t}_${e}_${l}.png`])])
+  ]))
 };
 
 // Nós do mapa 15 x 22 azulejos conectados por estrada de paralelepípedo celular
@@ -109,11 +116,21 @@ export const NPCS_MAPA = [
 
 // Constrói mapa rico 15 x 22 azulejos com biomas, estrada pavimentada, rio capilar e ponte!
 const MAPA_H = 22;
-const GRADE_MAPA = (() => {
-  // Índices de mapa_tiles.png:
+// Enfeites de cada tecido (fora da estrada, das lâminas e das vizinhas): [x, y] por trecho
+const ENFEITES = {
+  colon: { inicio: [[2, 20], [12, 20]], estroma: [], linfa: [[2, 13], [12, 13]], hipoxia: [[2, 10], [12, 10]], orgao: [[1, 3], [13, 3], [1, 5], [13, 5], [1, 6], [13, 6]] },
+  mama: { inicio: [[3, 19], [11, 20], [5, 21], [12, 18]], estroma: [], linfa: [[3, 12], [12, 14]], hipoxia: [[3, 11], [12, 10], [2, 10]], orgao: [[2, 6], [8, 3], [12, 3], [10, 6]] },
+  pulmao: { inicio: [[2, 18], [4, 20], [11, 21], [12, 19], [2, 20]], estroma: [], linfa: [[2, 12], [5, 14], [12, 12]], hipoxia: [[1, 11], [13, 10]], orgao: [[3, 3], [11, 4], [9, 6], [13, 6]] },
+  pele: { inicio: [[3, 18], [4, 21], [10, 20], [12, 21]], estroma: [], linfa: [[4, 12], [1, 14], [12, 13]], hipoxia: [[3, 9], [12, 11]], orgao: [[2, 3], [12, 3], [9, 5]] },
+  glia: { inicio: [[2, 19], [4, 18], [11, 19], [12, 21], [5, 20]], estroma: [], linfa: [[2, 14], [2, 12], [13, 14], [12, 12]], hipoxia: [[2, 11], [2, 9], [11, 10]], orgao: [[3, 5], [9, 3], [11, 6]] }
+};
+const criarGrade = tecido => {
+  const E = ENFEITES[tecido];
+  const tem = (lista, x, y) => lista.some(([a, b]) => a === x && b === y);
+  // Índices de mapa_tiles_<tecido>.png:
   // 0=jardim epitelial, 1=estrada pavimentada, 2=poço/cripta, 3=cerca colágeno,
   // 4/5=rio capilar, 6=ponte, 7=estroma âmbar, 8=mosaico linfonodo, 9=pilar cristal,
-  // 10=rocha hipóxica, 11=poça ácida, 12=piso clínica, 13=planta clínica
+  // 10=rocha hipóxica, 11=poça ácida, 12=piso clínica, 13=planta clínica, 14/15=portais, 16=órgão distante, 17=enfeite do órgão
   const g = [];
   for (let y = 0; y < MAPA_H; y++) {
     const row = [];
@@ -121,18 +138,18 @@ const GRADE_MAPA = (() => {
       if (y <= 2) {
         row.push((x === 2 || x === 12) && y === 1 ? 13 : 12);
       } else if (y <= 6) {
-        row.push((x === 1 || x === 13) ? 9 : 8);
+        row.push(tem(E.orgao, x, y) ? 17 : 16);
       } else if (y === 8) {
         row.push(4); // rio capilar atravessando o mapa!
       } else if (y <= 11) {
-        row.push((x === 2 || x === 12) && y === 10 ? 11 : 10);
+        row.push(tem(E.hipoxia, x, y) ? 11 : 10);
       } else if (y <= 14) {
-        row.push((x === 2 || x === 12) && y === 13 ? 9 : 8);
+        row.push(tem(E.linfa, x, y) ? 9 : 8);
       } else if (y <= 17) {
         row.push((x === 0 || x === 14) ? 3 : 7);
       } else {
         if (x === 0 || x === 14) row.push(3);
-        else if ((x === 2 || x === 12) && y === 20) row.push(2);
+        else if (tem(E.inicio, x, y)) row.push(2);
         else row.push(0);
       }
     }
@@ -157,15 +174,17 @@ const GRADE_MAPA = (() => {
     g[ty][tx] = ty === 8 ? 6 : 1;
   }
   return g;
-})();
+};
+export const GRADES_MAPA = Object.fromEntries(Object.keys(ENFEITES).map(t => [t, criarGrade(t)]));
 
 // Andar no mapa: busca em largura sobre azulejos livres
-const BLOQUEADOS = new Set([2, 3, 4, 5, 9, 11, 13]);
-const livreNoMapa = (x, y, yMin) => x >= 0 && x < 15 && y >= yMin && y < MAPA_H
-  && !BLOQUEADOS.has(GRADE_MAPA[y][x]) && !NPCS_MAPA.some(n => n.x === x && n.y === y);
+const BLOQUEADOS = new Set([2, 3, 4, 5, 9, 11, 13, 17]);
+const livreNoMapa = (x, y, yMin, grade) => x >= 0 && x < 15 && y >= yMin && y < MAPA_H
+  && !BLOQUEADOS.has(grade[y][x]) && !NPCS_MAPA.some(n => n.x === x && n.y === y);
 
-export function caminhoNoMapa(de, para, yMin = 0) {
-  if (!livreNoMapa(para.x, para.y, yMin)) return null;
+export function caminhoNoMapa(de, para, yMin = 0, tecido = 'colon') {
+  const grade = GRADES_MAPA[tecido] || GRADES_MAPA.colon;
+  if (!livreNoMapa(para.x, para.y, yMin, grade)) return null;
   const chave = (x, y) => y * 15 + x;
   const veio = new Map([[chave(de.x, de.y), null]]);
   const fila = [de];
@@ -178,7 +197,7 @@ export function caminhoNoMapa(de, para, yMin = 0) {
     }
     for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0], [1, 0]]) {
       const b = { x: a.x + dx, y: a.y + dy };
-      if (veio.has(chave(b.x, b.y)) || !livreNoMapa(b.x, b.y, yMin)) continue;
+      if (veio.has(chave(b.x, b.y)) || !livreNoMapa(b.x, b.y, yMin, grade)) continue;
       veio.set(chave(b.x, b.y), a);
       fila.push(b);
     }
@@ -186,8 +205,137 @@ export function caminhoNoMapa(de, para, yMin = 0) {
   return null;
 }
 
-const SPRITE_ALIADO = { quimio: 'chefe_t1', radio: 'chefe_t2', imuno: 'chefe_t3', alvo: 'chefe_t4', parp: 'parp' };
-const FX_ALIADO = { quimio: 'inimigo_quimio', radio: 'inimigo_radio', imuno: 'inimigo_t', alvo: 'inimigo_alvo', parp: 'inimigo_alvo', antivegf: 'vasos', ferroptose: 'critico', cirurgia: 'inimigo_fisico', pausa: 'telomerase' };
+const SPRITE_ALIADO = { quimio: 'chefe_t1', radio: 'chefe_t2', imuno: 'chefe_t3', alvo: 'chefe_t4', parp: 'parp', cirurgia: 'trat_cirurgia', antivegf: 'trat_antivegf', ferroptose: 'trat_ferroptose', pausa: 'trat_pausa' };
+const DUR_TRATAMENTO = 1500;
+
+// Cada tratamento age de um jeito sobre a placa de células (centro em 68, 57). p vai de 0 a 1.
+const px = (c, x, y, w, h, cor) => { c.fillStyle = cor; c.fillRect(Math.round(x), Math.round(y), w, h); };
+function reta(c, x0, y0, x1, y1, cor, g = 2) {
+  const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+  for (let i = 0; i <= n; i++) px(c, x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, g, g, cor);
+}
+function aro(c, x, y, r, cor, g = 2, ate = 1) {
+  const n = Math.max(8, Math.ceil(r * 6));
+  for (let i = 0; i < n * ate; i++) {
+    const a = i / n * Math.PI * 2 - Math.PI / 2;
+    px(c, x + Math.cos(a) * r, y + Math.sin(a) * r, g, g, cor);
+  }
+}
+// Posição da célula i na placa (dormentes começam em 31, como em desenharPontos)
+const ponto = (i, k = 1, desvio = 0) => {
+  const a = (i + desvio) * 2.39996;
+  const r = 4 + Math.sqrt(i * k + 1) * 3.9;
+  return [68 + Math.cos(a) * Math.min(52, r * 1.1), 57 + Math.sin(a) * Math.min(40, r * 0.85)];
+};
+const ANIM_TRATAMENTO = {
+  // Remédio pinga por toda a placa e estoura nas células
+  quimio(c, p) {
+    for (let i = 0; i < 18; i++) {
+      const [x, y] = ponto(i, 4);
+      const q = p * 1.7 - (i % 6) * 0.1;
+      if (q < 0) continue;
+      if (q < 0.7) { const gy = 10 + (y - 10) * q / 0.7; px(c, x, gy, 3, 5, '#7FE0CC'); px(c, x + 1, gy - 2, 1, 2, '#EAFBF5'); }
+      else if (q < 1) aro(c, x, y, 2 + (q - 0.7) * 18, '#7FE0CC', 2);
+    }
+  },
+  // Três feixes cruzam só no tumor e quebram o DNA
+  radio(c, p) {
+    const f = Math.min(1, p / 0.35);
+    for (const [x, y] of [[10, 12], [126, 12], [68, 104]]) reta(c, x, y, x + (68 - x) * f, y + (57 - y) * f, '#F6D84A', 2);
+    if (p > 0.35) {
+      aro(c, 68, 57, 6 + (p - 0.35) * 36, p % 0.1 < 0.05 ? '#FFF4C2' : '#F6D84A', 2);
+      const d = Math.max(0, p - 0.5) * 20;
+      dna(c, 48 - d, 57, 18); dna(c, 70 + d, 57, 18);
+    }
+  },
+  // O anticorpo tira o cadeado e os linfócitos T avançam
+  imuno(c, p) {
+    const f = Math.max(0, Math.min(1, (p - 0.35) / 0.4));
+    for (let i = 0; i < 6; i++) {
+      const a = i / 6 * Math.PI * 2 + 0.4;
+      const r = 1 - f * 0.55;
+      const x = 68 + Math.cos(a) * 50 * r;
+      const y = 57 + Math.sin(a) * 38 * r;
+      aro(c, x - 1, y - 1, 5, '#1B1430', 2); px(c, x - 4, y - 4, 9, 9, '#3F74C9'); px(c, x - 3, y - 3, 3, 3, '#8EC5F2');
+      if (p < 0.35) { px(c, x - 2, y, 5, 4, '#F6D84A'); aro(c, x, y - 1 - (p > 0.2 ? 3 : 0), 2, '#F6D84A', 1); }
+      else if (p > 0.7) reta(c, x, y, x - Math.cos(a) * 14 * (p - 0.7) * 3, y - Math.sin(a) * 14 * (p - 0.7) * 3, '#FFFFFF', 1);
+    }
+  },
+  // A mira acha uma peça só, e um pino tampa o encaixe
+  alvo(c, p) {
+    const r = 34 - Math.min(1, p / 0.4) * 20;
+    aro(c, 68, 57, r, '#8EF0DC', 2);
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) reta(c, 68 + dx * (r - 4), 57 + dy * (r - 4), 68 + dx * (r + 6), 57 + dy * (r + 6), '#8EF0DC', 2);
+    px(c, 61, 55, 4, 12, '#A8327A'); px(c, 72, 55, 4, 12, '#A8327A'); px(c, 61, 64, 15, 4, '#A8327A');
+    const y = 34 + Math.min(1, Math.max(0, (p - 0.4) / 0.25)) * 20;
+    px(c, 65, y, 7, 10, '#2BA58F'); px(c, 64, y - 2, 9, 3, '#F6D84A');
+    if (p > 0.65 && p < 0.85) aro(c, 68, 58, 10 + (p - 0.65) * 40, '#FFFFFF', 1);
+  },
+  // Vasos tortos somem, sobra um vaso arrumado por onde o remédio passa
+  antivegf(c, p) {
+    const some = Math.max(0, 1 - p / 0.5);
+    for (let k = 0; k < 7; k++) {
+      const x = 18 + k * 16;
+      const n = Math.round(22 * some);
+      for (let i = 0; i < n; i++) px(c, x + Math.sin(i * 0.8 + k) * 5, 57 + (k % 2 ? 1 : -1) * i * 1.6, 3, 2, '#C2384A');
+    }
+    px(c, 9, 52, 118, 10, '#C2384A'); px(c, 9, 54, 118, 6, '#7A1E33');
+    for (let i = 0; i < 5; i++) if (p > 0.45) px(c, 10 + ((p - 0.45) * 150 + i * 24) % 112, 55, 4, 4, '#7FE0CC');
+  },
+  // A PARP fica presa na fita e o DNA sem conserto parte ao meio
+  parp(c, p) {
+    const d = Math.max(0, p - 0.6) * 34;
+    dna(c, 30 - d, 57, 38); dna(c, 68 + d, 57, 38);
+    const y = 30 + Math.min(1, p / 0.35) * 19;
+    if (p < 0.85) { px(c, 60, y, 16, 5, '#2BA58F'); px(c, 60, y, 4, 15, '#2BA58F'); px(c, 72, y, 4, 15, '#2BA58F'); px(c, 65, y + 5, 6, 8, '#F6D84A'); }
+    if (p > 0.6) for (let i = 0; i < 6; i++) px(c, 68 + Math.cos(i) * d * 1.6, 57 + Math.sin(i * 1.9) * d * 1.4, 2, 2, '#FFF4C2');
+  },
+  // Ferro entra e a membrana das dormentes oxida e rompe
+  ferroptose(c, p) {
+    for (let i = 0; i < 7; i++) {
+      const [x, y] = ponto(i, 1, 31);
+      const f = Math.min(1, p / 0.4);
+      const a = i * 1.3;
+      px(c, x + Math.cos(a) * 34 * (1 - f), y + Math.sin(a) * 34 * (1 - f), 4, 4, '#D9772B');
+      const q = Math.max(0, (p - 0.35) / 0.65);
+      if (q > 0) for (let k = 0; k < 14; k++) {
+        const b = k / 14 * Math.PI * 2;
+        if (q > 0.45 && k % 3 === 0) continue;
+        const r = 6 + (q > 0.45 ? (q - 0.45) * 14 : 0);
+        px(c, x + Math.cos(b) * r, y + Math.sin(b) * r, 2, 2, q > 0.25 ? '#E8483F' : '#8EC5F2');
+      }
+    }
+  },
+  // O bisturi contorna o tumor e a parte cortada sai
+  cirurgia(c, p) {
+    const f = Math.min(1, p / 0.6);
+    aro(c, 68, 57, 32, '#FFFFFF', 2, f);
+    if (p < 0.6) {
+      const a = f * Math.PI * 2 - Math.PI / 2;
+      const x = 68 + Math.cos(a) * 32;
+      const y = 57 + Math.sin(a) * 32;
+      reta(c, x, y, x + 7, y - 9, '#DDE7EE', 2); reta(c, x + 7, y - 9, x + 13, y - 17, '#F6D84A', 3);
+    } else aro(c, 68, 57 - (p - 0.6) * 60, 32 * (1.5 - p) / 0.9, '#7FE0CC', 2);
+  },
+  // Respiro: ondas calmas, e parte das dormentes acorda
+  pausa(c, p) {
+    for (let k = 0; k < 3; k++) { const q = p * 1.5 - k * 0.25; if (q > 0 && q < 1) aro(c, 68, 57, 6 + q * 36, '#8E7FC4', 2); }
+    for (let i = 0; i < 4; i++) {
+      const [x, y] = ponto(i * 3 + 1, 1, 31);
+      const q = p * 1.6 - i * 0.2;
+      if (q < 0 || q > 1) continue;
+      px(c, x, y - 8 - q * 8, 7, 2, '#F7F0DC'); px(c, x + 3, y - 6 - q * 8, 2, 2, '#F7F0DC'); px(c, x, y - 4 - q * 8, 7, 2, '#F7F0DC');
+      px(c, x, y, 5, 5, q > 0.5 ? '#E0559A' : '#8EC5F2');
+    }
+  }
+};
+function dna(c, x, y, larg) {
+  for (let i = 0; i < larg; i++) {
+    const s = Math.sin(i * 0.55) * 6;
+    if (i % 3 === 0) px(c, x + i, y - Math.abs(s), 1, Math.round(Math.abs(s) * 2) + 1, '#B9A7E0');
+    px(c, x + i, y + s, 2, 2, '#F7A6C8'); px(c, x + i, y - s, 2, 2, '#8EC5F2');
+  }
+}
 
 const ESTAGIOS_ID = ['displasica', 'insitu', 'metastatico'];
 
@@ -287,8 +435,9 @@ export class RenderizadorCena {
   }
 
   chaveClone(est, lado, tecido) {
-    const doTecido = `clone_${tecido}_${lado}`;
-    return est === 0 && tecido && this.imgs[doTecido] ? doTecido : `clone_${ESTAGIOS_ID[est] || 'displasica'}_${lado}`;
+    const id = ESTAGIOS_ID[est] || 'displasica';
+    const doTecido = est === 0 ? `clone_${tecido}_${lado}` : `clone_${tecido}_${id}_${lado}`;
+    return tecido && this.imgs[doTecido] ? doTecido : `clone_${id}_${lado}`;
   }
 
   // Só dá para explorar até um azulejo depois da próxima defesa
@@ -296,7 +445,7 @@ export class RenderizadorCena {
     if (this.modoCena !== 'mapa') return;
     const no = NOS_MAPA.find(n => n.ci === this.dadosCena.ciAtual) || NOS_MAPA[0];
     const de = this.caminho.length ? this.caminho[0] : { x: Math.round(this.posCloneMapa.x), y: Math.round(this.posCloneMapa.y) };
-    const cam = caminhoNoMapa(de, { x, y }, Math.max(0, no.y - 1));
+    const cam = caminhoNoMapa(de, { x, y }, Math.max(0, no.y - 1), this.dadosCena.tecido || 'colon');
     if (!cam) return;
     this.caminho = this.caminho.length ? [de, ...cam] : cam;
   }
@@ -399,7 +548,7 @@ export class RenderizadorCena {
       const fx = { fisico: 'inimigo_fisico', nk: 'inimigo_nk', t: 'inimigo_t', ambiente: 'inimigo_ambiente' };
       const atk = this.animarAtaquePersonagem('inimigo', esperar);
       await esperar(140);
-      som(`inimigo_${ev.golpe}`);
+      som(`inimigo_${luta.C.golpes[ev.golpe]?.som || ev.golpe}`);
       this.dispararEfeito(fx[ev.classe] || 'inimigo_fisico', 'jogador', 440);
       await atk;
     } else if (ev.tipo === 'cura') {
@@ -506,7 +655,7 @@ export class RenderizadorCena {
     } else if (this.modoCena === 'virada') {
       this.desenharCenaVirada(tickIdle4);
     } else if (this.modoCena === 'clinico') {
-      this.desenharCenaClinica(tickIdle4);
+      this.desenharCenaClinica(agora, tickIdle4);
     }
 
     // Efeitos ativos de ataque (6 quadros 64x64)
@@ -575,14 +724,15 @@ export class RenderizadorCena {
     this.camMapaY += (camAlvo - this.camMapaY) * 0.16;
     const cy = Math.round(this.camMapaY);
 
-    // Desenha mapa elaborado 15 x 22 azulejos 16x16
+    // Desenha mapa elaborado 15 x 22 azulejos 16x16, com o chão do tecido de origem
+    const tecido = GRADES_MAPA[this.dadosCena.tecido] ? this.dadosCena.tecido : 'colon';
     for (let ty = 0; ty < MAPA_H; ty++) {
       const py = ty * 16 - cy;
       if (py < -16 || py > H) continue;
       for (let tx = 0; tx < 15; tx++) {
-        let tileIdx = GRADE_MAPA[ty][tx];
+        let tileIdx = GRADES_MAPA[tecido][ty][tx];
         if (tileIdx === 4 && tickIdle2 === 1) tileIdx = 5; // corrente sanguínea animada
-        this.desenharSpriteFolha('mapa_tiles', tileIdx, tx * 16, py, 16, 16, 16, 16);
+        this.desenharSpriteFolha(`mapa_tiles_${tecido}`, tileIdx, tx * 16, py, 16, 16, 16, 16);
       }
     }
 
@@ -608,7 +758,7 @@ export class RenderizadorCena {
       const nx = no.x * 16;
       const ny = no.y * 16 - cy;
       const vencida = vencidas.includes(no.id);
-      this.desenharSpriteFolha('mapa_tiles', vencida ? 15 : 14, nx, ny, 16, 16, 16, 16);
+      this.desenharSpriteFolha(`mapa_tiles_${tecido}`, vencida ? 15 : 14, nx, ny, 16, 16, 16, 16);
       if (no.ci === ciAtual && !vencida) {
         const pulso = reduzMovimento() ? 0 : (tickIdle2 === 0 ? 0 : 1);
         c.strokeStyle = '#F6D84A';
@@ -622,7 +772,9 @@ export class RenderizadorCena {
     for (const npc of NPCS_MAPA) {
       const nx = npc.x * 16 - 4;
       const ny = npc.y * 16 - 8 - cy;
-      this.desenharSpriteFolha('mapa_sprites', 12 + tickIdle2, nx, ny, 24, 24, 24, 24);
+      const viz = ['mama', 'pulmao', 'pele', 'glia'].indexOf(tecido);
+      if (viz < 0) this.desenharSpriteFolha('mapa_sprites', 12 + tickIdle2, nx, ny, 24, 24, 24, 24);
+      else this.desenharSpriteFolha('mapa_vizinhas', viz * 2 + tickIdle2, nx, ny, 24, 24, 24, 24);
       // Balão flutuante animado acima das células ainda não lidas (ou discreto nas lidas)
       const bobB = reduzMovimento() ? 0 : tickIdle2;
       const jaLeu = conversados.includes(npc.id);
@@ -645,7 +797,7 @@ export class RenderizadorCena {
     const px = Math.round(this.posCloneMapa.x * 16 - 4);
     const py = Math.round(this.posCloneMapa.y * 16 - 8 - cy);
     const qChar = this.caminhandoMapa ? tickIdle4 : (tickIdle2 * 2);
-    this.desenharSpriteFolha('mapa_sprites', est * 4 + qChar, px, py, 24, 24, 24, 24);
+    this.desenharSpriteFolha(this.imgs[`mapa_clone_${tecido}`] ? `mapa_clone_${tecido}` : 'mapa_sprites', est * 4 + qChar, px, py, 24, 24, 24, 24);
   }
 
   desenharCenaLuta(agora, tickIdle4, tickIdle2, tickBg) {
@@ -653,7 +805,7 @@ export class RenderizadorCena {
     const luta = this.dadosCena.luta;
     if (!luta) return;
 
-    const idChefe = luta.C.id;
+    const idChefe = luta.C.arte; // b1..b6 no cólon, tecido_b1..b6 nos outros
     let chaveBg = `bg_${idChefe}`;
     if (idChefe === 'b4' && luta.p.vasos) chaveBg = 'bg_b4_vasos';
 
@@ -772,11 +924,11 @@ export class RenderizadorCena {
       return;
     }
 
-    const folha = this.imgs[`morte_${idChefe}`];
+    const folha = this.imgs[chave.replace('chefe', 'morte')];
     if (folha) { // folha desenhada quadro a quadro; o bloco abaixo fica de reserva
       c.save();
       c.globalAlpha = p > 0.85 ? Math.max(0, (1 - p) / 0.15) : 1;
-      this.desenharSpriteFolha(`morte_${idChefe}`, Math.min(5, Math.floor(p * 6)), dx, dy, 64, 64, 64, 64);
+      this.desenharSpriteFolha(chave.replace('chefe', 'morte'), Math.min(5, Math.floor(p * 6)), dx, dy, 64, 64, 64, 64);
       c.restore();
       return;
     }
@@ -1071,13 +1223,14 @@ export class RenderizadorCena {
     }
     const deId = this.dadosCena.de?.id || 'displasica';
     const paraId = this.dadosCena.para?.id || 'insitu';
-    const folha = `evolucao_${paraId}`;
+    const tecido = this.dadosCena.tecido;
+    const folha = this.imgs[`evolucao_${tecido}_${paraId}`] ? `evolucao_${tecido}_${paraId}` : `evolucao_${paraId}`;
     if (this.imgs[folha] && !reduzMovimento() && p < 1) {
       this.desenharSpriteFolha(folha, Math.min(5, Math.floor(p * 6)), W / 2 - 36, H / 2 - 36, 72, 72, 64, 64);
       return;
     }
     const mostrarNovo = reduzMovimento() ? p > 0.5 : (p > 0.78 || (p > 0.25 && Math.sin(dec * 0.015) > 0));
-    const chave = mostrarNovo ? `clone_${paraId}_frente` : this.chaveClone(ESTAGIOS_ID.indexOf(deId), 'frente', this.dadosCena.tecido);
+    const chave = this.chaveClone(ESTAGIOS_ID.indexOf(mostrarNovo ? paraId : deId), 'frente', tecido);
     this.desenharSpriteFolha(chave, tickIdle4, W / 2 - 36, H / 2 - 36, 72, 72, 64, 64);
   }
 
@@ -1091,13 +1244,13 @@ export class RenderizadorCena {
     const vaso = enc?.id === 'travessia';
     c.fillStyle = '#261B3D';
     c.fillRect(0, 118, W, H - 118);
-    this.desenharSpriteFolha(vaso ? (this.dadosCena.tecido === 'glia' ? 'bg_fibras' : 'bg_vaso') : 'bg_b2', vaso ? 0 : tickBg, 0, 12, 240, 112, 240, 112);
+    this.desenharSpriteFolha(vaso ? (this.dadosCena.tecido === 'glia' ? 'bg_fibras' : 'bg_vaso') : `bg_${D.chefes[this.dadosCena.ci ?? 1].arte}`, vaso ? 0 : tickBg, 0, 12, 240, 112, 240, 112);
     const deriva = vaso && !reduzMovimento() ? tickIdle4 * 2 : 0;
     const chave = this.chaveClone(this.dadosCena.estagio ?? 0, 'costas', this.dadosCena.tecido);
     const esc = enc?.encerrado && !enc.v ? 34 : 66;
     this.desenharSpriteFolha(chave, tickIdle4, 28 + deriva + (66 - esc) / 2, 50 + (66 - esc), esc, esc, 64, 64);
     if (!vaso) {
-      const sp = enc?.recrutou ? 'macrofago_tam' : 'macrofago_m1';
+      const sp = enc?.id !== 'macrofago' ? `enc_${enc?.id}` : enc.recrutou ? 'macrofago_tam' : 'macrofago_m1';
       this.desenharSpriteFolha(this.imgs[sp] ? sp : 'chefe_b2', tickIdle4, 144, 22, 64, 64, 64, 64);
     } else if (this.dadosCena.tecido !== 'glia' && enc?.log.some(l => l.resposta === 'plaquetas')) {
       c.fillStyle = '#F2C84B';
@@ -1113,13 +1266,12 @@ export class RenderizadorCena {
     this.desenharSpriteFolha((this.dadosCena.viradaPasso ?? 0) === 0 ? 'inter_2' : 'bg_clinico', 0, 0, 24, 240, 112, 240, 112);
     c.fillStyle = 'rgba(27, 20, 48, 0.55)';
     c.fillRect(0, 0, W, H);
-    const estId = ESTAGIOS_ID[this.dadosCena.estagio ?? 2];
     const passo = this.dadosCena.viradaPasso ?? 0;
-    const chave = passo === 0 ? `clone_${estId}_costas` : `clone_${estId}_frente`;
+    const chave = this.chaveClone(this.dadosCena.estagio ?? 2, passo === 0 ? 'costas' : 'frente', this.dadosCena.tecido);
     this.desenharSpriteFolha(chave, tickIdle4, W / 2 - 34, 46, 68, 68, 64, 64);
   }
 
-  desenharCenaClinica(tickIdle4 = 0) {
+  desenharCenaClinica(agora, tickIdle4) {
     const c = this.ctx;
     this.desenharSpriteFolha('bg_clinico', 0, 0, 0, 240, 112, 240, 112);
     c.fillStyle = '#1B1430';
@@ -1154,34 +1306,48 @@ export class RenderizadorCena {
       }
     };
 
-    desenharPontos(cl.S, '#E0559A', 'circulo', 0);
-    desenharPontos(cl.T, '#8EC5F2', 'losango', 31);
-    desenharPontos(cl.R, '#F6D84A', 'quadrado', 67);
-
-    // Tratamento do último ciclo, agora do lado de quem cuida
-    const ultima = cl.sequencia[cl.sequencia.length - 1];
-    if (ultima) {
-      const partes = ultima.split('+');
-      partes.forEach((a, i) => {
-        const sp = SPRITE_ALIADO[a];
-        if (sp) this.desenharSpriteFolha(sp, tickIdle4, 126 + i * 26, 70 - i * 6, 44, 44, 64, 64);
-      });
-      if (this.cicloVisto !== cl.ciclo) {
-        for (const a of partes) this.efeitosAtivos.push({ chave: `fx_${FX_ALIADO[a]}`, x: 36, y: 25, inicio: performance.now(), dur: reduzMovimento() ? 160 : 620 });
-      }
-    }
+    // Tratamento recém-escolhido: um de cada vez, e as células só mudam no fim
+    const partes = cl.sequencia[cl.sequencia.length - 1]?.split('+') || [];
+    if (this.cicloVisto !== cl.ciclo) this.inicioTratamento = partes.length ? agora : null;
     this.cicloVisto = cl.ciclo;
+    const total = partes.length * DUR_TRATAMENTO;
+    const dec = this.inicioTratamento === null ? total : Math.max(0, agora - this.inicioTratamento);
+    const agindo = dec < total;
+    const antes = agindo ? cl.historico[cl.historico.length - 2] : cl;
+    const mistura = Math.max(0, (dec / total - 0.6) / 0.4) || 0;
+    const qtd = k => agindo ? antes[k] + (cl[k] - antes[k]) * mistura : cl[k];
+    desenharPontos(qtd('S'), '#E0559A', 'circulo', 0);
+    desenharPontos(qtd('T'), '#8EC5F2', 'losango', 31);
+    desenharPontos(qtd('R'), '#F6D84A', 'quadrado', 67);
+
+    // Quem está tratando, ao lado da curva (no alto fica o quadro de números); em movimento reduzido a animação vira um quadro parado
+    const idx = agindo ? Math.floor(dec / DUR_TRATAMENTO) : -1;
+    partes.forEach((a, i) => {
+      const p = (dec - i * DUR_TRATAMENTO) / DUR_TRATAMENTO;
+      const q = i === idx && p < 0.4 && !reduzMovimento() ? 4 + Math.floor(p * 10) : tickIdle4;
+      this.desenharSpriteFolha(SPRITE_ALIADO[a], q, 162 + i * 35, 114, 36, 36, 64, 64);
+    });
+    if (agindo) {
+      c.save();
+      c.beginPath();
+      c.rect(9, 9, 118, 96);
+      c.clip();
+      c.fillStyle = 'rgba(24, 17, 44, 0.5)'; // apaga um pouco as células para o efeito aparecer
+      if (mistura === 0) c.fillRect(9, 9, 118, 96);
+      ANIM_TRATAMENTO[partes[idx]](c, reduzMovimento() ? 0.65 : dec / DUR_TRATAMENTO - idx);
+      c.restore();
+    }
 
     // Curva dos 6 ciclos na faixa inferior
     c.strokeStyle = '#33264F';
-    c.strokeRect(8, 114, 224, 38);
+    c.strokeRect(8, 114, 152, 38);
     if (cl.historico.length > 0) {
       const maxCarga = Math.max(100, cl.cargaInicial * 1.2);
       c.strokeStyle = '#7FE0CC';
       c.lineWidth = 2;
       c.beginPath();
       cl.historico.forEach((pt, idx) => {
-        const gx = 16 + (idx / cl.ciclosMax) * 208;
+        const gx = 16 + (idx / cl.ciclosMax) * 136;
         const gy = 147 - Math.min(1, pt.carga / maxCarga) * 28;
         if (idx === 0) c.moveTo(gx, gy);
         else c.lineTo(gx, gy);

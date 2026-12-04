@@ -15,6 +15,18 @@ async function carregarDadosJson() {
 export const D = await carregarDadosJson();
 const R = D.regras;
 
+// Cada tecido tem defesas e golpes próprios (dados.json > tecidos). Troca D.chefes e D.golpes no lugar,
+// para todo leitor (motor, tela e cena) enxergar a mesma coisa. Cólon e sem tecido usam os números base.
+const BASE = structuredClone({ chefes: D.chefes, golpes: D.golpes });
+export function usarTecido(id) {
+  const T = D.tecidos[id] || {};
+  BASE.chefes.forEach((c, i) => {
+    const troca = T.chefes?.[c.id];
+    D.chefes[i] = { ...c, ...troca, arte: troca?.golpes ? `${id}_${c.id}` : c.id };
+  });
+  for (const g of Object.keys(BASE.golpes)) Object.assign(D.golpes[g], BASE.golpes[g], T.golpes?.[g]);
+}
+
 export const rng = s => () => { // mulberry32 idêntico ao simulador.mjs
   s |= 0;
   s = s + 0x6D2B79F5 | 0;
@@ -26,6 +38,7 @@ export const rng = s => () => { // mulberry32 idêntico ao simulador.mjs
 export const has = (run, traco) => Array.isArray(run.tracos) && run.tracos.includes(traco);
 
 export function novaRun(modo = 'historia', tecido = null) {
+  usarTecido(tecido);
   return {
     modo,
     tecido,
@@ -105,6 +118,7 @@ export function validarAcao(estado, acao) {
 }
 
 export function iniciarLuta(run, ci, eq, opcoes = {}) {
+  usarTecido(run.tecido);
   const C = D.chefes[ci];
   if (!C) throw new Error(`Chefe inválido: ${ci}`);
   const E = D.estagios[run.est];

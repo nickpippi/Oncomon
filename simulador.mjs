@@ -4,6 +4,17 @@ import assert from 'node:assert';
 import { pathToFileURL } from 'node:url';
 export const D = JSON.parse(fs.readFileSync(new URL('./dados.json', import.meta.url)));
 const R = D.regras;
+
+// Cada tecido tem defesas e golpes próprios (dados.json > tecidos). Igual a motor.js. Cólon e sem tecido usam os números base.
+const BASE = structuredClone({ chefes: D.chefes, golpes: D.golpes });
+function usarTecido(id) {
+  const T = D.tecidos[id] || {};
+  BASE.chefes.forEach((c, i) => {
+    const troca = T.chefes?.[c.id];
+    D.chefes[i] = { ...c, ...troca, arte: troca?.golpes ? `${id}_${c.id}` : c.id };
+  });
+  for (const g of Object.keys(BASE.golpes)) Object.assign(D.golpes[g], BASE.golpes[g], T.golpes?.[g]);
+}
 if (process.env.K) R.K = +process.env.K; // varredura da escala de dano
 
 export const rng = s => () => { // mulberry32
@@ -13,6 +24,7 @@ export const rng = s => () => { // mulberry32
   return ((t ^ t >>> 14) >>> 0) / 4294967296;
 };
 export function novaRun(tecido = null) {
+  usarTecido(tecido);
   return { est: 0, tecido, inst: R.instInicial + (D.tecidos[tecido]?.inst || 0), tracos: [], itens: {}, hp: D.estagios[0].hp,
     pp: Object.fromEntries(Object.entries(D.golpes).map(([k, g]) => [k, g.pp])) };
 }
@@ -21,6 +33,7 @@ const has = (r, t) => r.tracos.includes(t);
 export const fatorFamilia = (G, C) => !G.familia ? 1 : G.familia === C.fraco ? R.fraco : G.familia === C.resiste ? R.resiste : 1;
 
 export function batalha(run, ci, eq, pol, rnd, derrotas = 0) {
+  usarTecido(run.tecido);
   const C = D.chefes[ci], E = D.estagios[run.est], T = D.tracos, GP = D.golpes, TC = D.tecidos[run.tecido] || null;
   const p = { hpM: E.hp, hp: run.hp, atk: E.atk * (has(run, 'inflamacao') ? T.inflamacao.atk : 1) * (has(run, 'inervacao') ? T.inervacao.atk : 1),
     def: E.def * (has(run, 'caf') ? T.caf.def : 1), vel: E.vel + (has(run, 'senescentes') ? T.senescentes.vel : 0) + (has(run, 'inervacao') ? T.inervacao.vel : 0) + (TC?.vel || 0),

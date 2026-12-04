@@ -172,6 +172,15 @@ def paisagem(src, destino, w, h, quadros=1, centro=0.5):
     img.save(ARTE / destino, optimize=True)
 
 
+def ataque(src, chefe):
+    """folha 3x2 (parado, parado 2, preparo, golpe, auge, volta) -> 8 quadros do chefe"""
+    folha(src, "_atk.png", chefe)
+    t = np.array(Image.open(ARTE / "_atk.png").convert("RGBA"))
+    (ARTE / "_atk.png").unlink()
+    q = [t[:, i * 64:(i + 1) * 64] for i in (0, 1, 0, 1, 2, 3, 4, 5)]
+    Image.fromarray(np.concatenate(q, 1)).save(ARTE / f"sp_{chefe}.png", optimize=True)
+
+
 def main(pasta):
     for f in sorted(Path(pasta).iterdir()):
         n = f.stem
@@ -180,7 +189,11 @@ def main(pasta):
         elif n == "sp_apoptose_clone":
             folha(f, f"{n}.png", "clone_displasica_costas")
         elif n.startswith("sp_evolucao_"):
-            folha(f, f"{n}.png", "clone_displasica_frente" if n.endswith("insitu") else "clone_insitu_frente")
+            p = n[12:].split("_")  # insitu | metastatico, com o tecido na frente quando é próprio dele
+            ref = f"clone_{p[0]}_frente" if len(p) == 2 else "clone_displasica_frente"
+            if p[-1] != "insitu":
+                ref = f"clone_{p[0]}_insitu_frente" if len(p) == 2 else "clone_insitu_frente"
+            folha(f, f"{n}.png", ref)
         elif n.startswith("vin_"):
             paisagem(f, f"{n}.png", 96, 64)
         elif n.startswith("ret_"):
@@ -189,10 +202,15 @@ def main(pasta):
             paisagem(f, f"{n}.png", 240, 112)
         elif n.startswith("bg_"):
             paisagem(f, f"{n}.png", 240, 112, quadros=1 if n in ("bg_vaso", "bg_fibras") else 3)
+        elif n.startswith("atk_chefe_"):
+            ataque(f, n[4:])
         elif n.startswith("chefe_"):
             sprite(f, f"sp_{n}.png", lado=-1)
+        elif n.startswith(("enc_", "trat_")):
+            sprite(f, f"sp_{n}.png", lado=-1)
         elif n.startswith("clone_"):
-            sprite(f, f"sp_{n}.png", "clone_displasica_" + n.rsplit("_", 1)[1], lado=1 if n.endswith("costas") else -1)
+            p = n.split("_")  # clone_<tecido>_<lado> ou clone_<tecido>_<estágio>_<lado>
+            sprite(f, f"sp_{n}.png", f"clone_{p[2] if len(p) == 4 else 'displasica'}_{p[-1]}", lado=1 if n.endswith("costas") else -1)
         elif n in ("macrofago_m1", "macrofago_tam", "parp"):
             sprite(f, f"sp_{n}.png")
         else:

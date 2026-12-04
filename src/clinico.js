@@ -148,32 +148,31 @@ export function diagnosticarTumor(run) {
   if (usouSinal) {
     pistas.push({
       id: 'sinal',
-      usou: 'Grito Autócrino',
+      golpe: 'sinal',
       fraqueza: 'Cresce mais rápido, mas a quimioterapia elimina mais células sensíveis'
     });
   }
   if (alvoImune) {
     pistas.push({
       id: 'imune',
+      golpe: usouPdl1 && instFinal < 40 ? 'pdl1' : undefined,
       usou: usouPdl1 && instFinal >= 40
-        ? `PD-L1 e instabilidade ${instFinal}`
-        : usouPdl1
-          ? 'Máscara PD-L1'
-          : `Instabilidade final ${instFinal} (40+)`,
+        ? `Escape imune e instabilidade ${instFinal}`
+        : `Instabilidade final ${instFinal} (40+)`,
       fraqueza: 'Imunoterapia tem alvo'
     });
   }
   if (usouVasos) {
     pistas.push({
       id: 'vasos',
-      usou: 'Chamado Angiogênico',
+      golpe: 'vasos',
       fraqueza: 'O anti-VEGF fica disponível e ajuda o remédio a chegar'
     });
   }
   if (usouTolerante) {
     pistas.push({
       id: 'plasticidade',
-      usou: 'Latência Camaleônica',
+      golpe: 'plasticidade',
       fraqueza: 'Uma parte dorme e volta: pausas, combinações e ferroptose importam'
     });
   }

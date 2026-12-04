@@ -8,6 +8,7 @@ import {
   D,
   rng,
   novaRun,
+  usarTecido,
   liberados,
   iniciarLuta,
   turno,
@@ -27,7 +28,7 @@ import {
   diagnosticarTumor
 } from '../src/clinico.js';
 import { paginar, textoEvento } from '../src/narracao.js';
-import { iniciarEncontro, responder, concluirEncontro } from '../src/encontros.js';
+import { iniciarEncontro, responder, concluirEncontro, encontroDepoisDe } from '../src/encontros.js';
 
 let passados = 0;
 function teste(nome, fn) {
@@ -313,8 +314,9 @@ teste('Narração cobre todos os eventos em lutas sorteadas', () => {
   const n = { jogador: g => D.golpes[g].nome, inimigo: g => D.chefes.find(c => c.golpes[g]).golpes[g].nome, item: i => D.itens[i].nome, efeitoItem: () => 'ok' };
   const mudos = new Set(['turno_inicio', 'proximo_anuncio', 'cura']);
   const vistos = new Set();
+  const tecidos = [null, ...Object.keys(D.tecidos)];
   for (let i = 0; i < 1500; i++) {
-    const run = novaRun();
+    const run = novaRun('historia', tecidos[Math.floor(i / D.chefes.length) % tecidos.length]);
     const ci = i % D.chefes.length;
     run.est = Math.floor(r() * D.estagios.length);
     run.hp = D.estagios[run.est].hp;
@@ -402,6 +404,34 @@ teste('Encontros: solução recruta o macrófago, erro custa DNA e nunca bloquei
   }
 });
 
+teste('Encontros sorteados: toda ameaça tem resposta, repetir não passa, e respeitam o tecido', () => {
+  const TX = JSON.parse(fs.readFileSync(new URL('../textos.json', import.meta.url)));
+  for (const [id, E] of Object.entries(D.encontros).filter(([, e]) => e.sorteio)) {
+    const tx = TX.encontros[id];
+    assert.deepEqual(Object.keys(tx.ameacas).sort(), [...E.ameacas].sort(), id);
+    assert.deepEqual(Object.keys(tx.respostas).sort(), Object.keys(E.respostas).sort(), id);
+    assert(tx.refs.every(r => TX.referencias[r]), id);
+    const jogar = seq => { const e = iniciarEncontro(id, novaRun()); for (const r of seq) if (!e.encerrado) responder(e, r); return e.v; };
+    assert.equal(jogar(E.ameacas.map(a => Object.keys(E.respostas).find(r => E.respostas[r][a] < 0.5))), true, id);
+    for (const r of Object.keys(E.respostas)) assert.equal(jogar([r, r, r]), false, `${id} ${r}`);
+  }
+  const saiu = {};
+  for (const t of Object.keys(D.tecidos)) for (let s = 1; s <= 600; s++) {
+    const run = novaRun('historia', t);
+    for (const ci of [0, 2, 3]) {
+      const id = encontroDepoisDe(ci, run, s * 7);
+      if (!id) { saiu.nada = (saiu.nada || 0) + 1; continue; }
+      const E = D.encontros[id];
+      assert(!(run.encontros || []).includes(id) && E.sorteio.includes(ci) && (!E.tecidos || E.tecidos.includes(t)));
+      (run.encontros ||= []).push(id);
+      saiu[id] = (saiu[id] || 0) + 1;
+    }
+  }
+  for (const [id, E] of Object.entries(D.encontros)) if (E.sorteio) assert(saiu[id] > 100, `${id} quase não sai`);
+  const p = 1 - saiu.nada / (5 * 600 * 3);
+  assert(Math.abs(p - D.encontrosChance) < 0.05, `chance real ${p}`);
+});
+
 // 14. Premissa: só defesas do corpo são adversárias, e todo golpe tem texto
 teste('Adversários são só defesas do corpo e todo conteúdo tem texto', () => {
   const TX = JSON.parse(fs.readFileSync(new URL('../textos.json', import.meta.url)));
@@ -424,11 +454,28 @@ teste('Adversários são só defesas do corpo e todo conteúdo tem texto', () =>
     }
   };
   for (const [id, t] of Object.entries(TX.tecidos)) {
+    assert(t.trajeto, id);
+    usarTecido(id);
+    for (const c of D.chefes) {
+      const l = { ...TX.lutas[c.id], ...t.troca.textos.lutas?.[c.id] };
+      assert(l.pista && l.cartao && l.dica && l.vinheta, `${id} ${c.id}`);
+      assert(c.ia.every(g => c.golpes[g]) && Object.keys(c.golpes).every(g => c.ia.includes(g)), `${id} ${c.id}`);
+      for (const g of Object.keys(c.golpes)) assert(TX.golpesInimigosDescricao[g]?.resumo && TX.golpesInimigosDescricao[g].ciencia, g);
+      assert.equal(c.arte, id === 'colon' ? c.id : `${id}_${c.id}`);
+    }
+    for (const [g, d] of Object.entries(t.troca.textos.golpesDescricao)) assert(d.simples.length <= 45, `${id} ${g}`);
+    for (const [g, v] of Object.entries(D.tecidos[id].golpes || {})) for (const k of Object.keys(v)) assert(k in D.golpes[g]);
     existe(TX, t.troca?.textos || {}, id);
+    for (const [k, v] of Object.entries(t.troca.textos.clinico.acoes)) assert(v.noTumor && v.refsTumor.length && v.refsTumor.every(r => TX.referencias[r]), `${id} ${k}`);
     assert.equal(t.troca.estagios.length, D.estagios.length);
-    for (const c of Object.keys(t.troca.chefes || {})) assert(D.chefes.some(x => x.id === c));
     for (const c of Object.keys(t.troca.cenarios || {})) assert(D.modoClinico.cenarios[c]);
   }
+  const fonte = fs.readFileSync(new URL('../src/ui.js', import.meta.url), 'utf8') + fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  for (const passos of Object.values(TX.tutorial)) for (const p of passos) { // alvo do tutorial precisa existir na tela
+    assert(p.titulo && p.texto);
+    for (const nome of p.alvo.match(/[a-z][a-z0-9-]+/g)) assert(fonte.includes(nome), p.alvo);
+  }
+  usarTecido(null);
   for (const falas of Object.values(TX.dialogos)) for (const f of falas) assert(TX.personagens[f.quem] && f.fala);
 });
 

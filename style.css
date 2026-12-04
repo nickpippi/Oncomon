@@ -689,7 +689,8 @@ summary:focus-visible {
   border: 2px solid transparent;
   background: #23183A;
   color: var(--papel);
-  font-family: var(--fonte-pixel);
+  font-family: var(--fonte-rpg);
+  font-weight: 700;
   font-size: 1.04rem;
   letter-spacing: 0.03em;
   text-align: left;
@@ -776,7 +777,7 @@ summary:focus-visible {
   min-height: 48px;
   padding: 10px 14px;
   border-radius: 8px;
-  font-family: var(--fonte-pixel);
+  font-family: var(--fonte-rpg);
   font-size: 1.02rem;
   letter-spacing: 0.03em;
   font-weight: 700;
@@ -1054,9 +1055,24 @@ dialog::backdrop {
 .pista-dossie { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 8px; border-left: 4px solid var(--terap-claro); background: #14363C; color: var(--papel); }
 .pista-dossie .texto-corrido { color: inherit; margin: 0; }
 .pista-dossie .retrato { width: 48px; height: 48px; }
-.mapa-ferramentas { display: flex; gap: 8px; align-items: center; justify-content: space-between; }
-.mapa-ferramentas .btn-secundario { flex: 1; min-height: 44px; }
-.dpad { display: flex; gap: 4px; }
+.menu-rpg, .cartao-membrana, .cartao-papel { padding: 14px; gap: 12px; }
+.btn-primario, .btn-secundario, .btn-alerta, .btn-menu-rpg, .btn-conversa, .btn-dpad { border-radius: 10px; box-shadow: 0 3px 0 rgba(10, 6, 20, 0.55); transition: transform 0.08s, box-shadow 0.08s, border-color 0.15s; }
+:is(.btn-primario, .btn-secundario, .btn-alerta, .btn-menu-rpg, .btn-conversa, .btn-dpad):active:not(:disabled) { transform: translateY(3px); box-shadow: none; }
+.btn-secundario:hover:not(:disabled), .btn-conversa:hover, .btn-dpad:hover { border-color: var(--energia); }
+.btn-menu-rpg { min-height: 54px; padding: 10px 16px; gap: 12px; }
+.btn-menu-rpg.discreto { min-height: 44px; background: transparent; box-shadow: none; color: var(--tecido-claro); font-size: 0.92rem; }
+.menu-nota { font-family: var(--fonte-rpg); font-size: 0.78rem; padding: 2px 9px; border-radius: 999px; background: rgba(10, 6, 20, 0.4); flex-shrink: 0; }
+.btn-leve { min-height: 44px; padding: 6px 10px; font-family: var(--fonte-rpg); font-size: 0.88rem; }
+.cartao-tecido { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; align-items: start; }
+.cartao-tecido > :first-child, .cartao-tecido > details[open] { grid-column: 1 / -1; }
+.cartao-tecido .btn-primario { min-height: 44px; padding: 6px 10px; }
+.cartao-tecido > details:not([open]) { min-height: 44px; padding: 6px 8px; white-space: nowrap; display: flex; align-items: center; font-size: 0.8rem; border-radius: 10px; }
+.cartao-tecido > details[open] + .btn-primario { grid-column: 1 / -1; }
+.mapa-ferramentas { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+.mapa-conversas { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.btn-conversa { min-height: 44px; padding: 6px 12px; border: 2px solid #4A3A6B; background: #23183A; color: var(--papel); font-family: var(--fonte-rpg); font-size: 0.86rem; text-align: left; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.dpad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; }
+.dpad-cima { grid-area: 1 / 2; } .dpad-esquerda { grid-area: 2 / 1; } .dpad-direita { grid-area: 2 / 3; } .dpad-baixo { grid-area: 3 / 2; }
 .btn-dpad { width: 44px; height: 44px; border-radius: 8px; border: 2px solid var(--adapt-claro); background: var(--noite-2); color: var(--papel); font-size: 1rem; cursor: pointer; }
 .acao-clinica-wrap { position: relative; display: flex; }
 .acao-clinica-wrap .btn-acao-clinica { flex: 1; padding-right: 30px; }
@@ -1064,7 +1080,7 @@ dialog::backdrop {
 .campo-aula { display: flex; flex-direction: column; gap: 4px; font-size: 0.92rem; }
 .campo-aula textarea { font: inherit; padding: 8px; border-radius: 8px; border: 2px solid var(--adapt-claro); background: var(--noite-1); color: var(--papel); }
 .arvore-final { width: 100%; height: auto; border-radius: 8px; }
-@media (max-width: 420px) { .mapa-ferramentas { flex-direction: column; align-items: stretch; } .dpad { justify-content: center; } }
+@media (max-width: 340px) { .mapa-ferramentas { grid-template-columns: 1fr; justify-items: center; } .mapa-conversas { width: 100%; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1072,3 +1088,18 @@ dialog::backdrop {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Tutorial da primeira partida */
+.tut { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: transparent; overflow: hidden; }
+.tut::backdrop { background: transparent; }
+.tut-foco { position: fixed; border: 3px solid var(--energia); border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(10, 6, 20, 0.74); pointer-events: none; }
+.tut-cartao { position: fixed; width: min(340px, calc(100% - 20px)); padding: 14px 16px; border: 2px solid var(--tecido-claro); border-radius: 12px; background: var(--noite-2); color: var(--papel); font-family: var(--fonte-rpg); }
+.tut-cartao strong { color: var(--energia); font-size: 1.05rem; }
+.tut-cartao p { margin: 6px 0 12px; font-size: 0.94rem; }
+.tut-botoes { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.82rem; }
+.tut-botoes .btn-primario { width: auto; min-height: 44px; padding: 6px 18px; }
+.tut-pular { min-height: 44px; padding: 6px 4px; border: 0; background: none; color: var(--tecido-creme); font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* Marca do laboratório no menu */
+.marca-lab { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px; color: var(--tecido-creme); font-size: 0.85rem; }
+.marca-lab img { image-rendering: pixelated; }

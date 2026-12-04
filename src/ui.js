@@ -1,10 +1,11 @@
 // Interface HTML nítida e acessível (linguagem Ensino Médio, dicas contextuais únicas, ícones 24x24).
 
-import { D, liberados, golpesSugeridos, golpesLegais, motivoBloqueioGolpe, fatorFamilia } from './motor.js';
+import { D, usarTecido, liberados, golpesSugeridos, golpesLegais, motivoBloqueioGolpe, fatorFamilia } from './motor.js';
 import { acoesClinicasDisponiveis, paresClinicos, nomeAcaoClinica, adaptacoesAtivas } from './clinico.js';
 import { criarGerenciadorEstado } from './estado.js';
 import { RenderizadorCena, NPCS_MAPA, LAMINAS_MAPA, reduzMovimento } from './cena.js';
 import { paginar } from './narracao.js';
+import { mostrarTutorial, repetirTutorial } from './tutorial.js';
 import { desenharArvore, gerarCartaoPng } from './arvore.js';
 import { somAtivo, alternarSom, tocar, iniciarTema, pararTema } from './som.js';
 
@@ -122,7 +123,7 @@ async function iniciarApp() {
         rotulo: '🎯 Certeiro 100%',
         tipo: 'alerta',
         titulo: 'Certeiro (Foco Total)',
-        desc: 'Após Caça ao Ausente, a Célula NK não erra mais nenhum ataque pelo resto desta luta (100% de precisão).'
+        desc: `${luta.C.nome} travou a mira e não erra mais nenhum ataque nesta luta (100% de precisão).`
       });
     }
     if (luta.e.acid > 0) {
@@ -149,7 +150,7 @@ async function iniciarApp() {
         rotulo: `↓Atq −${pct}%`,
         tipo: 'debuff',
         titulo: `Ataque Reduzido (−${pct}%)`,
-        desc: `Seus ataques causam ${pct}% a menos de dano. Use Queda do Guardião para limpar essa redução!`
+        desc: `Seus ataques causam ${pct}% a menos de dano. Use ${nomeGolpeCurto('freio')} para limpar essa redução!`
       });
     }
     if (p.debV > 0) {
@@ -159,7 +160,7 @@ async function iniciarApp() {
         rotulo: `↓Vel −${pct}%`,
         tipo: 'debuff',
         titulo: `Velocidade Reduzida (−${pct}%)`,
-        desc: `Sua célula está ${pct}% mais lenta na ordem do turno. Queda do Guardião limpa essa redução!`
+        desc: `Sua célula está ${pct}% mais lenta na ordem do turno. ${nomeGolpeCurto('freio')} limpa essa redução!`
       });
     }
     if (p.preso) {
@@ -168,7 +169,7 @@ async function iniciarApp() {
         rotulo: '⛓ Preso (último)',
         tipo: 'debuff',
         titulo: 'Preso ao tecido',
-        desc: 'Na próxima rodada sua célula agirá por último (exceto se usar item ou golpe de prioridade). Queda do Guardião remove e previne a prisão!'
+        desc: `Na próxima rodada sua célula agirá por último (exceto se usar item ou golpe de prioridade). ${nomeGolpeCurto('freio')} remove e previne a prisão!`
       });
     }
     if (p.poro) {
@@ -187,16 +188,16 @@ async function iniciarApp() {
         rotulo: `🎯 Marcado ${multTxt}×`,
         tipo: 'debuff',
         titulo: `Alvo Marcado (${multTxt}×)`,
-        desc: `O próximo ataque de ${C.nome} causará ${multTxt}× de dano! Proteja-se com Latência Camaleônica ou, se for célula de defesa, com Máscara PD-L1.`
+        desc: `O próximo ataque de ${C.nome} causará ${multTxt}× de dano! Proteja-se com ${nomeGolpeCurto('plasticidade')} ou, se for célula NK ou linfócito T, com ${nomeGolpeCurto('pdl1')}.`
       });
     }
     if (C.passiva?.hipoxia && !p.vasos && !p.warb) {
       lista.push({
         id: 'p_hipox',
-        rotulo: '🫧 Sem O₂ (−8%/t)',
+        rotulo: `🫧 Sem O₂ (−${Math.round(C.passiva.hipoxia * 100)}%/t)`,
         tipo: 'debuff',
         titulo: 'Falta de Oxigênio (Hipóxia)',
-        desc: 'Sem vasos sanguíneos por perto, sua célula perde 8% da vida máxima todo fim de turno. Use Chamado Angiogênico ou Fúria de Warburg para resolver!'
+        desc: `Sem vasos sanguíneos por perto, sua célula perde ${Math.round(C.passiva.hipoxia * 100)}% da vida máxima todo fim de turno. Use ${nomeGolpeCurto('vasos')} ou ${nomeGolpeCurto('warburg')} para resolver!`
       });
     }
     if (luta.t >= D.regras.senescTurno && !p.telo) {
@@ -205,7 +206,7 @@ async function iniciarApp() {
         rotulo: '⏳ Desgaste (−5%/t)',
         tipo: 'debuff',
         titulo: 'Desgaste Celular (Senescência)',
-        desc: 'Do Turno 6 em diante, os telômeros encurtam e sua célula perde 5% da vida máxima por turno. Use Telômero Eterno ("Sem desgaste") para desligar!'
+        desc: `Do Turno 6 em diante, os telômeros encurtam e sua célula perde 5% da vida máxima por turno. Use ${nomeGolpeCurto('telomerase')} ("Sem desgaste") para desligar!`
       });
     }
     if (p.st > 0) {
@@ -215,7 +216,7 @@ async function iniciarApp() {
         rotulo: `↑Atq +${pct}%`,
         tipo: 'buff',
         titulo: `Ataque Ampliado (+${pct}%)`,
-        desc: `Acúmulo ${p.st}/${D.regras.stackMax} de Grito Autócrino. Aumenta o dano dos seus ataques`
+        desc: `Acúmulo ${p.st}/${D.regras.stackMax} de ${nomeGolpeCurto('sinal')}. Aumenta o dano dos seus ataques`
       });
     }
     if (p.imun > 0) {
@@ -232,17 +233,17 @@ async function iniciarApp() {
         id: 'p_sob',
         rotulo: `♥ Anti-apoptose (${p.sob}t)`,
         tipo: 'buff',
-        titulo: `Recusa da Morte (${p.sob}t)`,
+        titulo: `${nomeGolpeCurto('apoptose')} (${p.sob}t)`,
         desc: `Pelos próximos ${p.sob} turno(s), um golpe fatal deixará sua célula com 1 de vida (funciona 1 vez na luta).`
       });
     }
     if (p.pd > 0) {
       lista.push({
         id: 'p_pd',
-        rotulo: `✋ PD-L1 (${p.pd}t)`,
+        rotulo: `✋ ${TX.golpesDescricao.pdl1.statusNome} (${p.pd}t)`,
         tipo: 'buff',
-        titulo: `Máscara PD-L1 ativa (${p.pd}t)`,
-        desc: `Pelos próximos ${p.pd} turno(s), corta o dano de Linfócito T em 50% e o de Célula NK em 25%.`
+        titulo: `${nomeGolpeCurto('pdl1')} (${p.pd}t)`,
+        desc: `Pelos próximos ${p.pd} turno(s), corta o dano de linfócito T em ${Math.round((1 - D.golpes.pdl1.fatorT) * 100)}% e o da defesa inata (NK e parentes) em ${Math.round((1 - D.golpes.pdl1.fatorNK) * 100)}%.`
       });
     }
     if (p.tol > 0) {
@@ -250,8 +251,8 @@ async function iniciarApp() {
         id: 'p_tol',
         rotulo: `💤 Dormência (${p.tol}t)`,
         tipo: 'buff',
-        titulo: `Latência Camaleônica (${p.tol}t)`,
-        desc: `Pelos próximos ${p.tol} turno(s), recebe apenas 35% do dano inimigo, mas seus próprios golpes causam 60%.`
+        titulo: `${nomeGolpeCurto('plasticidade')} (${p.tol}t)`,
+        desc: `Pelos próximos ${p.tol} turno(s), recebe apenas 35% do dano inimigo, mas seus próprios golpes causam ${Math.round(D.golpes.plasticidade.causa * 100)}%.`
       });
     }
     if (p.telo) {
@@ -259,7 +260,7 @@ async function iniciarApp() {
         id: 'p_telo',
         rotulo: '∞ Sem desgaste',
         tipo: 'buff',
-        titulo: 'Telômero Eterno (Sem desgaste)',
+        titulo: `${nomeGolpeCurto('telomerase')} (Sem desgaste)`,
         desc: 'Telômeros refeitos: sua célula está protegida contra a perda de 5% de vida por turno a partir do Turno 6.'
       });
     }
@@ -277,16 +278,16 @@ async function iniciarApp() {
         rotulo: '⚡ Adaptado s/ O₂',
         tipo: 'buff',
         titulo: 'Fermentação Ativa',
-        desc: 'A Fúria de Warburg desligou o dano por falta de oxigênio nesta luta.'
+        desc: `O golpe ${nomeGolpeCurto('warburg')} desligou o dano por falta de oxigênio nesta luta.`
       });
     }
-    if (run.inst >= 40 && C.id === 'b3') {
+    if (run.inst >= 40 && Object.values(C.golpes).some(g => g.bonusInst)) {
       lista.push({
         id: 'p_visivel_imuno',
         rotulo: '⚠ Mais visível',
         tipo: 'alerta',
         titulo: 'Muitas Mutações Visíveis (DNA ≥ 40%)',
-        desc: 'Com 40% ou mais de erros no DNA, o tumor exibe mais proteínas alteradas e sofre 1,2× de dano do Disparo Citotóxico!'
+        desc: 'Com 40% ou mais de erros no DNA, o tumor exibe mais proteínas alteradas e sofre 1,2× de dano do golpe mais forte do linfócito T!'
       });
     }
     return lista;
@@ -295,7 +296,6 @@ async function iniciarApp() {
   // Nomes e textos próprios do tecido escolhido, por cima dos textos padrão
   const TX_BASE = structuredClone(TX);
   const NOMES_BASE = {
-    chefes: D.chefes.map(c => c.nome),
     estagios: D.estagios.map(e => e.nome),
     cenarios: Object.fromEntries(Object.entries(D.modoClinico.cenarios).map(([k, c]) => [k, c.nome]))
   };
@@ -312,7 +312,7 @@ async function iniciarApp() {
     Object.assign(TX, structuredClone(TX_BASE));
     const troca = TX_BASE.tecidos[id]?.troca || {};
     mesclar(TX, structuredClone(troca.textos || {}));
-    D.chefes.forEach((c, i) => { c.nome = troca.chefes?.[c.id] || NOMES_BASE.chefes[i]; });
+    usarTecido(id);
     D.estagios.forEach((e, i) => { e.nome = troca.estagios?.[i] || NOMES_BASE.estagios[i]; });
     for (const [k, c] of Object.entries(D.modoClinico.cenarios)) c.nome = troca.cenarios?.[k] || NOMES_BASE.cenarios[k];
   }
@@ -324,6 +324,7 @@ async function iniciarApp() {
     if (!animandoTurno) {
       atualizarHudPalco(app, luta, clinico);
       renderizarTela(app, luta, clinico);
+      mostrarTutorial(app.tela, TX.tutorial);
     }
   });
 
@@ -332,7 +333,7 @@ async function iniciarApp() {
     const rotulos = {
       titulo: 'Início',
       modo: 'Modo de Jogo',
-      mapa: app.modo === 'expresso' ? 'Trajeto Expresso' : 'Mapa do Corpo',
+      mapa: app.modo === 'expresso' ? 'Trajeto Expresso' : `Mapa: ${TX.tecidos[app.run?.tecido]?.nome || 'Corpo'}`,
       luta: D.chefes[app.ciAtual]?.nome || 'Combate',
       evolucao: 'Transformação',
       relatorio: 'Biópsia',
@@ -471,7 +472,7 @@ async function iniciarApp() {
       });
       iniciarTema('mapa');
     } else if (app.tela === 'encontro') {
-      cena.definirCena('encontro', { encontro: app.encontro, estagio: app.run.est, tecido: app.run.tecido });
+      cena.definirCena('encontro', { encontro: app.encontro, ci: app.ciAtual, estagio: app.run.est, tecido: app.run.tecido });
       iniciarTema(app.encontro?.id === 'travessia' ? 'b6' : 'b2');
     } else if (app.tela === 'dialogo' || app.tela === 'questoes' || app.tela === 'tecido') {
       iniciarTema(app.dialogo?.id === 'prologo' || app.tela === 'tecido' ? 'menu' : 'clinico');
@@ -490,7 +491,7 @@ async function iniciarApp() {
       cena.definirCena('interludio', { passo: interludioPasso });
       iniciarTema('reflexao');
     } else if (app.tela === 'virada') {
-      cena.definirCena('virada', { estagio: app.run.est, viradaPasso: app.viradaPasso });
+      cena.definirCena('virada', { estagio: app.run.est, tecido: app.run.tecido, viradaPasso: app.viradaPasso });
       iniciarTema('reflexao');
     } else if (app.tela === 'clinico') {
       cena.definirCena('clinico', { clinico });
@@ -781,10 +782,20 @@ async function iniciarApp() {
         <summary>Ciência por trás</summary>
         <p class="texto-corrido" style="font-size:0.92rem;margin-top:6px;"><strong>${escaparHtml(desc.nomeCientifico || G.nome)}</strong>${h ? ` (${escaparHtml(h.hallmark)})` : ''}</p>
         <p class="texto-corrido" style="font-size:0.9rem;">${escaparHtml(h ? `${h.tela} ${h.saibaMais}` : desc.ciencia || '')}</p>
-        ${h ? renderizarRefsHtml(h.refs) : ''}
+        ${h && desc.ciencia ? `<p class="texto-corrido" style="font-size:0.9rem;"><strong>Neste tumor:</strong> ${escaparHtml(desc.ciencia)}</p>` : ''}
+        ${renderizarRefsHtml([...new Set([...(h?.refs || []), ...(desc.refs || [])])])}
         ${G.poder ? `<p class="texto-corrido" style="font-size:0.82rem;">${escaparHtml(TX.regrasSimples.repeteCiencia)}</p>` : ''}
       </details>
     `;
+    if (!dlgFicha.open) dlgFicha.showModal();
+  }
+
+  function abrirModalComoJogar() {
+    const nomes = { mapa: 'No mapa', luta: 'Na luta', preparacao: 'Antes da luta', encontro: 'Nos encontros', clinico: 'No cuidado' };
+    repetirTutorial();
+    dlgFichaTitulo.textContent = 'Como Jogar';
+    dlgFichaCorpo.innerHTML = `<p class="aviso-fixo" style="margin:0;">O passo a passo vai aparecer de novo na sua próxima partida.</p>` + Object.entries(TX.tutorial).map(([id, passos]) =>
+      `<div class="cartao-membrana"><h2 class="titulo-secao" style="font-size:1.02rem;">${nomes[id]}</h2>${passos.map(p => `<p class="texto-corrido" style="font-size:0.92rem;"><strong>${escaparHtml(p.titulo)}:</strong> ${escaparHtml(p.texto)}</p>`).join('')}</div>`).join('');
     if (!dlgFicha.open) dlgFicha.showModal();
   }
 
@@ -809,8 +820,9 @@ async function iniciarApp() {
       </div>
       <details class="saiba-mais"><summary>Ciência por trás</summary>
         <p class="texto-corrido" style="font-size:0.9rem;margin-top:6px;">${escaparHtml(t.ciencia)}</p>
+        <p class="texto-corrido" style="font-size:0.9rem;"><strong>Neste tumor:</strong> ${escaparHtml(t.noTumor || 'o jogo não cita um estudo específico; o texto acima é geral.')}</p>
         ${TX.clinico.adaptacao[id] ? `<p class="texto-corrido" style="font-size:0.9rem;">Se for usada vezes demais: ${escaparHtml(TX.clinico.adaptacao[id])}</p>` : ''}
-        ${renderizarRefsHtml(t.refs)}
+        ${renderizarRefsHtml([...new Set([...t.refs, ...(t.refsTumor || [])])])}
       </details>`;
     if (!dlgFicha.open) dlgFicha.showModal();
   }
@@ -831,7 +843,7 @@ async function iniciarApp() {
         <div class="cartao-membrana">
           <h2 class="titulo-secao" style="font-size:1rem;">O que conta o Turno?</h2>
           <p class="texto-corrido" style="font-size:0.92rem;">
-            Mostra a rodada atual da luta${luta ? ` (agora: <strong>Turno ${luta.t || 1}</strong>)` : ''}. A partir do <strong>Turno 6</strong>, se você não tiver usado <em>Telômero Eterno</em>, começa o desgaste celular (−5% de vida por turno). Se chegar ao <strong>Turno 40</strong>, o corpo contém o clone.
+            Mostra a rodada atual da luta${luta ? ` (agora: <strong>Turno ${luta.t || 1}</strong>)` : ''}. A partir do <strong>Turno 6</strong>, se você não tiver usado <em>${nomeGolpeCurto('telomerase')}</em>, começa o desgaste celular (−5% de vida por turno). Se chegar ao <strong>Turno 40</strong>, o corpo contém o clone.
           </p>
         </div>
       `;
@@ -847,11 +859,11 @@ async function iniciarApp() {
           </p>
           <p class="texto-corrido" style="font-size:0.9rem;">
             • <strong>Vantagem evolutiva:</strong> dá chance de <strong>Acerto Crítico (1,5× dano)</strong> igual à metade do DNA (agora: <strong>${chanceCrit}%</strong> de chance).<br>
-            • <strong>Visibilidade imune (40%+):</strong> muitos erros geram proteínas estranhas e fazem o <em>Disparo Citotóxico</em> do Linfócito T causar 20% mais dano.<br>
+            • <strong>Visibilidade imune (40%+):</strong> muitos erros geram proteínas estranhas e fazem o golpe mais forte do linfócito T causar 20% mais dano.<br>
             • <strong>Colapso fatal (100%):</strong> se bater 100% no fim do turno, o clone não consegue dividir os cromossomos e sofre <strong>Catástrofe Mitótica</strong> (derrota imediata)!
           </p>
           <p class="aviso-fixo" style="margin:0;font-size:0.85rem;">
-            Alguns golpes seus e a Tempestade Oxidativa aumentam os erros. O item <strong>Reparo de DNA</strong> na Mochila reduz 25%.
+            Alguns golpes seus e alguns das defesas aumentam os erros. O item <strong>Reparo de DNA</strong> na Mochila reduz 25%.
           </p>
         </div>
       `;
@@ -1115,24 +1127,29 @@ async function iniciarApp() {
           ${possuiSave ? `
             <button type="button" class="btn-menu-rpg destaque" id="btn-continuar">
               <span>▶ Continuar Jornada</span>
-              <span style="font-size:0.78rem;font-family:var(--fonte-rpg);">Salvo</span>
+              <span class="menu-nota">Salvo</span>
             </button>
           ` : ''}
           <button type="button" class="btn-menu-rpg ${possuiSave ? '' : 'destaque'}" id="btn-comecar">
             <span>▶ Nova Partida</span>
-            <span style="font-size:0.78rem;font-family:var(--fonte-rpg);">Jogar</span>
+            <span class="menu-nota">Jogar</span>
           </button>
           <button type="button" class="btn-menu-rpg" id="btn-ver-14">
             <span>✦ Coleção Celular</span>
-            <span style="font-size:0.78rem;font-family:var(--fonte-rpg);">${app.conhecidos14.length}/14</span>
+            <span class="menu-nota">${app.conhecidos14.length}/14</span>
+          </button>
+          <button type="button" class="btn-menu-rpg" id="btn-como-jogar">
+            <span>? Como Jogar</span>
+            <span class="menu-nota">Tutorial</span>
           </button>
           ${possuiSave ? `
-            <button type="button" class="btn-menu-rpg" id="btn-apagar-save" style="color:var(--tecido-claro);">
+            <button type="button" class="btn-menu-rpg discreto" id="btn-apagar-save">
               <span>↺ Apagar Progresso</span>
             </button>
           ` : ''}
         </nav>
         <div class="rodape-aviso" role="note">${escaparHtml(TX.avisoInicial)}</div>
+        <div class="marca-lab"><img src="./arte/logo_labsinal.png" alt="" width="48" height="48"><span>LabSinal - UFRGS™</span></div>
       `;
       painel.querySelector('#btn-continuar')?.addEventListener('click', () => {
         tocar('selecao');
@@ -1145,6 +1162,10 @@ async function iniciarApp() {
       painel.querySelector('#btn-ver-14').addEventListener('click', () => {
         tocar('selecao');
         abrirModalMedalha14();
+      });
+      painel.querySelector('#btn-como-jogar').addEventListener('click', () => {
+        tocar('selecao');
+        abrirModalComoJogar();
       });
       painel.querySelector('#btn-apagar-save')?.addEventListener('click', () => {
         tocar('voltar');
@@ -1192,18 +1213,19 @@ async function iniciarApp() {
         <div class="cartao-membrana">
           <h1 class="titulo-secao">Onde a história começa?</h1>
           ${Object.entries(TX.tecidos).map(([id, t]) => `
-            <div class="cartao-traco">
+            <div class="cartao-traco cartao-tecido">
               <div style="display:flex;align-items:center;gap:10px;">
                 <span class="mini-sprite" style="background-image:url('./arte/sp_clone_${id}_frente.png');" aria-hidden="true"></span>
                 <div>
                   <strong style="font-size:1.02rem;color:var(--clone-claro);">${escaparHtml(t.nome)}</strong>
                   <p class="texto-corrido" style="font-size:0.88rem;">${escaparHtml(t.simples)}</p>
+                  <p class="texto-corrido" style="font-size:0.8rem;color:var(--tecido-creme);">🧭 ${escaparHtml(t.trajeto)}</p>
                 </div>
               </div>
               <details class="saiba-mais"><summary>Ciência por trás</summary>
                 <p class="texto-corrido" style="font-size:0.86rem;">${escaparHtml(t.ciencia)}</p>${renderizarRefsHtml(t.refs)}
               </details>
-              <button type="button" class="btn-primario" data-tecido="${id}">Começar em: ${escaparHtml(t.nome)}</button>
+              <button type="button" class="btn-primario" data-tecido="${id}" aria-label="Começar em: ${escaparHtml(t.nome)}">▶ Começar</button>
             </div>
           `).join('')}
           <button type="button" class="btn-secundario" id="btn-voltar-modo">Voltar</button>
@@ -1226,7 +1248,7 @@ async function iniciarApp() {
       const quem = TX.personagens[atual.quem];
       painel.innerHTML = `
         <div class="cartao-membrana dialogo-caixa">
-          <img src="./arte/${app.dialogo.id === 'prologo' ? 'vin_displasia' : 'vin_equipe'}.png" alt="" width="288" height="192" style="image-rendering:pixelated;border-radius:8px;width:min(100%,288px);height:auto;align-self:center;margin:0 auto 10px;display:block;">
+          <img src="./arte/${app.dialogo.id === 'prologo' ? `vin_${TX.laminas.displasia.vinheta}` : 'vin_equipe'}.png" alt="" width="288" height="192" style="image-rendering:pixelated;border-radius:8px;width:min(100%,288px);height:auto;align-self:center;margin:0 auto 10px;display:block;">
           <div class="dialogo-topo">
             ${retratoHtml(atual.quem)}
             <div>
@@ -1295,9 +1317,9 @@ async function iniciarApp() {
         <button type="button" class="btn-primario" id="btn-sair-encontro">Continuar</button>
       ` : `
         <div class="cartao-membrana">
-          <span class="tag-pill">Rodada ${enc.passo + 1} de ${E.ameacas.length}</span>
+          <span class="tag-pill">${E.sorteio ? 'Encontro aleatório' : 'Encontro'}: rodada ${enc.passo + 1} de ${E.ameacas.length}</span>
           <h1 class="titulo-secao">${escaparHtml(tx.titulo)}</h1>
-          ${enc.passo === 0 ? `<p class="texto-corrido" style="font-size:0.9rem;">${escaparHtml(tx.intro)}</p>` : `<p class="texto-corrido" style="font-size:0.9rem;">Você perdeu ${ultimo.dano} de integridade.</p>`}
+          ${enc.passo === 0 ? `<p class="texto-corrido" style="font-size:0.9rem;">${escaparHtml(tx.intro)}</p>` : `<p class="texto-corrido" style="font-size:0.9rem;">${enc.acertou ? 'Boa escolha!' : 'Essa resposta protegeu pouco.'} Você perdeu ${ultimo.dano} de integridade.</p>`}
           <div class="hud-trilho" style="height:12px;"><div class="hud-preenchimento" style="width:${enc.vida}%;background:#E0559A;"></div></div>
           <div style="font-size:0.84rem;">Integridade ${enc.vida}/${E.integridade}${enc.escudo ? ' • Protegida' : ''}${enc.recruta ? ` • Recados ${enc.recruta}/${E.recrutaMeta}` : ''}</div>
           <p class="aviso-fixo" style="margin:0;">${escaparHtml(tx.ameacas[E.ameacas[enc.passo]])}</p>
@@ -1331,21 +1353,19 @@ async function iniciarApp() {
           </div>
           <div id="mapa-fala-npc" class="aviso-fixo" hidden></div>
           ${mostrarDicaNpc ? `<p id="dica-unica-mapa" class="texto-corrido" style="font-size:0.84rem;color:var(--tecido-creme);">💡 Toque no mapa para andar (ou use as setas). Há lâminas de microscópio escondidas e células para conversar.</p>` : ''}
-          <div class="linha-botoes">
-            ${TX.falasMapa.map((npc, i) => `
-              <button type="button" class="btn-secundario" style="min-height:36px;font-size:0.8rem;font-family:var(--fonte-rpg);padding:4px 8px;" data-npc="${i}">
-                💬 ${escaparHtml(npc.nome)}
-              </button>
-            `).join('')}
-          </div>
+          <button type="button" class="btn-primario" id="btn-iniciar-luta">▶ Enfrentar ${escaparHtml(C.nome)}</button>
           <div class="mapa-ferramentas">
-            <button type="button" class="btn-secundario" id="btn-laminas">🔬 Lâminas <span id="contador-laminas">${app.laminas.length}/${LAMINAS_MAPA.length}</span></button>
+            <div class="mapa-conversas" role="group" aria-label="Conversar com as células">
+              ${TX.falasMapa.map((npc, i) => `<button type="button" class="btn-conversa" data-npc="${i}"><span aria-hidden="true">💬</span>${escaparHtml(npc.nome)}</button>`).join('')}
+            </div>
             <div class="dpad" role="group" aria-label="Andar no mapa">
-              ${[['←', -1, 0, 'esquerda'], ['↑', 0, -1, 'cima'], ['↓', 0, 1, 'baixo'], ['→', 1, 0, 'direita']].map(([s, dx, dy, n]) => `<button type="button" class="btn-dpad" data-dx="${dx}" data-dy="${dy}" aria-label="Andar para ${n}">${s}</button>`).join('')}
+              ${[['←', -1, 0, 'esquerda'], ['↑', 0, -1, 'cima'], ['↓', 0, 1, 'baixo'], ['→', 1, 0, 'direita']].map(([s, dx, dy, n]) => `<button type="button" class="btn-dpad dpad-${n}" data-dx="${dx}" data-dy="${dy}" aria-label="Andar para ${n}">${s}</button>`).join('')}
             </div>
           </div>
-          <button type="button" class="btn-primario" id="btn-iniciar-luta">▶ Enfrentar ${escaparHtml(C.nome)}</button>
-          ${app.passoSeq > 0 || app.modo === 'expresso' ? `<button type="button" class="btn-secundario" id="btn-rever-prep">Golpes e Mochila</button>` : ''}
+          <div class="linha-botoes">
+            <button type="button" class="btn-secundario btn-leve" id="btn-laminas">🔬 Lâminas <span id="contador-laminas">${app.laminas.length}/${LAMINAS_MAPA.length}</span></button>
+            ${app.passoSeq > 0 || app.modo === 'expresso' ? `<button type="button" class="btn-secundario btn-leve" id="btn-rever-prep">🎒 Golpes e Mochila</button>` : ''}
+          </div>
         </div>
       `;
       painel.querySelectorAll('[data-npc]').forEach(btn => {
@@ -1529,7 +1549,7 @@ async function iniciarApp() {
         <div class="cartao-membrana">
           <span class="tag-pill">Mudança de Estágio</span>
           <h1 class="titulo-secao">${escaparHtml(ev?.para?.nome || '')}</h1>
-          <p class="texto-corrido">O clone rompeu mais uma barreira e ficou mais irregular e instável.</p>
+          <p class="texto-corrido">${escaparHtml(TX.evolucoes[ev?.para?.id] || '')}</p>
           <button type="button" class="btn-primario" id="btn-avancar-evolucao">Continuar</button>
         </div>
       `;
@@ -1840,7 +1860,7 @@ async function iniciarApp() {
             <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px;">
               ${diag.pistas.map(pi => `
                 <div style="background:rgba(27,20,48,0.08);padding:8px;border-radius:6px;border-left:4px solid var(--terap-med);">
-                  <div style="font-weight:700;font-size:0.9rem;">Usou: ${escaparHtml(pi.usou)}</div>
+                  <div style="font-weight:700;font-size:0.9rem;">Usou: ${escaparHtml(pi.golpe ? nomeGolpeCurto(pi.golpe) : pi.usou)}</div>
                   <div style="font-size:0.9rem;color:var(--terap-esc);">↳ No cuidado: ${escaparHtml(pi.fraqueza)}</div>
                 </div>
               `).join('')}
@@ -1915,6 +1935,7 @@ async function iniciarApp() {
           avisoClinico = '';
           const novas = () => adaptacoesAtivas(clinico).filter(a => !antes.includes(a));
           gestor.escolherAcaoClinica(acao);
+          document.querySelector('#palco-container').scrollIntoView({ block: 'nearest', behavior: 'instant' }); // a animação acontece no palco
           if (!clinico.encerrado && novas().length) {
             avisoClinico = TX.clinico.adaptacao[novas()[0]];
             tocar('debuff');

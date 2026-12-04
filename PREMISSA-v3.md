@@ -25,6 +25,20 @@ Na v2 o jogador derrotava quimioterapia, radioterapia, terapia-alvo e imunoterap
 - Golpes pesados descansam depois do uso.
 - O cansaço e as vantagens são regras de jogo, não medidas biológicas.
 
+## Um trajeto por tumor
+
+Cada tecido tem os próprios adversários, golpes dos adversários, cenários, lâminas e falas. O número de lutas e o papel de cada uma (vizinhança, imunidade inata, imunidade adaptativa, falta de oxigênio, barreira e órgão distante) continuam iguais nos cinco tumores.
+
+- Cólon: trajeto original.
+- Mama: do ducto até a medula óssea.
+- Pulmão: do alvéolo até o cérebro.
+- Pele: do melanócito na epiderme até o pulmão.
+- Glia: não usa epitélio, in situ nem membrana basal. A barreira é a malha de hialuronano, e o fim é o hemisfério oposto, porque metástase fora do cérebro é rara no glioblastoma.
+- Os golpes da célula mudam de nome, explicação e números conforme a alteração típica de cada tumor. Os números são regra de jogo.
+- Os encontros sorteados (sete) respeitam o tecido e a fase. Acertar dá um item; errar soma instabilidade. A chance de sorteio e os números também são regra de jogo.
+- O mapa muda de nome, cores e formas em cada tecido.
+- As evoluções têm desenho e texto próprios de cada tumor.
+
 ## Outras mudanças
 
 Tecido de origem (cólon, mama, pulmão, pele e glia), narração da luta por páginas com setinha, encontros (macrófago e travessia pela circulação), 8 lâminas no mapa, combinação de terapias, adaptação do tumor, biópsia líquida, árvore do clone, resumo em PNG, link de desafio e modo aula (`?aula=1`). Partidas salvas da versão anterior não são aproveitadas.

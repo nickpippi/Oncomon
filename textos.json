@@ -191,7 +191,9 @@
       "statusNome": "Autoestímulo",
       "resumo": "A célula produz o próprio sinal de crescimento. Causa dano e aumenta sua força em 20% até o fim da luta. Acumula até 3 vezes.",
       "acaoCombate": "A célula gritou a própria ordem de crescer. Dano causado e força em alta!",
-      "hallmark": "Sinalização proliferativa"
+      "hallmark": "Sinalização proliferativa",
+      "ciencia": "",
+      "refs": []
     },
     "freio": {
       "nomeCurto": "Queda do Guardião",
@@ -200,7 +202,9 @@
       "statusNome": "Sem freios",
       "resumo": "O p53 e o RB são proteínas que freiam a divisão; o p53 é chamado de guardião do genoma. Sem eles, o golpe causa dano, remove travas, lentidão e enfraquecimento, e por 3 rodadas novas travas não pegam. Custa mais erros no DNA.",
       "acaoCombate": "Os guardiões caíram: travas removidas e proteção por 3 rodadas!",
-      "hallmark": "Freios quebrados"
+      "hallmark": "Freios quebrados",
+      "ciencia": "",
+      "refs": []
     },
     "apoptose": {
       "nomeCurto": "Recusa da Morte",
@@ -209,7 +213,9 @@
       "statusNome": "Antiapoptose",
       "resumo": "Apoptose é a autodestruição programada da célula. Use antes de um golpe muito forte: por 3 rodadas, se a vida fosse acabar, ela para em 1. Só funciona uma vez por luta.",
       "acaoCombate": "A ordem de autodestruição foi recusada: por 3 rodadas, um golpe fatal deixa 1 de vida.",
-      "hallmark": "Resistência à morte"
+      "hallmark": "Resistência à morte",
+      "ciencia": "",
+      "refs": []
     },
     "telomerase": {
       "nomeCurto": "Telômero Eterno",
@@ -218,7 +224,9 @@
       "statusNome": "Sem desgaste",
       "resumo": "Telômeros são as pontas dos cromossomos, que encurtam a cada divisão. Recupera 35% da vida. A partir da rodada 6 toda célula se desgasta e perde vida; quem usou este poder não se desgasta. Precisa de 2 rodadas para voltar.",
       "acaoCombate": "Telômeros renovados: vida recuperada e sem desgaste nesta luta!",
-      "hallmark": "Divisões sem limite"
+      "hallmark": "Divisões sem limite",
+      "ciencia": "",
+      "refs": []
     },
     "vasos": {
       "nomeCurto": "Chamado Angiogênico",
@@ -227,16 +235,20 @@
       "statusNome": "Angiogênese",
       "resumo": "O tumor libera VEGF, um sinal que faz brotar vasos novos (angiogênese). Recupera 30% da vida, dá 2 de energia aos outros golpes e acaba com a falta de oxigênio. Precisa de 3 rodadas para voltar.",
       "acaoCombate": "Vasos novos brotaram: vida, energia e oxigênio!",
-      "hallmark": "Novos vasos sanguíneos"
+      "hallmark": "Novos vasos sanguíneos",
+      "ciencia": "",
+      "refs": []
     },
     "pdl1": {
       "nomeCurto": "Máscara PD-L1",
       "nomeCientifico": "Checkpoint PD-L1",
       "simples": "Inibe os linfócitos T e atrapalha as NK.",
       "statusNome": "Escudo imune",
-      "resumo": "PD-L1 é uma proteína que manda o linfócito T parar. Por 3 rodadas, o dano dele cai pela metade e o da Célula NK cai um pouco. Não ajuda contra obstáculos do tecido.",
+      "resumo": "PD-L1 é uma proteína que manda o linfócito T parar. Por 3 rodadas, o dano dele cai pela metade e o da defesa inata, como a NK, cai um pouco. Não ajuda contra obstáculos do tecido.",
       "acaoCombate": "A máscara PD-L1 subiu: por 3 rodadas, as células de defesa perdem força!",
-      "hallmark": "Evasão imune"
+      "hallmark": "Evasão imune",
+      "ciencia": "",
+      "refs": []
     },
     "warburg": {
       "nomeCurto": "Fúria de Warburg",
@@ -245,16 +257,20 @@
       "statusNome": "Acidose",
       "resumo": "A célula devora glicose e libera ácido láctico. Causa dano e o ácido ainda tira 10 de controle do adversário por 3 rodadas. Também resolve a falta de oxigênio.",
       "acaoCombate": "A glicose queimou depressa: o ácido vai corroer por 3 rodadas!",
-      "hallmark": "Fome de açúcar"
+      "hallmark": "Fome de açúcar",
+      "ciencia": "",
+      "refs": []
     },
     "plasticidade": {
       "nomeCurto": "Latência Camaleônica",
       "nomeCientifico": "Estado Tolerante (Plasticidade)",
       "simples": "Muda de estado: dano recebido cai 65%.",
       "statusNome": "Latente",
-      "resumo": "A célula muda de estado e fica tolerante, quase dormente. Por 2 rodadas recebe só um terço do dano, mas causa menos dano também. Cuidado: na última defesa, a Tempestade Oxidativa acerta em dobro quem está latente.",
+      "resumo": "A célula muda de estado e fica tolerante, quase dormente. Por 2 rodadas recebe só um terço do dano, mas causa menos dano também. Cuidado: na última defesa, um dos golpes acerta em dobro quem está latente.",
       "acaoCombate": "A célula mudou de estado e entrou em latência por 2 rodadas.",
-      "hallmark": "Plasticidade celular"
+      "hallmark": "Plasticidade celular",
+      "ciencia": "",
+      "refs": []
     },
     "invasao": {
       "nomeCurto": "Garra Proteolítica",
@@ -263,7 +279,9 @@
       "statusNome": "Fura a defesa",
       "resumo": "Metaloproteinases são enzimas que cortam a matriz, a malha em volta das células. É o golpe mais forte e atravessa parte da defesa do adversário. Depois dele é preciso uma rodada de descanso.",
       "acaoCombate": "As enzimas rasgaram a matriz e furaram parte da defesa!",
-      "hallmark": "Invasão e metástase"
+      "hallmark": "Invasão e metástase",
+      "ciencia": "",
+      "refs": []
     },
     "necrose": {
       "nomeCurto": "Colapso Necrótico",
@@ -273,7 +291,8 @@
       "resumo": "Só aparece quando acabou a energia de todos os golpes. A membrana se rompe: o dano é baixo e custa um quarto da sua vida.",
       "acaoCombate": "Sem energia, a membrana rompeu: houve dano dos dois lados.",
       "hallmark": "Falta de energia",
-      "ciencia": "Necrose é a morte da célula por falta grave de energia ou lesão. A membrana se rompe e o conteúdo vaza, ao contrário da apoptose, em que a célula se desmonta de forma organizada."
+      "ciencia": "Necrose é a morte da célula por falta grave de energia ou lesão. A membrana se rompe e o conteúdo vaza, ao contrário da apoptose, em que a célula se desmonta de forma organizada.",
+      "refs": []
     }
   },
   "tracosDescricao": {
@@ -281,37 +300,43 @@
       "nomeCurto": "Inflamação Contínua",
       "resumo": "Causa 15% mais dano, mas começa cada luta com um pouco mais de erros no DNA.",
       "cartaoId": "inflamacao",
-      "biologia": "Uma inflamação que não termina libera sinais que estimulam o clone."
+      "biologia": "Uma inflamação que não termina libera sinais que estimulam o clone.",
+      "refs": []
     },
     "epigenetica": {
       "nomeCurto": "Chave Epigenética",
       "resumo": "Seus golpes causam metade dos erros no DNA.",
       "cartaoId": "epigenetica",
-      "biologia": "Liga e desliga genes mudando o acesso ao DNA, sem criar mutações novas."
+      "biologia": "Liga e desliga genes mudando o acesso ao DNA, sem criar mutações novas.",
+      "refs": []
     },
     "mhc": {
       "nomeCurto": "Esconder Crachá (MHC-I)",
-      "resumo": "O Linfócito T causa 25% menos dano, mas uma Célula NK ataca na rodada 3 (Linfócito T e última defesa).",
+      "resumo": "O linfócito T causa 25% menos dano, mas uma patrulha NK ataca na rodada 3 (terceira e última defesas).",
       "cartaoId": null,
-      "biologia": "Sem o crachá MHC-I o Linfócito T enxerga pior, mas a patrulha NK desconfia justamente de quem esconde o crachá!"
+      "biologia": "Sem o crachá MHC-I o Linfócito T enxerga pior, mas a patrulha NK desconfia justamente de quem esconde o crachá!",
+      "refs": []
     },
     "microbioma": {
       "nomeCurto": "Bactérias Aliadas",
       "resumo": "Causa 10% mais dano, mas ganha erros no DNA agora.",
       "cartaoId": "microbioma",
-      "biologia": "Algumas bactérias produzem toxinas que aumentam mutações no tecido vizinho."
+      "biologia": "Algumas bactérias produzem toxinas que aumentam mutações no tecido vizinho.",
+      "refs": []
     },
     "senescentes": {
       "nomeCurto": "Vizinhas Envelhecidas",
       "resumo": "Recupera um pouco de vida por rodada, mas fica mais lenta.",
       "cartaoId": "senescentes",
-      "biologia": "Células antigas paradas ao redor enviam substâncias que ajudam o clone a se manter."
+      "biologia": "Células antigas paradas ao redor enviam substâncias que ajudam o clone a se manter.",
+      "refs": []
     },
     "caf": {
       "nomeCurto": "Fibroblasto Aliado",
       "resumo": "Recebe menos dano: uma célula do tecido passa a proteger você.",
       "cartaoId": null,
-      "biologia": "Células que antes protegiam o tecido normal podem ser recrutadas para reforçar o tumor."
+      "biologia": "Células que antes protegiam o tecido normal podem ser recrutadas para reforçar o tumor.",
+      "refs": []
     },
     "nicho": {
       "nomeCurto": "Mensageiros do Nicho",
@@ -580,6 +605,560 @@
       "refs": [
         28
       ]
+    },
+    "lumen": {
+      "nomeCurto": "Elo do Ducto",
+      "resumo": "Causa dano e prende: você age por último.",
+      "acaoCombate": "As vizinhas do ducto travaram sua célula: ela age por último!",
+      "ciencia": "Junções prendem as células luminais umas às outras e mantêm o ducto organizado.",
+      "refs": []
+    },
+    "polaridade": {
+      "nomeCurto": "Ordem da Polaridade",
+      "resumo": "Causa dano e deixa você lento.",
+      "acaoCombate": "A polaridade cobrou o lugar certo: sua célula ficou mais lenta!",
+      "ciencia": "No ducto normal, cada célula sabe onde é o topo e onde é a base. Perder essa polaridade é comum em tumores.",
+      "refs": []
+    },
+    "nkg2d": {
+      "nomeCurto": "Alarme NKG2D",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "O sensor NKG2D acusou estresse: o próximo golpe vem forte!",
+      "ciencia": "Na mama humana, linfócitos T gama-delta residentes podem ser ativados pelo receptor NKG2D.",
+      "refs": [
+        48
+      ]
+    },
+    "rajadagd": {
+      "nomeCurto": "Rajada Gama-Delta",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "Grânulos tóxicos atingiram sua célula!",
+      "ciencia": "Esses linfócitos residentes têm perfil de matar células e de produzir interferon gama.",
+      "refs": [
+        48
+      ]
+    },
+    "interferon": {
+      "nomeCurto": "Névoa de Interferon",
+      "resumo": "Causa dano e reduz sua força.",
+      "acaoCombate": "O interferon se espalhou: sua força caiu!",
+      "ciencia": "Em um estudo com 11 pessoas com tumor triplo-negativo, mais células Vδ1 no tumor se associaram a maior sobrevida. É associação, em grupo pequeno.",
+      "refs": [
+        48
+      ]
+    },
+    "memoria": {
+      "nomeCurto": "Memória do Tecido",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "Ele lembrou do seu antígeno: o próximo golpe vem forte!",
+      "ciencia": "Linfócitos T de memória residente ficam morando no tecido, prontos para agir de novo.",
+      "refs": [
+        49
+      ]
+    },
+    "rajadares": {
+      "nomeCurto": "Golpe Residente",
+      "resumo": "Golpe forte. Pior com muitos erros no DNA.",
+      "acaoCombate": "Golpe residente! Muitos erros no DNA deixam você mais visível.",
+      "ciencia": "Em câncer de mama triplo-negativo, uma assinatura dessas células se associou a melhor prognóstico.",
+      "refs": [
+        49
+      ]
+    },
+    "tocaia": {
+      "nomeCurto": "Tocaia no Ducto",
+      "resumo": "Causa dano e prende: você age por último.",
+      "acaoCombate": "A tocaia cercou sua célula: ela age por último!",
+      "ciencia": "Por morar no tecido, essa célula não precisa esperar a chegada de reforço pelo sangue.",
+      "refs": []
+    },
+    "comedo": {
+      "nomeCurto": "Maré de Comedo",
+      "resumo": "Golpe forte. Soma erros no DNA.",
+      "acaoCombate": "O centro morto do ducto despejou restos sobre você!",
+      "ciencia": "Comedonecrose é a morte celular no centro de um ducto cheio de células. Somar erros no DNA é regra do jogo.",
+      "refs": []
+    },
+    "calcio": {
+      "nomeCurto": "Prisão de Cálcio",
+      "resumo": "Causa dano e prende: você age por último.",
+      "acaoCombate": "Cristais de cálcio prenderam sua célula!",
+      "ciencia": "Microcalcificações podem aparecer em ductos alterados, e a mamografia consegue mostrá-las.",
+      "refs": []
+    },
+    "cercomio": {
+      "nomeCurto": "Abraço Contrátil",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "A camada se retesou: o próximo golpe vem forte!",
+      "ciencia": "Células mioepiteliais se contraem, como um músculo em volta do ducto.",
+      "refs": [
+        47
+      ]
+    },
+    "contracao": {
+      "nomeCurto": "Punho de Actina",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "A actina se contraiu com força!",
+      "ciencia": "Em laboratório, a barreira mioepitelial precisou de actina de músculo liso para segurar células que tentavam sair.",
+      "refs": [
+        47
+      ]
+    },
+    "recaptura": {
+      "nomeCurto": "Recaptura",
+      "resumo": "Causa dano, prende e deixa lento.",
+      "acaoCombate": "A camada puxou sua célula de volta: presa e lenta!",
+      "ciencia": "Em modelos de mama, células mioepiteliais puxaram de volta células que já tinham escapado, com ajuda da P-caderina.",
+      "refs": [
+        47
+      ]
+    },
+    "sonoosso": {
+      "nomeCurto": "Decreto do Osso",
+      "resumo": "Causa dano e reduz sua força.",
+      "acaoCombate": "O nicho mandou dormir: sua força caiu!",
+      "ciencia": "Em camundongos, células de câncer de mama dormentes ficam junto a pequenos vasos, e a trombospondina-1 ajuda a mantê-las paradas.",
+      "refs": [
+        34
+      ]
+    },
+    "calciolivre": {
+      "nomeCurto": "Moinho Ósseo",
+      "resumo": "Soma erros no DNA. Dano dobrado em quem está latente.",
+      "acaoCombate": "O osso se desmontou e refez em volta de você! Mais erros no DNA.",
+      "ciencia": "O osso é desmontado e refeito o tempo todo. O dano extra em quem dorme é regra do jogo.",
+      "refs": []
+    },
+    "guardaossea": {
+      "nomeCurto": "Vigia da Medula",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "A medula percebeu você: o próximo golpe vem forte!",
+      "ciencia": "A medula óssea é a fábrica das células do sangue e abriga muitas células de defesa.",
+      "refs": []
+    },
+    "esmaga": {
+      "nomeCurto": "Cerco da Medula",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "A patrulha da medula cercou você!",
+      "ciencia": "No jogo, a defesa da medula é uma só. Na vida real, são vários tipos de célula.",
+      "refs": []
+    },
+    "surfactante": {
+      "nomeCurto": "Filme de Surfactante",
+      "resumo": "Causa dano e deixa você lento.",
+      "acaoCombate": "O filme escorregadio cobriu sua célula: ela ficou mais lenta!",
+      "ciencia": "Células alveolares do tipo 2 produzem surfactante, que impede o alvéolo de fechar.",
+      "refs": []
+    },
+    "alveolo": {
+      "nomeCurto": "Elo Alveolar",
+      "resumo": "Causa dano e prende: você age por último.",
+      "acaoCombate": "As vizinhas do alvéolo travaram sua célula!",
+      "ciencia": "Células alveolares se prendem umas às outras e formam uma parede fina por onde passa o ar.",
+      "refs": []
+    },
+    "rede": {
+      "nomeCurto": "Rede do Neutrófilo",
+      "resumo": "Causa dano e prende: você age por último.",
+      "acaoCombate": "Uma rede de DNA prendeu sua célula!",
+      "ciencia": "Neutrófilos podem soltar redes feitas do próprio DNA. Em outros contextos, essas redes podem até ajudar o tumor.",
+      "refs": []
+    },
+    "oxidantes": {
+      "nomeCurto": "Explosão Oxidativa",
+      "resumo": "Causa dano e soma erros no DNA.",
+      "acaoCombate": "Oxidantes atingiram você! Mais erros no DNA.",
+      "ciencia": "O neutrófilo produz moléculas oxidantes contra invasores, e elas também podem ferir células próximas.",
+      "refs": []
+    },
+    "elastase": {
+      "nomeCurto": "Chuva de Elastase",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "Enzimas do neutrófilo atingiram sua célula!",
+      "ciencia": "Em tumores de pulmão iniciais, neutrófilos retirados de pacientes estimularam linfócitos T. Em outras fases, o papel deles pode mudar.",
+      "refs": [
+        50
+      ]
+    },
+    "foliculo": {
+      "nomeCurto": "Lição do Folículo",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "O folículo mostrou seu antígeno: o próximo golpe vem forte!",
+      "ciencia": "Estruturas linfoides dentro do tumor juntam células que apresentam antígenos e linfócitos.",
+      "refs": [
+        51
+      ]
+    },
+    "anticorpos": {
+      "nomeCurto": "Chuva de Anticorpos",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "Anticorpos caíram sobre sua célula!",
+      "ciencia": "Linfócitos B maduros viram células que fabricam anticorpos.",
+      "refs": []
+    },
+    "salva": {
+      "nomeCurto": "Salva de Linfócitos",
+      "resumo": "Golpe forte. Pior com muitos erros no DNA.",
+      "acaoCombate": "Salva de linfócitos! Muitos erros no DNA deixam você mais visível.",
+      "ciencia": "Em câncer de pulmão, carga mutacional alta se associou a melhor resposta a anti-PD-1, mas é uma associação, não uma regra.",
+      "refs": [
+        37
+      ]
+    },
+    "reforco": {
+      "nomeCurto": "Centro Germinativo",
+      "resumo": "Multiplica-se e recupera controle, uma vez.",
+      "acaoCombate": "Novos linfócitos se formaram e recuperaram controle!",
+      "ciencia": "Em 74 pessoas com câncer de pulmão inicial, mais células dendríticas maduras, um marcador dessas estruturas, se associaram a maior sobrevida.",
+      "refs": [
+        51
+      ]
+    },
+    "colapso": {
+      "nomeCurto": "Queda do Alvéolo",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "O alvéolo desabou sobre sua célula!",
+      "ciencia": "Em muitos adenocarcinomas, o centro do tumor tem alvéolos fechados e cicatriz.",
+      "refs": [
+        69
+      ]
+    },
+    "cicatriz": {
+      "nomeCurto": "Cicatriz Central",
+      "resumo": "Causa dano e reduz sua força.",
+      "acaoCombate": "A cicatriz endureceu: sua força caiu!",
+      "ciencia": "Cicatriz é tecido rico em colágeno. Ela pode aparecer no centro do tumor.",
+      "refs": []
+    },
+    "estira": {
+      "nomeCurto": "Fôlego Preso",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "A malha esticou: o próximo golpe vem forte!",
+      "ciencia": "A parede do pulmão estica a cada respiração.",
+      "refs": []
+    },
+    "retorno": {
+      "nomeCurto": "Estilingue de Elastina",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "As fibras elásticas voltaram com força!",
+      "ciencia": "Elastina é a proteína que faz o pulmão voltar ao tamanho normal quando o ar sai.",
+      "refs": []
+    },
+    "ancoraalv": {
+      "nomeCurto": "Âncora de Laminina",
+      "resumo": "Causa dano, prende e deixa lento.",
+      "acaoCombate": "A laminina ancorou sua célula: presa e lenta!",
+      "ciencia": "Laminina faz parte da membrana basal, que fica sob as células do alvéolo.",
+      "refs": []
+    },
+    "barreirahe": {
+      "nomeCurto": "Muralha Hematoencefálica",
+      "resumo": "Causa dano e deixa você lento.",
+      "acaoCombate": "A muralha dos vasos barrou sua célula: ela ficou mais lenta!",
+      "ciencia": "Os vasos do cérebro têm paredes muito fechadas: é a barreira hematoencefálica.",
+      "refs": []
+    },
+    "plasmina": {
+      "nomeCurto": "Corte de Plasmina",
+      "resumo": "Reduz sua força. Dano dobrado em quem está latente.",
+      "acaoCombate": "A plasmina cortou o que segurava sua célula!",
+      "ciencia": "Em camundongos, a plasmina do cérebro atrapalhou metástases: cortou a L1CAM, que as células usavam para seguir os vasos.",
+      "refs": [
+        52
+      ]
+    },
+    "radar": {
+      "nomeCurto": "Vigília da Micróglia",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "A micróglia notou você: o próximo golpe vem forte!",
+      "ciencia": "A micróglia é a célula de defesa residente do cérebro, e seus ramos examinam o tecido o tempo todo.",
+      "refs": [
+        56
+      ]
+    },
+    "fasl": {
+      "nomeCurto": "Ordem FasL",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "O sinal FasL ordenou a morte da célula!",
+      "ciencia": "No mesmo estudo, a plasmina soltou o FasL dos astrócitos, um sinal de morte para as células tumorais.",
+      "refs": [
+        52
+      ]
+    },
+    "freioq": {
+      "nomeCurto": "Voz do Queratinócito",
+      "resumo": "Causa dano e reduz sua força.",
+      "acaoCombate": "Os queratinócitos mandaram parar: sua força caiu!",
+      "ciencia": "Queratinócitos controlam o crescimento dos melanócitos vizinhos.",
+      "refs": [
+        53
+      ]
+    },
+    "ecad": {
+      "nomeCurto": "Abraço de E-caderina",
+      "resumo": "Causa dano e prende: você age por último.",
+      "acaoCombate": "A E-caderina prendeu sua célula!",
+      "ciencia": "Em laboratório, devolver E-caderina a células de melanoma fez com que os queratinócitos voltassem a controlar o crescimento delas.",
+      "refs": [
+        53
+      ]
+    },
+    "amostra": {
+      "nomeCurto": "Coleta de Antígeno",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "A Langerhans coletou uma amostra: o próximo golpe vem forte!",
+      "ciencia": "Células de Langerhans vivem na epiderme, colhem antígenos e os mostram a linfócitos T.",
+      "refs": []
+    },
+    "abraco": {
+      "nomeCurto": "Rede de Dendritos",
+      "resumo": "Causa dano e prende: você age por último.",
+      "acaoCombate": "Os dendritos cercaram sua célula!",
+      "ciencia": "Os dendritos são os braços longos da célula. Com eles, ela alcança muitas vizinhas.",
+      "refs": []
+    },
+    "alarme": {
+      "nomeCurto": "Alarme da Epiderme",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "O alarme chamou reforço contra você!",
+      "ciencia": "No jogo, o alarme causa dano direto. Na vida real, a Langerhans age principalmente convocando outras células.",
+      "refs": []
+    },
+    "melana": {
+      "nomeCurto": "Marca Melan-A",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "Reconheceu a Melan-A: o próximo golpe vem forte!",
+      "ciencia": "Linfócitos T podem reconhecer proteínas próprias dos melanócitos, como a Melan-A.",
+      "refs": []
+    },
+    "lancamel": {
+      "nomeCurto": "Lança de Melanina",
+      "resumo": "Golpe forte. Pior com muitos erros no DNA.",
+      "acaoCombate": "Lança certeira! Muitos erros no DNA deixam você mais visível.",
+      "ciencia": "Melanomas e suas lesões precursoras carregam sinais fortes da luz ultravioleta no DNA. Algumas dessas mutações viram alvos para linfócitos.",
+      "refs": [
+        66
+      ]
+    },
+    "cerca": {
+      "nomeCurto": "Mancha Branca",
+      "resumo": "Causa dano e reduz sua força.",
+      "acaoCombate": "O pigmento sumiu em volta: sua força caiu!",
+      "ciencia": "Quando o ataque atinge também melanócitos normais, podem surgir manchas brancas, como no vitiligo.",
+      "refs": []
+    },
+    "uv": {
+      "nomeCurto": "Clarão Ultravioleta",
+      "resumo": "Golpe forte. Soma erros no DNA.",
+      "acaoCombate": "A luz ultravioleta atingiu você! Mais erros no DNA.",
+      "ciencia": "A luz ultravioleta fere o DNA. Sua assinatura apareceu em todas as fases, da pinta benigna ao melanoma, num estudo com 37 tumores.",
+      "refs": [
+        66
+      ]
+    },
+    "sede": {
+      "nomeCurto": "Sede de Vasos",
+      "resumo": "Causa dano e deixa você lento.",
+      "acaoCombate": "Longe dos vasos, sua célula ficou mais lenta!",
+      "ciencia": "A epiderme não tem vasos. A pele normal tem pouco oxigênio, e em laboratório isso ajudou a transformar melanócitos com a proteína Akt ativada.",
+      "refs": [
+        54
+      ]
+    },
+    "hemides": {
+      "nomeCurto": "Rebite Hemidesmossômico",
+      "resumo": "Causa dano, prende e deixa lento.",
+      "acaoCombate": "Um rebite prendeu sua célula: presa e lenta!",
+      "ciencia": "Hemidesmossomos são rebites que prendem a epiderme à membrana basal.",
+      "refs": []
+    },
+    "colagenosete": {
+      "nomeCurto": "Corda de Colágeno VII",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "As cordas se esticaram: o próximo golpe vem forte!",
+      "ciencia": "Fibras de colágeno VII amarram a membrana basal à derme.",
+      "refs": []
+    },
+    "rebite": {
+      "nomeCurto": "Malha de Colágeno IV",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "A malha de colágeno segurou com força!",
+      "ciencia": "Colágeno IV e laminina formam a membrana basal, que separa a epiderme da derme.",
+      "refs": [
+        32,
+        33
+      ]
+    },
+    "capilar": {
+      "nomeCurto": "Aperto do Capilar",
+      "resumo": "Causa dano e deixa você lento.",
+      "acaoCombate": "O capilar apertou sua célula: ela ficou mais lenta!",
+      "ciencia": "O pulmão tem uma rede enorme de capilares finos, onde células vindas do sangue podem ficar presas.",
+      "refs": []
+    },
+    "oxigenio": {
+      "nomeCurto": "Tempestade de Oxigênio",
+      "resumo": "Soma erros no DNA. Dano dobrado em quem está latente.",
+      "acaoCombate": "Uma tempestade de oxidantes! Mais erros no DNA.",
+      "ciencia": "Em melanoma humano implantado em camundongo, o estresse oxidativo no sangue e nos órgãos limitou a metástase.",
+      "refs": [
+        27
+      ]
+    },
+    "vigiapulm": {
+      "nomeCurto": "Vigia do Alvéolo",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "O vigia notou você: o próximo golpe vem forte!",
+      "ciencia": "O pulmão tem defesas residentes, como os macrófagos alveolares.",
+      "refs": []
+    },
+    "cacapulm": {
+      "nomeCurto": "Caçada no Pulmão",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "A patrulha do pulmão alcançou você!",
+      "ciencia": "Células NK eliminam parte das células tumorais que circulam ou acabaram de chegar a um órgão.",
+      "refs": [
+        28
+      ]
+    },
+    "gapj": {
+      "nomeCurto": "Sussurro das Junções",
+      "resumo": "Causa dano e reduz sua força.",
+      "acaoCombate": "Os astrócitos conversaram entre si: sua força caiu!",
+      "ciencia": "Astrócitos trocam íons e sinais por canais chamados junções comunicantes.",
+      "refs": []
+    },
+    "pes": {
+      "nomeCurto": "Laço Astrocitário",
+      "resumo": "Causa dano e prende: você age por último.",
+      "acaoCombate": "Os astrócitos laçaram sua célula: ela age por último!",
+      "ciencia": "Os prolongamentos dos astrócitos tocam vasos e neurônios e ocupam o espaço com ordem.",
+      "refs": []
+    },
+    "ramos": {
+      "nomeCurto": "Varredura de Ramos",
+      "resumo": "Trava a mira: os próximos golpes não erram.",
+      "acaoCombate": "Os ramos da micróglia encontraram você: ela não erra mais!",
+      "ciencia": "Em camundongos vivos, os ramos da micróglia se movem sem parar e examinam o tecido.",
+      "refs": [
+        56
+      ]
+    },
+    "mordida": {
+      "nomeCurto": "Fagocitose Veloz",
+      "resumo": "Causa dano e deixa você lento.",
+      "acaoCombate": "A micróglia tentou engolir você: sua célula ficou mais lenta!",
+      "ciencia": "Fagocitose é engolir partículas e restos de células. A micróglia faz isso no cérebro.",
+      "refs": []
+    },
+    "citotoxinas": {
+      "nomeCurto": "Ferrão Inflamatório",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "Sinais inflamatórios feriram sua célula!",
+      "ciencia": "A micróglia ativada libera sinais inflamatórios. Em tumores já formados, ela pode mudar de comportamento.",
+      "refs": [
+        67
+      ]
+    },
+    "meninge": {
+      "nomeCurto": "Recado das Meninges",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "As meninges mostraram seu antígeno: o próximo golpe vem forte!",
+      "ciencia": "As meninges são as membranas em volta do cérebro. Nelas há vasos linfáticos, descritos em camundongos, que ligam o cérebro ao sistema imune.",
+      "refs": [
+        57
+      ]
+    },
+    "infiltra": {
+      "nomeCurto": "Infiltração Citotóxica",
+      "resumo": "Golpe forte. Pior com muitos erros no DNA.",
+      "acaoCombate": "O linfócito entrou no tecido! Muitos erros no DNA deixam você mais visível.",
+      "ciencia": "Linfócitos T conseguem entrar no cérebro, mas em número menor e em ambiente que os freia. No estudo citado, o nivolumabe não superou o bevacizumabe na recidiva.",
+      "refs": [
+        41
+      ]
+    },
+    "drenagem": {
+      "nomeCurto": "Drenagem Meníngea",
+      "resumo": "Chama reforço e recupera controle, uma vez.",
+      "acaoCombate": "A drenagem levou o recado, e o reforço recuperou controle!",
+      "ciencia": "Os vasos linfáticos das meninges levam líquido e células até os linfonodos do pescoço, em camundongos.",
+      "refs": [
+        57
+      ]
+    },
+    "trombo": {
+      "nomeCurto": "Vaso Entupido",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "Um vaso entupiu: faltou tudo em volta!",
+      "ciencia": "No glioblastoma, vasos entupidos podem deixar áreas sem oxigênio, que acabam em necrose.",
+      "refs": [
+        55
+      ]
+    },
+    "edema": {
+      "nomeCurto": "Maré de Edema",
+      "resumo": "Causa dano e deixa você lento.",
+      "acaoCombate": "O inchaço apertou o tecido: sua célula ficou mais lenta!",
+      "ciencia": "Edema é acúmulo de líquido. Dentro do crânio não há espaço para inchar, e a pressão sobe.",
+      "refs": []
+    },
+    "gel": {
+      "nomeCurto": "Gel de Hialuronano",
+      "resumo": "Causa dano e deixa você lento.",
+      "acaoCombate": "O gel envolveu sua célula: ela ficou mais lenta!",
+      "ciencia": "A matriz do cérebro é rica em hialuronano, um açúcar longo, e tem pouco colágeno fibroso.",
+      "refs": []
+    },
+    "tenascina": {
+      "nomeCurto": "Nó de Tenascina",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "A malha deu um nó: o próximo golpe vem forte!",
+      "ciencia": "Tenascinas são proteínas que ligam as peças da matriz do cérebro.",
+      "refs": []
+    },
+    "cadeias": {
+      "nomeCurto": "Rede Perineuronal",
+      "resumo": "Golpe forte. Prende: você age por último.",
+      "acaoCombate": "A rede em volta dos neurônios prendeu sua célula!",
+      "ciencia": "Redes perineuronais são malhas densas de matriz em volta de alguns neurônios.",
+      "refs": []
+    },
+    "mielina": {
+      "nomeCurto": "Freio da Mielina",
+      "resumo": "Causa dano e deixa você lento.",
+      "acaoCombate": "A mielina atrapalhou a passagem: sua célula ficou mais lenta!",
+      "ciencia": "A mielina reveste as fibras nervosas e tem sinais que freiam o movimento de algumas células. Mesmo assim, células de glioma seguem essas fibras.",
+      "refs": [
+        43
+      ]
+    },
+    "excito": {
+      "nomeCurto": "Tempestade Excitatória",
+      "resumo": "Soma erros no DNA. Dano dobrado em quem está latente.",
+      "acaoCombate": "Uma descarga de glutamato! Mais erros no DNA.",
+      "ciencia": "Glutamato em excesso fere células nervosas. No jogo, a tempestade soma erros no DNA. Na vida real, sinais de glutamato de neurônios também podem estimular o glioma.",
+      "refs": [
+        64
+      ]
+    },
+    "vigiamic": {
+      "nomeCurto": "Alerta Microglial",
+      "resumo": "Marca você: o próximo golpe vem mais forte.",
+      "acaoCombate": "A micróglia do outro lado notou você: o próximo golpe vem forte!",
+      "ciencia": "A micróglia vigia o cérebro inteiro, dos dois lados.",
+      "refs": [
+        56
+      ]
+    },
+    "cercomic": {
+      "nomeCurto": "Cerco da Micróglia",
+      "resumo": "Golpe forte.",
+      "acaoCombate": "A micróglia fechou o cerco!",
+      "ciencia": "No cérebro, a primeira resposta cabe à micróglia, e macrófagos vindos do sangue também chegam ao tumor.",
+      "refs": [
+        67
+      ]
     }
   },
   "derrotas": {
@@ -621,7 +1200,9 @@
         "ciencia": "Remove tecido visível. Quanto mais cedo e localizado, mais fácil retirar tudo.",
         "quem": "bento",
         "sprite": null,
-        "refs": []
+        "refs": [],
+        "noTumor": "",
+        "refsTumor": []
       },
       "quimio": {
         "nome": "Quimioterapia",
@@ -631,7 +1212,9 @@
         "sprite": "chefe_t1",
         "refs": [
           38
-        ]
+        ],
+        "noTumor": "",
+        "refsTumor": []
       },
       "radio": {
         "nome": "Radioterapia",
@@ -639,7 +1222,9 @@
         "ciencia": "A radiação quebra o DNA. Células que consertam mal têm mais dificuldade de se recuperar.",
         "quem": "teo",
         "sprite": "chefe_t2",
-        "refs": []
+        "refs": [],
+        "noTumor": "",
+        "refsTumor": []
       },
       "imuno": {
         "nome": "Imunoterapia",
@@ -650,7 +1235,9 @@
         "refs": [
           6,
           37
-        ]
+        ],
+        "noTumor": "",
+        "refsTumor": []
       },
       "alvo": {
         "nome": "Terapia-alvo",
@@ -661,7 +1248,9 @@
         "refs": [
           5,
           17
-        ]
+        ],
+        "noTumor": "",
+        "refsTumor": []
       },
       "antivegf": {
         "nome": "Anti-VEGF",
@@ -671,7 +1260,9 @@
         "sprite": null,
         "refs": [
           7
-        ]
+        ],
+        "noTumor": "",
+        "refsTumor": []
       },
       "parp": {
         "nome": "Inibidor de PARP",
@@ -682,7 +1273,9 @@
         "refs": [
           21,
           22
-        ]
+        ],
+        "noTumor": "",
+        "refsTumor": []
       },
       "ferroptose": {
         "nome": "Indutor de ferroptose",
@@ -692,7 +1285,9 @@
         "sprite": null,
         "refs": [
           24
-        ]
+        ],
+        "noTumor": "",
+        "refsTumor": []
       },
       "pausa": {
         "nome": "Pausa",
@@ -702,7 +1297,9 @@
         "sprite": null,
         "refs": [
           12
-        ]
+        ],
+        "noTumor": "",
+        "refsTumor": []
       }
     },
     "adaptacao": {
@@ -900,6 +1497,270 @@
     "45": {
       "citacao": "Slamon D.J. et al. (2001). Use of chemotherapy plus a monoclonal antibody against HER2 for metastatic breast cancer that overexpresses HER2. N Engl J Med.",
       "doi": "https://doi.org/10.1056/NEJM200103153441101"
+    },
+    "46": {
+      "citacao": "Fearon E.R., Vogelstein B. (1990). A genetic model for colorectal tumorigenesis. Cell.",
+      "doi": "https://doi.org/10.1016/0092-8674(90)90186-I"
+    },
+    "47": {
+      "citacao": "Sirka O.K. et al. (2018). Myoepithelial cells are a dynamic barrier to epithelial dissemination. J Cell Biol.",
+      "doi": "https://doi.org/10.1083/jcb.201802144"
+    },
+    "48": {
+      "citacao": "Wu Y. et al. (2019). An innate-like Vδ1+ γδ T cell compartment in the human breast is associated with remission in triple-negative breast cancer. Sci Transl Med.",
+      "doi": "https://doi.org/10.1126/scitranslmed.aax9364"
+    },
+    "49": {
+      "citacao": "Savas P. et al. (2018). Single-cell profiling of breast cancer T cells reveals a tissue-resident memory subset associated with improved prognosis. Nat Med.",
+      "doi": "https://doi.org/10.1038/s41591-018-0078-7"
+    },
+    "50": {
+      "citacao": "Eruslanov E.B. et al. (2014). Tumor-associated neutrophils stimulate T cell responses in early-stage human lung cancer. J Clin Invest.",
+      "doi": "https://doi.org/10.1172/JCI77053"
+    },
+    "51": {
+      "citacao": "Dieu-Nosjean M.C. et al. (2008). Long-term survival for patients with non-small-cell lung cancer with intratumoral lymphoid structures. J Clin Oncol.",
+      "doi": "https://doi.org/10.1200/JCO.2007.15.0284"
+    },
+    "52": {
+      "citacao": "Valiente M. et al. (2014). Serpins promote cancer cell survival and vascular co-option in brain metastasis. Cell.",
+      "doi": "https://doi.org/10.1016/j.cell.2014.01.040"
+    },
+    "53": {
+      "citacao": "Hsu M.Y. et al. (2000). E-cadherin expression in melanoma cells restores keratinocyte-mediated growth control and down-regulates expression of invasion-related adhesion receptors. Am J Pathol.",
+      "doi": "https://doi.org/10.1016/S0002-9440(10)65023-7"
+    },
+    "54": {
+      "citacao": "Bedogni B. et al. (2005). The hypoxic microenvironment of the skin contributes to Akt-mediated melanocyte transformation. Cancer Cell.",
+      "doi": "https://doi.org/10.1016/j.ccr.2005.11.005"
+    },
+    "55": {
+      "citacao": "Brat D.J. et al. (2004). Pseudopalisades in glioblastoma are hypoxic, express extracellular matrix proteases, and are formed by an actively migrating cell population. Cancer Res.",
+      "doi": "https://doi.org/10.1158/0008-5472.CAN-03-2073"
+    },
+    "56": {
+      "citacao": "Nimmerjahn A. et al. (2005). Resting microglial cells are highly dynamic surveillants of brain parenchyma in vivo. Science.",
+      "doi": "https://doi.org/10.1126/science.1110647"
+    },
+    "57": {
+      "citacao": "Louveau A. et al. (2015). Structural and functional features of central nervous system lymphatic vessels. Nature.",
+      "doi": "https://doi.org/10.1038/nature14432"
+    },
+    "58": {
+      "citacao": "Davies H. et al. (2002). Mutations of the BRAF gene in human cancer. Nature.",
+      "doi": "https://doi.org/10.1038/nature00766"
+    },
+    "59": {
+      "citacao": "Lynch T.J. et al. (2004). Activating mutations in the epidermal growth factor receptor underlying responsiveness of non-small-cell lung cancer to gefitinib. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa040938"
+    },
+    "60": {
+      "citacao": "Sequist L.V. et al. (2011). Genotypic and histological evolution of lung cancers acquiring resistance to EGFR inhibitors. Sci Transl Med.",
+      "doi": "https://doi.org/10.1126/scitranslmed.3002003"
+    },
+    "61": {
+      "citacao": "Killela P.J. et al. (2013). TERT promoter mutations occur frequently in gliomas and a subset of tumors derived from cells with low rates of self-renewal. PNAS.",
+      "doi": "https://doi.org/10.1073/pnas.1303607110"
+    },
+    "62": {
+      "citacao": "Hoek K.S. et al. (2008). In vivo switching of human melanoma cells between proliferative and invasive states. Cancer Res.",
+      "doi": "https://doi.org/10.1158/0008-5472.CAN-07-2491"
+    },
+    "63": {
+      "citacao": "Brown C.E. et al. (2016). Regression of glioblastoma after chimeric antigen receptor T-cell therapy. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1610497"
+    },
+    "64": {
+      "citacao": "Venkataramani V. et al. (2019). Glutamatergic synaptic input to glioma cells drives brain tumour progression. Nature.",
+      "doi": "https://doi.org/10.1038/s41586-019-1564-x"
+    },
+    "65": {
+      "citacao": "Brennan C.W. et al. (2013). The somatic genomic landscape of glioblastoma. Cell.",
+      "doi": "https://doi.org/10.1016/j.cell.2013.09.034"
+    },
+    "66": {
+      "citacao": "Shain A.H. et al. (2015). The genetic evolution of melanoma from precursor lesions. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1502583"
+    },
+    "67": {
+      "citacao": "Bowman R.L. et al. (2016). Macrophage ontogeny underlies differences in tumor-specific education in brain malignancies. Cell Rep.",
+      "doi": "https://doi.org/10.1016/j.celrep.2016.10.052"
+    },
+    "68": {
+      "citacao": "Alexandrov L.B. et al. (2016). Mutational signatures associated with tobacco smoking in human cancer. Science.",
+      "doi": "https://doi.org/10.1126/science.aag0299"
+    },
+    "69": {
+      "citacao": "Travis W.D. et al. (2011). International Association for the Study of Lung Cancer/American Thoracic Society/European Respiratory Society international multidisciplinary classification of lung adenocarcinoma. J Thorac Oncol.",
+      "doi": "https://doi.org/10.1097/JTO.0b013e318206a221"
+    },
+    "70": {
+      "citacao": "Cheung K.J. et al. (2013). Collective invasion in breast cancer requires a conserved basal epithelial program. Cell.",
+      "doi": "https://doi.org/10.1016/j.cell.2013.11.029"
+    },
+    "71": {
+      "citacao": "Serrano M. et al. (1997). Oncogenic ras provokes premature cell senescence associated with accumulation of p53 and p16INK4a. Cell.",
+      "doi": "https://doi.org/10.1016/S0092-8674(00)81902-9"
+    },
+    "72": {
+      "citacao": "Brown S. et al. (2017). Correction of aberrant growth preserves tissue homeostasis. Nature.",
+      "doi": "https://doi.org/10.1038/nature23304"
+    },
+    "73": {
+      "citacao": "Chang C.H. et al. (2015). Metabolic competition in the tumor microenvironment is a driver of cancer progression. Cell.",
+      "doi": "https://doi.org/10.1016/j.cell.2015.08.016"
+    },
+    "74": {
+      "citacao": "Orimo A. et al. (2005). Stromal fibroblasts present in invasive human breast carcinomas promote tumor growth and angiogenesis through elevated SDF-1/CXCL12 secretion. Cell.",
+      "doi": "https://doi.org/10.1016/j.cell.2005.02.034"
+    },
+    "75": {
+      "citacao": "Venkatesh H.S. et al. (2019). Electrical and synaptic integration of glioma into neural circuits. Nature.",
+      "doi": "https://doi.org/10.1038/s41586-019-1563-y"
+    },
+    "76": {
+      "citacao": "Dewhirst M.W. et al. (2008). Cycling hypoxia and free radicals regulate angiogenesis and radiotherapy response. Nat Rev Cancer.",
+      "doi": "https://doi.org/10.1038/nrc2397"
+    },
+    "77": {
+      "citacao": "Bakhoum S.F. et al. (2018). Chromosomal instability drives metastasis through a cytosolic DNA response. Nature.",
+      "doi": "https://doi.org/10.1038/nature25432"
+    },
+    "78": {
+      "citacao": "Hegi M.E. et al. (2005). MGMT gene silencing and benefit from temozolomide in glioblastoma. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa043331"
+    },
+    "79": {
+      "citacao": "Chinot O.L. et al. (2014). Bevacizumab plus radiotherapy-temozolomide for newly diagnosed glioblastoma. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1308345"
+    },
+    "80": {
+      "citacao": "Gilbert M.R. et al. (2014). A randomized trial of bevacizumab for newly diagnosed glioblastoma. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1308573"
+    },
+    "81": {
+      "citacao": "Wen P.Y. et al. (2022). Dabrafenib plus trametinib in patients with BRAFV600E-mutant low-grade and high-grade glioma (ROAR): a multicentre, open-label, single-arm, phase 2, basket trial. Lancet Oncol.",
+      "doi": "https://doi.org/10.1016/S1470-2045(21)00578-7"
+    },
+    "82": {
+      "citacao": "Stummer W. et al. (2006). Fluorescence-guided surgery with 5-aminolevulinic acid for resection of malignant glioma: a randomised controlled multicentre phase III trial. Lancet Oncol.",
+      "doi": "https://doi.org/10.1016/S1470-2045(06)70665-9"
+    },
+    "83": {
+      "citacao": "Cella E. et al. (2024). PARP inhibitors in gliomas: Mechanisms of action, current trends and future perspectives. Cancer Treat Rev.",
+      "doi": "https://doi.org/10.1016/j.ctrv.2024.102850"
+    },
+    "84": {
+      "citacao": "André T. et al. (2004). Oxaliplatin, fluorouracil, and leucovorin as adjuvant treatment for colon cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa032709"
+    },
+    "85": {
+      "citacao": "André T. et al. (2020). Pembrolizumab in Microsatellite-Instability-High Advanced Colorectal Cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa2017699"
+    },
+    "86": {
+      "citacao": "Van Cutsem E. et al. (2009). Cetuximab and chemotherapy as initial treatment for metastatic colorectal cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa0805019"
+    },
+    "87": {
+      "citacao": "Douillard J.Y. et al. (2013). Panitumumab-FOLFOX4 treatment and RAS mutations in colorectal cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1305275"
+    },
+    "88": {
+      "citacao": "Hurwitz H. et al. (2004). Bevacizumab plus irinotecan, fluorouracil, and leucovorin for metastatic colorectal cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa032691"
+    },
+    "89": {
+      "citacao": "Sauer R. et al. (2004). Preoperative versus postoperative chemoradiotherapy for rectal cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa040694"
+    },
+    "90": {
+      "citacao": "Nordlinger B. et al. (2008). Perioperative chemotherapy with FOLFOX4 and surgery versus surgery alone for resectable liver metastases from colorectal cancer (EORTC Intergroup trial 40983): a randomised controlled trial. Lancet.",
+      "doi": "https://doi.org/10.1016/S0140-6736(08)60455-9"
+    },
+    "91": {
+      "citacao": "Tournigand C. et al. (2006). OPTIMOX1: a randomized study of FOLFOX4 or FOLFOX7 with oxaliplatin in a stop-and-Go fashion in advanced colorectal cancer--a GERCOR study. J Clin Oncol.",
+      "doi": "https://doi.org/10.1200/JCO.2005.03.0106"
+    },
+    "92": {
+      "citacao": "Tutt A.N.J. et al. (2021). Adjuvant Olaparib for Patients with BRCA1- or BRCA2-Mutated Breast Cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa2105215"
+    },
+    "93": {
+      "citacao": "Schmid P. et al. (2022). Event-free Survival with Pembrolizumab in Early Triple-Negative Breast Cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa2112651"
+    },
+    "94": {
+      "citacao": "Miller K. et al. (2007). Paclitaxel plus bevacizumab versus paclitaxel alone for metastatic breast cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa072113"
+    },
+    "95": {
+      "citacao": "Fisher B. et al. (2002). Twenty-year follow-up of a randomized trial comparing total mastectomy, lumpectomy, and lumpectomy plus irradiation for the treatment of invasive breast cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa022152"
+    },
+    "96": {
+      "citacao": "EBCTCG (2012). Comparisons between different polychemotherapy regimens for early breast cancer: meta-analyses of long-term outcome among 100,000 women in 123 randomised trials. Lancet.",
+      "doi": "https://doi.org/10.1016/S0140-6736(11)61625-5"
+    },
+    "97": {
+      "citacao": "Soria J.C. et al. (2018). Osimertinib in Untreated EGFR-Mutated Advanced Non-Small-Cell Lung Cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1713137"
+    },
+    "98": {
+      "citacao": "Gandhi L. et al. (2018). Pembrolizumab plus Chemotherapy in Metastatic Non-Small-Cell Lung Cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1801005"
+    },
+    "99": {
+      "citacao": "Pignon J.P. et al. (2008). Lung adjuvant cisplatin evaluation: a pooled analysis by the LACE Collaborative Group. J Clin Oncol.",
+      "doi": "https://doi.org/10.1200/JCO.2007.13.9030"
+    },
+    "100": {
+      "citacao": "Sandler A. et al. (2006). Paclitaxel-carboplatin alone or with bevacizumab for non-small-cell lung cancer. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa061884"
+    },
+    "101": {
+      "citacao": "Saji H. et al. (2022). Segmentectomy versus lobectomy in small-sized peripheral non-small-cell lung cancer (JCOG0802/WJOG4607L): a multicentre, open-label, phase 3, randomised, controlled, non-inferiority trial. Lancet.",
+      "doi": "https://doi.org/10.1016/S0140-6736(21)02333-3"
+    },
+    "102": {
+      "citacao": "Chang J.Y. et al. (2015). Stereotactic ablative radiotherapy versus lobectomy for operable stage I non-small-cell lung cancer: a pooled analysis of two randomised trials. Lancet Oncol.",
+      "doi": "https://doi.org/10.1016/S1470-2045(15)70168-3"
+    },
+    "103": {
+      "citacao": "Middleton M.R. et al. (2000). Randomized phase III study of temozolomide versus dacarbazine in the treatment of patients with advanced metastatic malignant melanoma. J Clin Oncol.",
+      "doi": "https://doi.org/10.1200/JCO.2000.18.1.158"
+    },
+    "104": {
+      "citacao": "Burmeister B.H. et al. (2012). Adjuvant radiotherapy versus observation alone for patients at risk of lymph-node field relapse after therapeutic lymphadenectomy for melanoma: a randomised trial. Lancet Oncol.",
+      "doi": "https://doi.org/10.1016/S1470-2045(12)70138-9"
+    },
+    "105": {
+      "citacao": "Wolchok J.D. et al. (2017). Overall Survival with Combined Nivolumab and Ipilimumab in Advanced Melanoma. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1709684"
+    },
+    "106": {
+      "citacao": "Robert C. et al. (2015). Improved overall survival in melanoma with combined dabrafenib and trametinib. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1412690"
+    },
+    "107": {
+      "citacao": "Faries M.B. et al. (2017). Completion Dissection or Observation for Sentinel-Node Metastasis in Melanoma. N Engl J Med.",
+      "doi": "https://doi.org/10.1056/NEJMoa1613210"
+    },
+    "108": {
+      "citacao": "Corrie P.G. et al. (2018). Adjuvant bevacizumab for melanoma patients at high risk of recurrence: survival analysis of the AVAST-M trial. Ann Oncol.",
+      "doi": "https://doi.org/10.1093/annonc/mdy229"
+    },
+    "109": {
+      "citacao": "Algazi A.P. et al. (2020). Continuous versus intermittent BRAF and MEK inhibition in patients with BRAF-mutated melanoma: a randomized phase 2 trial. Nat Med.",
+      "doi": "https://doi.org/10.1038/s41591-020-1060-8"
+    },
+    "110": {
+      "citacao": "Tsoi J. et al. (2018). Multi-stage Differentiation Defines Melanoma Subtypes with Differential Vulnerability to Drug-Induced Iron-Dependent Oxidative Stress. Cancer Cell.",
+      "doi": "https://doi.org/10.1016/j.ccell.2018.03.017"
+    },
+    "111": {
+      "citacao": "Stockwell B.R. et al. (2022). Ferroptosis turns 10: Emerging mechanisms, physiological functions, and therapeutic applications. Cell.",
+      "doi": "https://doi.org/10.1016/j.cell.2022.06.003"
     }
   },
   "familias": {
@@ -1045,8 +1906,196 @@
           "Célula Displásica",
           "Carcinoma in situ",
           "Adenocarcinoma Invasivo"
-        ]
-      }
+        ],
+        "textos": {
+          "golpesDescricao": {
+            "sinal": {
+              "nomeCurto": "Coro do Wnt",
+              "simples": "Autoestímulo: cada uso aumenta sua força.",
+              "statusNome": "Autoestímulo",
+              "resumo": "Sem a proteína APC, o sinal Wnt manda dividir o tempo todo. Causa dano e aumenta sua força em 20% até o fim da luta. Acumula até 3 vezes.",
+              "acaoCombate": "O sinal Wnt não desliga mais. Dano causado e força em alta!",
+              "ciencia": "Na sequência clássica do câncer de cólon, alterações em genes como APC e KRAS se acumulam enquanto o pólipo cresce.",
+              "refs": [
+                46
+              ],
+              "nomeCientifico": "Via Wnt ligada (APC perdida)"
+            },
+            "plasticidade": {
+              "nomeCurto": "Disfarce de Cripta",
+              "simples": "Muda de estado: dano recebido cai 65%.",
+              "statusNome": "Latente",
+              "resumo": "A célula volta a um estado parecido com o de reserva da cripta, quase parado. Por 2 rodadas recebe só um terço do dano, mas causa menos dano também. Cuidado: na última defesa, um dos golpes acerta em dobro quem está latente.",
+              "acaoCombate": "A célula se disfarçou de reserva da cripta e entrou em latência por 2 rodadas.",
+              "ciencia": "Algumas células de tumores resistem ao remédio mudando de estado, sem mutação nova.",
+              "refs": [
+                8,
+                17
+              ]
+            },
+            "invasao": {
+              "nomeCurto": "Garra Proteolítica",
+              "simples": "Enzimas cortam a matriz e furam a defesa.",
+              "statusNome": "Fura a defesa",
+              "resumo": "Metaloproteinases são enzimas que cortam a matriz, a malha em volta das células. É o golpe mais forte. Atravessa parte da defesa do adversário. Depois dele é preciso uma rodada de descanso.",
+              "acaoCombate": "As enzimas rasgaram a matriz e furaram parte da defesa!",
+              "ciencia": "Para virar invasivo, o tumor precisa atravessar a membrana basal sob as criptas.",
+              "refs": [
+                32
+              ]
+            }
+          },
+          "lutas": {
+            "b1": {
+              "local": "Jardim das Criptas",
+              "papelInimigo": "Células da cripta que mantêm tudo organizado",
+              "dica": "Ficou preso ou fraco? Use Queda do Guardião. Golpes de Crescer funcionam melhor aqui.",
+              "cartao": "As criptas são covinhas na parede do intestino, e suas células são trocadas a cada poucos dias. Quem erra costuma ser empurrado para fora junto com as outras.",
+              "refs": [],
+              "pista": "A célula ficou na cripta em vez de ser trocada: começou um pólipo."
+            },
+            "b5": {
+              "local": "Parede do Intestino",
+              "papelInimigo": "Camada fina e firme sob as criptas",
+              "dica": "Matriz tensionada? Use Disfarce de Cripta. Garra Proteolítica funciona bem aqui.",
+              "cartao": "A membrana basal fica sob as criptas. Enquanto ela está inteira, o tumor é chamado de in situ. Rompê-la depende de enzimas que cortam a matriz.",
+              "refs": [
+                32,
+                33
+              ],
+              "pista": "A membrana basal foi rompida: o tumor deixou de ser in situ."
+            },
+            "b6": {
+              "local": "Vilarejo do Fígado",
+              "papelInimigo": "Fígado, um órgão com regras e vigias próprios",
+              "dica": "Não entre em latência na hora da Tempestade Oxidativa. Golpes de Adaptar funcionam melhor; os de Espalhar, pior.",
+              "cartao": "O sangue que sai do intestino passa primeiro pelo fígado, e por isso ele é um destino comum. Mesmo assim, a maioria das células que chegam não consegue crescer.",
+              "refs": [
+                14
+              ],
+              "pista": "Há células no fígado, e parte delas pode estar dormindo. O cuidado precisa olhar o corpo todo."
+            }
+          },
+          "laminas": {
+            "normal": {
+              "titulo": "Cripta normal",
+              "vinheta": "normal",
+              "texto": "Uma fileira organizada, núcleos alinhados na base e a membrana basal inteira embaixo.",
+              "refs": []
+            },
+            "displasia": {
+              "titulo": "Adenoma (pólipo)",
+              "vinheta": "displasia",
+              "texto": "Núcleos maiores e desalinhados, células empilhadas. A membrana basal ainda está inteira. Na colonoscopia, dá para retirar o pólipo.",
+              "refs": []
+            },
+            "insitu": {
+              "titulo": "Displasia de alto grau",
+              "vinheta": "insitu",
+              "texto": "Quase toda a espessura está alterada, mas nada passou da membrana basal. Descoberto aqui, costuma ser mais simples de tratar.",
+              "refs": []
+            },
+            "invasao": {
+              "titulo": "Adenocarcinoma invasivo",
+              "vinheta": "invasao",
+              "texto": "Um grupo de células rompeu a membrana basal e entrou na parede do intestino.",
+              "refs": [
+                32
+              ]
+            }
+          },
+          "golpesInimigosDescricao": {
+            "vigia": {
+              "nomeCurto": "Vigia de Kupffer",
+              "ciencia": "As células de Kupffer são macrófagos que moram nos vasos do fígado.",
+              "refs": []
+            },
+            "captura": {
+              "nomeCurto": "Investida de Kupffer",
+              "acaoCombate": "As células de Kupffer alcançaram você!",
+              "ciencia": "Células NK eliminam parte das células tumorais que circulam ou acabaram de chegar a um órgão. No fígado, as células de Kupffer também engolem invasores.",
+              "refs": [
+                28
+              ]
+            }
+          },
+          "falasMapa": [
+            {
+              "id": "npc1",
+              "nome": "Célula Vizinha",
+              "fala": "Eu paro de dividir assim que encosto na vizinha. É boa convivência!"
+            },
+            {
+              "id": "npc2",
+              "nome": "Célula da Cripta",
+              "fala": "Moro na cripta. Daqui a poucos dias vou subir e dar lugar a outra!"
+            },
+            {
+              "id": "npc3",
+              "nome": "Sentinela do Tecido",
+              "fala": "Se meu DNA estraga feio e não dá pra arrumar, eu me desligo pelo bem do corpo."
+            }
+          ],
+          "encontros": {
+            "travessia": {
+              "titulo": "Na veia porta",
+              "intro": "O sangue do intestino segue pela veia porta até o fígado. Solta da matriz, quase toda célula morre aqui. Sobreviva a 3 perigos. Repetir a mesma resposta funciona pior."
+            }
+          },
+          "evolucoes": {
+            "insitu": "As células anormais tomaram toda a espessura do epitélio. A membrana basal ainda segura o tumor.",
+            "metastatico": "O tumor ganhou meios de abrir caminho. Falta romper a membrana basal e entrar na parede do intestino."
+          },
+          "clinico": {
+            "acoes": {
+              "cirurgia": {
+                "noTumor": "Quando o tumor do intestino se espalha só para o fígado, às vezes dá para operar essas metástases (os focos que se formaram longe). Um estudo testou somar quimioterapia antes e depois da operação. Ele descreve a cirurgia como o tratamento padrão, e a doença volta com frequência.",
+                "refsTumor": [
+                  90
+                ]
+              },
+              "quimio": {
+                "noTumor": "Depois da cirurgia de cólon, a base costuma ser fluorouracil com leucovorina. Somar oxaliplatina (a combinação chamada FOLFOX) elevou de 73% para 78% a parcela de pessoas vivas e sem a doença em 3 anos. Isso vale para os estágios II e III, sem metástase longe do cólon.",
+                "refsTumor": [
+                  84
+                ]
+              },
+              "radio": {
+                "noTumor": "A radioterapia tem papel mais claro no reto, o final do intestino. Feita junto com a quimioterapia antes da cirurgia, a volta local da doença em 5 anos foi de 6%, contra 13% quando feita depois. A sobrevida foi parecida.",
+                "refsTumor": [
+                  89
+                ]
+              },
+              "imuno": {
+                "noTumor": "O estudo incluiu só tumores que perderam o conserto de erros de cópia do DNA (o chamado MSI-H). Nesses casos avançados, metade das pessoas ficou sem piora por mais de 16,5 meses com pembrolizumabe, contra 8,2 com quimioterapia.",
+                "refsTumor": [
+                  85
+                ]
+              },
+              "alvo": {
+                "noTumor": "O alvo mais conhecido aqui é o EGFR, uma proteína da superfície da célula que manda sinal de crescimento. Cetuximabe e panitumumabe bloqueiam esse sinal. Se o gene RAS está mutado, o sinal continua ligado por dentro e o remédio não costuma ajudar. Por isso se testa o RAS antes.",
+                "refsTumor": [
+                  86,
+                  87
+                ]
+              },
+              "antivegf": {
+                "noTumor": "O bevacizumabe prende o VEGF, o sinal que o tumor usa para chamar vasos. Somado à quimioterapia no câncer colorretal com metástase, metade das pessoas viveu mais de 20,3 meses, contra 15,6.",
+                "refsTumor": [
+                  88
+                ]
+              },
+              "pausa": {
+                "noTumor": "No estudo OPTIMOX1, parar a oxaliplatina depois de 6 ciclos e voltar mais tarde teve sobrevida parecida com a de continuar. A ideia é poupar os nervos, que esse remédio machuca.",
+                "refsTumor": [
+                  91
+                ]
+              }
+            }
+          }
+        }
+      },
+      "trajeto": "Cripta → pólipo (adenoma) → carcinoma in situ → parede do intestino → fígado"
     },
     "mama": {
       "nome": "Mama (ducto)",
@@ -1062,17 +2111,270 @@
           "Carcinoma Ductal in situ",
           "Carcinoma Invasivo"
         ],
-        "chefes": {
-          "b1": "Barreira Ductal"
-        },
         "textos": {
+          "golpesDescricao": {
+            "sinal": {
+              "nomeCurto": "Coro de HER2",
+              "simples": "Autoestímulo: cada uso aumenta sua força.",
+              "statusNome": "HER2 alto",
+              "resumo": "Com muitas cópias de HER2, a célula ouve a ordem de crescer alta demais. Causa dano e aumenta sua força em 20% até o fim da luta. Acumula até 3 vezes.",
+              "acaoCombate": "Receptores HER2 em coro! Dano causado e força em alta!",
+              "ciencia": "HER2 é um receptor de crescimento. Parte dos tumores de mama tem HER2 demais, e há remédios contra ele.",
+              "refs": [
+                45
+              ],
+              "nomeCientifico": "Amplificação de HER2"
+            },
+            "freio": {
+              "nomeCurto": "Quebra do BRCA",
+              "simples": "Reparo falha: remove travas e bloqueios.",
+              "statusNome": "Sem freios",
+              "resumo": "BRCA1 e BRCA2 ajudam a consertar quebras no DNA. Sem esse cuidado, a célula ignora avisos de parar. Causa dano, remove travas, lentidão e enfraquecimento, e por 3 rodadas novas travas não pegam. Custa mais erros no DNA.",
+              "acaoCombate": "O reparo falhou: travas removidas e proteção por 3 rodadas!",
+              "ciencia": "Pessoas que herdam mutação em BRCA têm risco maior. Esses tumores podem responder ao olaparibe, um inibidor de PARP. Soltar as travas é regra do jogo.",
+              "refs": [
+                44,
+                21
+              ],
+              "nomeCientifico": "Falha de reparo (BRCA)"
+            },
+            "apoptose": {
+              "nomeCurto": "Escudo BCL-2",
+              "simples": "Bloqueia a apoptose: resiste a 1 golpe fatal.",
+              "statusNome": "Antiapoptose",
+              "resumo": "BCL-2 é uma proteína que segura a apoptose, a autodestruição programada. Use antes de um golpe muito forte: por 3 rodadas, se a vida fosse acabar, ela para em 1. Só funciona uma vez por luta.",
+              "acaoCombate": "O BCL-2 segurou a ordem: por 3 rodadas, um golpe fatal deixa 1 de vida.",
+              "ciencia": "BCL-2 é comum em tumores de mama com receptor de hormônio.",
+              "refs": [],
+              "nomeCientifico": "BCL-2 alto"
+            },
+            "vasos": {
+              "nomeCurto": "Chamado do Ducto",
+              "simples": "Atrai vasos: cura, energia e oxigênio.",
+              "statusNome": "Angiogênese",
+              "resumo": "De dentro do ducto, o tumor libera VEGF, um sinal que faz brotar vasos em volta. Recupera 30% da vida, dá 2 de energia aos outros golpes e acaba com a falta de oxigênio. Precisa de 3 rodadas para voltar.",
+              "acaoCombate": "Vasos brotaram em volta do ducto: vida, energia e oxigênio!",
+              "ciencia": "O ducto não tem vasos por dentro. O oxigênio chega de fora, por difusão.",
+              "refs": [
+                11
+              ]
+            },
+            "plasticidade": {
+              "nomeCurto": "Sono Hormonal",
+              "simples": "Muda de estado: dano recebido cai 65%.",
+              "statusNome": "Latente",
+              "resumo": "A célula quase para e espera. Por 3 rodadas recebe só um terço do dano, mas causa menos dano também. Cuidado: na última defesa, um dos golpes acerta em dobro quem está latente.",
+              "acaoCombate": "A célula quase parou e entrou em latência por 3 rodadas.",
+              "ciencia": "Em camundongos, células de câncer de mama podem ficar dormentes junto a pequenos vasos. A recaída de alguns tumores pode vir muitos anos depois. No jogo, o sono dura mais neste tumor.",
+              "refs": [
+                34
+              ],
+              "nomeCientifico": "Dormência"
+            },
+            "warburg": {
+              "nomeCurto": "Sede de Lactato",
+              "simples": "Libera ácido láctico: corrói por 3 rodadas.",
+              "statusNome": "Acidose",
+              "resumo": "A célula devora glicose e enche o ducto de ácido láctico. Causa dano, e o ácido ainda tira 10 de controle do adversário por 3 rodadas. Também resolve a falta de oxigênio.",
+              "acaoCombate": "O lactato encheu o ducto: o ácido vai corroer por 3 rodadas!",
+              "ciencia": "Fermentar mesmo com oxigênio por perto é o efeito Warburg.",
+              "refs": [
+                4
+              ]
+            },
+            "invasao": {
+              "nomeCurto": "Fila Líder",
+              "simples": "Células-líder abrem caminho em fila.",
+              "statusNome": "Fura a defesa",
+              "resumo": "Uma célula vai na frente e as outras seguem juntas, em fila. Atravessa parte da defesa do adversário. Depois dele é preciso uma rodada de descanso.",
+              "acaoCombate": "A célula-líder abriu caminho e furou parte da defesa!",
+              "ciencia": "Em modelos de câncer de mama, a invasão em grupo foi puxada por células-líder com proteínas de célula basal, como a queratina 14.",
+              "refs": [
+                70
+              ],
+              "nomeCientifico": "Invasão coletiva"
+            }
+          },
           "lutas": {
             "b1": {
-              "local": "Jardim dos Ductos"
+              "local": "Jardim dos Ductos",
+              "papelInimigo": "Células luminais que mantêm o ducto organizado",
+              "dica": "Ficou preso ou lento? Use Quebra do BRCA. Golpes de Crescer funcionam melhor aqui.",
+              "cartao": "O ducto da mama tem uma fileira de células luminais por dentro. Elas se prendem umas às outras e mantêm o centro vazio.",
+              "refs": [],
+              "pista": "A célula ignorou as vizinhas e começou a encher o ducto.",
+              "vinheta": "mama_normal",
+              "tutorial": [
+                "Cada defesa repete uma ordem de golpes. Abra o Guia para ver o que ela costuma fazer.",
+                "Você recebeu uma trava! Use Quebra do BRCA para se soltar."
+              ]
+            },
+            "b2": {
+              "local": "Ronda entre os Ductos",
+              "papelInimigo": "Linfócito residente que sente células estressadas",
+              "dica": "Depois do Alarme NKG2D o golpe vem mais forte. Cure-se ou use Escudo BCL-2 antes dele.",
+              "cartao": "A mama saudável tem linfócitos T gama-delta que moram nela. Eles percebem sinais de estresse sem precisar conhecer o antígeno antes.",
+              "refs": [
+                48
+              ],
+              "pista": "O clone escapou dos linfócitos residentes. Vale olhar como ele se esconde.",
+              "vinheta": "mama_b2"
+            },
+            "b3": {
+              "local": "Posto do Residente",
+              "papelInimigo": "Linfócito T que ficou morando no tecido",
+              "dica": "Quando ele marcar você, use Máscara PD-L1 antes do Golpe Residente.",
+              "cartao": "Alguns linfócitos T CD8 não voltam ao sangue: ficam no tecido e lembram do que já viram. Em câncer triplo-negativo inicial, a assinatura deles se associou a maior sobrevida.",
+              "refs": [
+                49
+              ],
+              "pista": "Há sinais de que o clone põe freio nos linfócitos. Isso pode virar alvo.",
+              "vinheta": "mama_b3"
+            },
+            "b4": {
+              "local": "Ducto Sufocado",
+              "papelInimigo": "Centro do ducto cheio, sem oxigênio",
+              "dica": "Sem oxigênio você perde vida toda rodada. Use Chamado do Ducto ou Sede de Lactato logo no início.",
+              "cartao": "Quando o ducto enche, as células do meio ficam longe dos vasos e morrem. Os restos podem juntar cálcio, que aparece na mamografia.",
+              "refs": [],
+              "pista": "Há microcalcificações no exame: o centro do ducto ficou sem oxigênio.",
+              "vinheta": "mama_b4"
+            },
+            "b5": {
+              "local": "Cerca do Ducto",
+              "papelInimigo": "Células que abraçam o ducto e o contraem",
+              "dica": "Abraço contrátil? Use Sono Hormonal. Fila Líder funciona bem aqui.",
+              "cartao": "Em volta do ducto há células mioepiteliais. Enquanto elas seguram tudo, o tumor é in situ. Em modelos, elas puxaram de volta células que tentavam sair.",
+              "refs": [
+                47
+              ],
+              "pista": "Células passaram da camada mioepitelial: o tumor é invasivo.",
+              "vinheta": "mama_invasao"
+            },
+            "b6": {
+              "local": "Caverna do Osso",
+              "papelInimigo": "Medula óssea, com regras e vigias próprios",
+              "dica": "Não entre em latência na hora do Moinho Ósseo. Golpes de Adaptar funcionam melhor; os de Espalhar, pior.",
+              "cartao": "O osso é um destino comum do câncer de mama. Muitas células que chegam ficam dormentes, e o tumor pode mexer na troca normal do osso.",
+              "refs": [
+                34,
+                14
+              ],
+              "pista": "Há células no osso, e parte delas pode estar dormindo. O cuidado precisa olhar o corpo todo.",
+              "vinheta": "mama_b6"
+            }
+          },
+          "laminas": {
+            "normal": {
+              "titulo": "Ducto normal",
+              "vinheta": "mama_normal",
+              "texto": "Um tubo com o centro vazio: células luminais por dentro e células mioepiteliais por fora.",
+              "refs": []
+            },
+            "displasia": {
+              "titulo": "Hiperplasia ductal atípica",
+              "vinheta": "mama_displasia",
+              "texto": "Células parecidas começam a empilhar e a encher parte do ducto. Não é câncer, mas aumenta o risco.",
+              "refs": []
+            },
+            "insitu": {
+              "titulo": "Carcinoma ductal in situ",
+              "vinheta": "mama_insitu",
+              "texto": "O ducto está cheio e pode ter necrose e cálcio no centro. A camada mioepitelial ainda cerca tudo.",
+              "refs": []
+            },
+            "invasao": {
+              "titulo": "Carcinoma invasivo",
+              "vinheta": "mama_invasao",
+              "texto": "Grupos de células saíram do ducto e estão entre as fibras de colágeno. Não há mais camada mioepitelial em volta delas.",
+              "refs": [
+                47
+              ]
+            }
+          },
+          "tracosDescricao": {
+            "microbioma": {
+              "nomeCurto": "Falha de Reparo",
+              "biologia": "Quando o reparo de quebras falha, o DNA acumula erros mais depressa."
+            }
+          },
+          "falasMapa": [
+            {
+              "id": "npc1",
+              "nome": "Célula Vizinha",
+              "fala": "Eu paro de dividir assim que encosto na vizinha. É boa convivência!"
+            },
+            {
+              "id": "npc2",
+              "nome": "Célula Luminal",
+              "fala": "Moro no ducto. Aqui dentro o centro precisa ficar vazio!"
+            },
+            {
+              "id": "npc3",
+              "nome": "Sentinela do Tecido",
+              "fala": "Se meu DNA estraga feio e não dá pra arrumar, eu me desligo pelo bem do corpo."
+            }
+          ],
+          "encontros": {
+            "travessia": {
+              "titulo": "Do linfático ao sangue",
+              "intro": "Pelos vasos linfáticos a célula pode chegar ao linfonodo da axila e, dali ou direto, ao sangue. Sobreviva a 3 perigos. Repetir a mesma resposta funciona pior."
+            }
+          },
+          "evolucoes": {
+            "insitu": "As células encheram o ducto por dentro. A camada mioepitelial ainda segura o tumor.",
+            "metastatico": "As células aprenderam a sair em fila, com uma líder na frente. Falta passar pela camada mioepitelial."
+          },
+          "clinico": {
+            "acoes": {
+              "cirurgia": {
+                "noTumor": "Retirar só o tumor e fazer radioterapia teve sobrevida semelhante à de retirar a mama inteira, em 20 anos de acompanhamento.",
+                "refsTumor": [
+                  95
+                ]
+              },
+              "quimio": {
+                "noTumor": "São comuns as antraciclinas (como a doxorrubicina) e os taxanos (como o paclitaxel). Reunindo muitos estudos, alguns esquemas com taxano e antraciclina, ou com antraciclina em dose alta, reduziram em cerca de um terço as mortes por câncer de mama.",
+                "refsTumor": [
+                  96
+                ]
+              },
+              "radio": {
+                "noTumor": "Depois de retirar só o tumor, irradiar a mama reduziu a volta da doença no mesmo lado de 39% para 14% em 20 anos.",
+                "refsTumor": [
+                  95
+                ]
+              },
+              "imuno": {
+                "noTumor": "O estudo citado é no tipo triplo-negativo (sem receptor de estrogênio, sem receptor de progesterona e sem HER2 alto), que não é o HER2 alto do jogo. Nele, o pembrolizumabe com quimioterapia elevou de 77% para 85% a parcela de pessoas vivas e sem sinal de que a doença voltou ou piorou em 3 anos.",
+                "refsTumor": [
+                  93
+                ]
+              },
+              "alvo": {
+                "noTumor": "Quando o tumor tem HER2 demais, o trastuzumabe se prende a ele. Somado à quimioterapia na doença com metástase, metade das pessoas viveu mais de 25,1 meses, contra 20,3. O coração precisa ser acompanhado.",
+                "refsTumor": [
+                  45
+                ]
+              },
+              "antivegf": {
+                "noTumor": "Com paclitaxel, o bevacizumabe atrasou a piora da doença: metade das pessoas ficou sem piora por mais de 11,8 meses, contra 5,9. A sobrevida total não melhorou.",
+                "refsTumor": [
+                  94
+                ]
+              },
+              "parp": {
+                "noTumor": "Os estudos do olaparibe foram em tumores sem HER2 alto e com BRCA1 ou BRCA2 alterado herdado. Com metástase, metade das pessoas ficou sem piora por mais de 7,0 meses, contra 4,2. Juntar HER2 alto e BRCA alterado, como no jogo, é uma simplificação.",
+                "refsTumor": [
+                  44,
+                  92
+                ]
+              }
             }
           }
         }
-      }
+      },
+      "trajeto": "Ducto → hiperplasia atípica → carcinoma ductal in situ → além da camada mioepitelial → osso"
     },
     "pulmao": {
       "nome": "Pulmão",
@@ -1086,8 +2388,249 @@
           "Célula Displásica",
           "Adenocarcinoma in situ",
           "Adenocarcinoma Invasivo"
-        ]
-      }
+        ],
+        "textos": {
+          "golpesDescricao": {
+            "sinal": {
+              "nomeCurto": "Alarme do EGFR",
+              "simples": "Autoestímulo: cada uso aumenta sua força.",
+              "statusNome": "EGFR ligado",
+              "resumo": "Um receptor EGFR mutado fica ligado mesmo sem ordem de crescer. Soma erros no DNA. Causa dano e aumenta sua força em 20% até o fim da luta. Acumula até 3 vezes.",
+              "acaoCombate": "O EGFR disparou sozinho. Dano causado e força em alta!",
+              "ciencia": "Em parte dos cânceres de pulmão, mutações no EGFR explicam a boa resposta a remédios como o gefitinibe. Outros têm mutação em KRAS.",
+              "refs": [
+                59
+              ],
+              "nomeCientifico": "EGFR mutado"
+            },
+            "freio": {
+              "nomeCurto": "Queda do Guardião",
+              "simples": "Derruba p53 e RB: remove travas e bloqueios.",
+              "statusNome": "Sem freios",
+              "resumo": "O p53 e o RB são proteínas que freiam a divisão. Causa dano, remove travas, lentidão e enfraquecimento, e por 3 rodadas novas travas não pegam. Custa mais erros no DNA.",
+              "acaoCombate": "Os guardiões caíram: travas removidas e proteção por 3 rodadas!",
+              "ciencia": "O cigarro deixa marcas típicas no DNA do pulmão. O p53 é um dos genes mais alterados nesse câncer.",
+              "refs": [
+                68
+              ]
+            },
+            "vasos": {
+              "nomeCurto": "Carona nos Vasos",
+              "simples": "Usa vasos prontos: cura, energia, oxigênio.",
+              "statusNome": "Vasos cooptados",
+              "resumo": "Em vez de esperar vasos novos, o tumor cresce agarrado aos que já existem. Recupera 30% da vida, dá 2 de energia aos outros golpes e acaba com a falta de oxigênio. Precisa de 3 rodadas para voltar.",
+              "acaoCombate": "O clone se agarrou aos vasos do pulmão: vida, energia e oxigênio!",
+              "ciencia": "Usar vasos prontos chama-se cooptação vascular. O pulmão tem muitos capilares. No jogo, este golpe também libera o anti-VEGF no cuidado.",
+              "refs": []
+            },
+            "pdl1": {
+              "nomeCurto": "Máscara PD-L1",
+              "simples": "Inibe os linfócitos T e atrapalha as NK.",
+              "statusNome": "Escudo imune",
+              "resumo": "PD-L1 é uma proteína que manda o linfócito T parar. Por 4 rodadas, o dano dele cai pela metade e o da defesa inata, como a NK, cai um pouco. Não ajuda contra obstáculos do tecido.",
+              "acaoCombate": "A máscara PD-L1 subiu: por 4 rodadas, as células de defesa perdem força!",
+              "ciencia": "A imunoterapia contra PD-1 e PD-L1 é muito usada em câncer de pulmão. No jogo, a máscara dura mais neste tumor.",
+              "refs": [
+                37
+              ]
+            },
+            "plasticidade": {
+              "nomeCurto": "Troca de Linhagem",
+              "simples": "Muda de identidade: dano recebido cai 65%.",
+              "statusNome": "Latente",
+              "resumo": "A célula troca de identidade e some do alvo. Por 2 rodadas recebe só um terço do dano, mas causa menos dano também. Cuidado: na última defesa, um dos golpes acerta em dobro quem está latente.",
+              "acaoCombate": "A célula trocou de identidade e entrou em latência por 2 rodadas.",
+              "ciencia": "Em 37 pessoas com tumor resistente a remédios contra EGFR, 5 tiveram o tumor transformado em outro tipo, o de pequenas células.",
+              "refs": [
+                60
+              ],
+              "nomeCientifico": "Transformação histológica"
+            },
+            "invasao": {
+              "nomeCurto": "Maré Alveolar",
+              "simples": "Invade e rompe a malha elástica.",
+              "statusNome": "Fura a defesa",
+              "resumo": "As células saem da parede do alvéolo e empurram a malha em volta, com ajuda de enzimas. Atravessa parte da defesa do adversário. Depois dele é preciso uma rodada de descanso.",
+              "acaoCombate": "O clone rompeu a malha e furou parte da defesa!",
+              "ciencia": "O patologista separa a parte que só reveste os alvéolos, chamada lepídica, da parte que invade.",
+              "refs": [
+                69
+              ],
+              "nomeCientifico": "Invasão do estroma"
+            }
+          },
+          "lutas": {
+            "b1": {
+              "local": "Jardim dos Alvéolos",
+              "papelInimigo": "Células do alvéolo que mantêm a parede fina",
+              "dica": "Ficou preso ou lento? Use Queda do Guardião. Golpes de Crescer funcionam melhor aqui.",
+              "cartao": "O alvéolo é uma bolha de ar de parede finíssima. Suas células se prendem umas às outras e produzem surfactante, que não deixa a bolha fechar.",
+              "refs": [],
+              "pista": "A célula engrossou a parede do alvéolo e não parou mais.",
+              "vinheta": "pulmao_normal",
+              "tutorial": [
+                "Cada defesa repete uma ordem de golpes. Abra o Guia para ver o que ela costuma fazer.",
+                "Você recebeu uma trava! Use Queda do Guardião para se soltar."
+              ]
+            },
+            "b2": {
+              "local": "Ronda dos Capilares",
+              "papelInimigo": "Guarda veloz que sai do sangue",
+              "dica": "Chuva de Elastase é o golpe mais forte dele. Cure-se ou use Recusa da Morte antes.",
+              "cartao": "O neutrófilo é uma célula de defesa muito comum no sangue. Em tumores de pulmão iniciais, ele estimulou linfócitos T. Em outras situações, pode ajudar o tumor.",
+              "refs": [
+                50
+              ],
+              "pista": "O clone sobreviveu aos neutrófilos. Vale olhar a inflamação em volta.",
+              "vinheta": "pulmao_b2"
+            },
+            "b3": {
+              "local": "Acampamento Linfoide",
+              "papelInimigo": "Posto de linfócitos montado dentro do pulmão",
+              "dica": "Quando ele marcar você, use Máscara PD-L1 antes dos golpes fortes.",
+              "cartao": "Perto do tumor podem surgir estruturas linfoides, pequenos postos com linfócitos T e B. No câncer de pulmão inicial, sinais delas se associaram a maior sobrevida.",
+              "refs": [
+                51
+              ],
+              "pista": "Há linfócitos organizados perto do tumor, e o clone põe freio neles. Isso pode virar alvo.",
+              "vinheta": "pulmao_b3"
+            },
+            "b4": {
+              "local": "Alvéolos Fechados",
+              "papelInimigo": "Bolhas colapsadas, com cicatriz e sem ar",
+              "dica": "Sem oxigênio você perde vida toda rodada. Use Carona nos Vasos ou Fúria de Warburg logo no início.",
+              "cartao": "No centro de muitos adenocarcinomas os alvéolos se fecham e surge cicatriz. Ali chega pouco ar e pouco sangue.",
+              "refs": [
+                69
+              ],
+              "pista": "O centro do nódulo ficou denso na tomografia.",
+              "vinheta": "pulmao_b4"
+            },
+            "b5": {
+              "local": "Malha do Pulmão",
+              "papelInimigo": "Fibras elásticas que sustentam a parede",
+              "dica": "Fôlego preso? Use Troca de Linhagem. Maré Alveolar funciona bem aqui.",
+              "cartao": "O pulmão é sustentado por fibras elásticas e por uma membrana basal fina. Enquanto o tumor só reveste os alvéolos, ele é in situ. Invadir é romper essa sustentação.",
+              "refs": [
+                69
+              ],
+              "pista": "A sustentação do pulmão foi rompida: o tumor deixou de ser in situ.",
+              "vinheta": "pulmao_invasao"
+            },
+            "b6": {
+              "local": "Cidade dos Astrócitos",
+              "papelInimigo": "Cérebro, com regras e vigias próprios",
+              "dica": "Não entre em latência na hora do Corte de Plasmina. Golpes de Adaptar funcionam melhor; os de Espalhar, pior.",
+              "cartao": "O cérebro é um destino comum do câncer de pulmão, mas a maioria das células que chegam morre. Em camundongos, a plasmina do tecido foi uma das defesas.",
+              "refs": [
+                52
+              ],
+              "pista": "Há células no cérebro. O cuidado precisa olhar o corpo todo.",
+              "vinheta": "pulmao_b6"
+            }
+          },
+          "laminas": {
+            "normal": {
+              "titulo": "Alvéolo normal",
+              "vinheta": "pulmao_normal",
+              "texto": "Parede finíssima, muito espaço para o ar e capilares por perto.",
+              "refs": []
+            },
+            "displasia": {
+              "titulo": "Hiperplasia adenomatosa atípica",
+              "vinheta": "pulmao_displasia",
+              "texto": "Um trechinho em que células um pouco maiores revestem os alvéolos. O resto continua arejado.",
+              "refs": [
+                69
+              ]
+            },
+            "insitu": {
+              "titulo": "Adenocarcinoma in situ",
+              "vinheta": "pulmao_insitu",
+              "texto": "Células do tumor revestem a parede dos alvéolos como um colar de contas, sem romper nada.",
+              "refs": [
+                69
+              ]
+            },
+            "invasao": {
+              "titulo": "Adenocarcinoma invasivo",
+              "vinheta": "pulmao_invasao",
+              "texto": "Glândulas irregulares no meio de cicatriz. A parede dos alvéolos se perdeu.",
+              "refs": [
+                69
+              ]
+            }
+          },
+          "tracosDescricao": {
+            "microbioma": {
+              "nomeCurto": "Marca da Fumaça",
+              "biologia": "A fumaça do cigarro tem substâncias que ferem o DNA e deixam marcas típicas nas mutações. Nem todo câncer de pulmão vem do cigarro."
+            }
+          },
+          "falasMapa": [
+            {
+              "id": "npc1",
+              "nome": "Célula Vizinha",
+              "fala": "Eu paro de dividir assim que encosto na vizinha. É boa convivência!"
+            },
+            {
+              "id": "npc2",
+              "nome": "Célula Alveolar",
+              "fala": "Moro na parede do alvéolo. Sou fininha para o oxigênio passar!"
+            },
+            {
+              "id": "npc3",
+              "nome": "Sentinela do Tecido",
+              "fala": "Se meu DNA estraga feio e não dá pra arrumar, eu me desligo pelo bem do corpo."
+            }
+          ],
+          "evolucoes": {
+            "insitu": "As células cobrem os alvéolos por dentro, sem invadir.",
+            "metastatico": "O tumor forma glândulas em volta de uma cicatriz. Falta vencer a malha elástica do pulmão."
+          },
+          "clinico": {
+            "acoes": {
+              "cirurgia": {
+                "noTumor": "Em tumores de até 2 cm na periferia do pulmão, retirar só um segmento (um pedaço pequeno de um lobo) não foi pior que retirar o lobo inteiro (uma das cinco grandes partes do pulmão): 94% contra 91% de pessoas vivas em 5 anos. A volta local foi mais comum.",
+                "refsTumor": [
+                  101
+                ]
+              },
+              "quimio": {
+                "noTumor": "A cisplatina é uma das mais usadas. Dada depois de uma cirurgia que retirou todo o tumor, deixou cerca de 5 pessoas a mais em cada 100 vivas em 5 anos.",
+                "refsTumor": [
+                  99
+                ]
+              },
+              "radio": {
+                "noTumor": "Na doença inicial, a radioterapia estereotáxica (feixes muito precisos, em poucas sessões) concentra dose alta no tumor. Um estudo com só 58 pessoas sugeriu que ela pode ser alternativa à cirurgia. Os próprios autores pedem mais estudos.",
+                "refsTumor": [
+                  102
+                ]
+              },
+              "imuno": {
+                "noTumor": "No câncer de pulmão não escamoso (o tipo mais comum, como o adenocarcinoma) com metástase e sem alteração em EGFR ou ALK, que têm remédio próprio, somar pembrolizumabe à quimioterapia elevou de 49% para 69% a parcela de pessoas vivas em 1 ano.",
+                "refsTumor": [
+                  98
+                ]
+              },
+              "alvo": {
+                "noTumor": "Se o gene EGFR está mutado, a célula recebe sinal de crescimento o tempo todo. Há comprimidos que bloqueiam esse receptor. Com osimertinibe, metade das pessoas ficou sem piora por mais de 18,9 meses, contra 10,2 com os bloqueadores mais antigos.",
+                "refsTumor": [
+                  97
+                ]
+              },
+              "antivegf": {
+                "noTumor": "O bevacizumabe com quimioterapia fez metade das pessoas viver mais de 12,3 meses, contra 10,3. O estudo deixou de fora o tipo escamoso (que se forma no revestimento dos brônquios). Houve mais sangramento, com mortes por hemorragia no pulmão.",
+                "refsTumor": [
+                  100
+                ]
+              }
+            }
+          }
+        }
+      },
+      "trajeto": "Alvéolo → hiperplasia adenomatosa atípica → adenocarcinoma in situ → além da malha elástica → cérebro"
     },
     "pele": {
       "nome": "Pele (melanócito)",
@@ -1100,17 +2643,264 @@
           "Melanoma in situ",
           "Melanoma Invasivo"
         ],
-        "chefes": {
-          "b1": "Barreira Epidérmica"
-        },
         "textos": {
+          "golpesDescricao": {
+            "sinal": {
+              "nomeCurto": "Ordem BRAF",
+              "simples": "Autoestímulo: cada uso aumenta sua força.",
+              "statusNome": "BRAF ligado",
+              "resumo": "A mutação V600E deixa a proteína BRAF ligada, repetindo a ordem de crescer. Causa dano e aumenta sua força em 20% até o fim da luta. Acumula até 3 vezes.",
+              "acaoCombate": "O BRAF repetiu a ordem de crescer. Dano causado e força em alta!",
+              "ciencia": "A mutação em BRAF é comum em melanomas, mas também em pintas benignas: sozinha, não basta.",
+              "refs": [
+                58,
+                66
+              ],
+              "nomeCientifico": "BRAF V600E"
+            },
+            "freio": {
+              "nomeCurto": "Apagão do p16",
+              "simples": "Apaga CDKN2A: remove travas e bloqueios.",
+              "statusNome": "Sem freios",
+              "resumo": "O gene CDKN2A faz a proteína p16, que freia a divisão. Causa dano, remove travas, lentidão e enfraquecimento, e por 3 rodadas novas travas não pegam. Custa mais erros no DNA.",
+              "acaoCombate": "O p16 apagou: travas removidas e proteção por 3 rodadas!",
+              "ciencia": "Num estudo, a perda das duas cópias de CDKN2A só apareceu em melanomas invasivos. O jogo adianta esse passo para você ter o golpe desde o início.",
+              "refs": [
+                66
+              ],
+              "nomeCientifico": "Perda de CDKN2A (p16)"
+            },
+            "telomerase": {
+              "nomeCurto": "Faísca do TERT",
+              "simples": "Renova os telômeros: cura e evita desgaste.",
+              "statusNome": "Sem desgaste",
+              "resumo": "Mutações no promotor do TERT religam a telomerase. Telômeros são as pontas dos cromossomos, que encurtam a cada divisão. Recupera 35% da vida. A partir da rodada 6 toda célula se desgasta e perde vida; quem usou este poder não se desgasta. Precisa de 2 rodadas para voltar.",
+              "acaoCombate": "O TERT acendeu: vida recuperada e sem desgaste nesta luta!",
+              "ciencia": "Em um estudo, 77% das áreas intermediárias ou de melanoma in situ já tinham mutação no promotor do TERT.",
+              "refs": [
+                66
+              ],
+              "nomeCientifico": "Promotor do TERT mutado"
+            },
+            "vasos": {
+              "nomeCurto": "Chamado da Derme",
+              "simples": "Atrai vasos: cura, energia e oxigênio.",
+              "statusNome": "Angiogênese",
+              "resumo": "O tumor chama vasos da derme com VEGF. Recupera 25% da vida, dá 2 de energia aos outros golpes e acaba com a falta de oxigênio. Precisa de 2 rodadas para voltar.",
+              "acaoCombate": "Vasos da derme se aproximaram: vida, energia e oxigênio!",
+              "ciencia": "A epiderme não tem vasos. Quem desce até a derme os encontra. No jogo, o chamado cura menos, mas volta mais cedo.",
+              "refs": [
+                11
+              ]
+            },
+            "plasticidade": {
+              "nomeCurto": "Dança do MITF",
+              "simples": "Muda de estado: dano recebido cai 65%.",
+              "statusNome": "Latente",
+              "resumo": "A célula troca o estado de crescer pelo de se mover. Por 2 rodadas recebe só um terço do dano, mas causa menos dano também. Cuidado: na última defesa, um dos golpes acerta em dobro quem está latente.",
+              "acaoCombate": "A célula trocou de estado e entrou em latência por 2 rodadas.",
+              "ciencia": "Em camundongos, células de melanoma alternaram entre um estado de crescer e um de invadir.",
+              "refs": [
+                62
+              ],
+              "nomeCientifico": "Troca de fenótipo"
+            },
+            "invasao": {
+              "nomeCurto": "Mergulho Dérmico",
+              "simples": "Desce pela junção e fura a defesa.",
+              "statusNome": "Fura a defesa",
+              "resumo": "A célula estica braços, solta enzimas e desce para a derme. Atravessa parte da defesa do adversário. Depois dele é preciso uma rodada de descanso.",
+              "acaoCombate": "O clone mergulhou na derme e furou parte da defesa!",
+              "ciencia": "A profundidade do melanoma, medida em milímetros, ajuda a estimar o risco.",
+              "refs": [],
+              "nomeCientifico": "Crescimento vertical"
+            }
+          },
           "lutas": {
             "b1": {
-              "local": "Jardim da Epiderme"
+              "local": "Jardim da Epiderme",
+              "papelInimigo": "Células da pele que controlam o melanócito",
+              "dica": "Ficou preso ou fraco? Use Apagão do p16. Golpes de Crescer funcionam melhor aqui.",
+              "cartao": "Cada melanócito vive cercado de queratinócitos, que controlam quanto ele cresce. Em laboratório, a E-caderina fez parte desse controle.",
+              "refs": [
+                53
+              ],
+              "pista": "O melanócito deixou de obedecer aos queratinócitos.",
+              "vinheta": "pele_normal",
+              "tutorial": [
+                "Cada defesa repete uma ordem de golpes. Abra o Guia para ver o que ela costuma fazer.",
+                "Você recebeu uma trava! Use Apagão do p16 para se soltar."
+              ]
+            },
+            "b2": {
+              "local": "Lanternas da Epiderme",
+              "papelInimigo": "Célula que colhe antígenos e dá o alarme",
+              "dica": "Depois da Coleta de Antígeno o golpe vem mais forte. Cure-se ou use Recusa da Morte antes.",
+              "cartao": "Células de Langerhans ficam entre os queratinócitos, com braços longos. Elas colhem pedaços do que encontram e mostram aos linfócitos T.",
+              "refs": [],
+              "pista": "O clone passou pela Langerhans. Vale olhar como ele se esconde.",
+              "vinheta": "pele_b2"
+            },
+            "b3": {
+              "local": "Campo das Manchas",
+              "papelInimigo": "Linfócito T que reconhece proteínas do melanócito",
+              "dica": "Quando ele marcar você, use Máscara PD-L1 antes da Lança de Melanina.",
+              "cartao": "Linfócitos T podem reconhecer proteínas do melanócito e também as geradas por mutações. Por isso, soltar o freio dos linfócitos é um caminho importante no melanoma.",
+              "refs": [
+                6
+              ],
+              "pista": "Há sinais de que o clone põe freio nos linfócitos. Isso pode virar alvo.",
+              "vinheta": "pele_b3"
+            },
+            "b4": {
+              "local": "Deserto da Epiderme",
+              "papelInimigo": "Camadas secas, sem vasos e com muito sol",
+              "dica": "Sem oxigênio você perde vida toda rodada. Use Chamado da Derme ou Fúria de Warburg logo no início.",
+              "cartao": "A epiderme não tem vasos, e a pele tem pouco oxigênio. No jogo, isso é um obstáculo. Em laboratório, esse mesmo ambiente também ajudou a transformar melanócitos.",
+              "refs": [
+                54
+              ],
+              "pista": "O tumor aprendeu a viver com pouco oxigênio. Ver se ele chamou vasos novos.",
+              "vinheta": "pele_b4"
+            },
+            "b5": {
+              "local": "Junção Ondulada",
+              "papelInimigo": "Faixa que prende a epiderme à derme",
+              "dica": "Cordas esticadas? Use Dança do MITF. Mergulho Dérmico funciona bem aqui.",
+              "cartao": "A junção dermoepidérmica é uma membrana basal presa com rebites e cordas. Acima dela, o melanoma é in situ. Abaixo, ele encontra vasos.",
+              "refs": [
+                32,
+                33
+              ],
+              "pista": "A junção foi rompida: o melanoma chegou à derme.",
+              "vinheta": "pele_invasao"
+            },
+            "b6": {
+              "local": "Céu do Pulmão",
+              "papelInimigo": "Pulmão, com oxigênio de sobra e vigias próprios",
+              "dica": "Não entre em latência na hora da Tempestade de Oxigênio. Golpes de Adaptar funcionam melhor; os de Espalhar, pior.",
+              "cartao": "O pulmão é um destino comum do melanoma. Em camundongos, o estresse oxidativo limitou as células que tentaram se espalhar.",
+              "refs": [
+                27
+              ],
+              "pista": "Há células no pulmão. O cuidado precisa olhar o corpo todo.",
+              "vinheta": "pele_b6"
+            }
+          },
+          "laminas": {
+            "normal": {
+              "titulo": "Pele normal",
+              "vinheta": "pele_normal",
+              "texto": "Camadas de queratinócitos e poucos melanócitos, espaçados na base. A junção embaixo é ondulada e inteira.",
+              "refs": []
+            },
+            "displasia": {
+              "titulo": "Pinta atípica",
+              "vinheta": "pele_displasia",
+              "texto": "Ninhos irregulares de melanócitos na junção. A maioria das pintas assim nunca vira melanoma.",
+              "refs": []
+            },
+            "insitu": {
+              "titulo": "Melanoma in situ",
+              "vinheta": "pele_insitu",
+              "texto": "Melanócitos alterados sobem por todas as camadas da epiderme, mas nenhum passou da junção.",
+              "refs": []
+            },
+            "invasao": {
+              "titulo": "Melanoma invasivo",
+              "vinheta": "pele_invasao",
+              "texto": "Um ninho de células atravessou a junção e desceu para a derme.",
+              "refs": []
+            }
+          },
+          "tracosDescricao": {
+            "microbioma": {
+              "nomeCurto": "Queimadura de Sol",
+              "biologia": "A luz ultravioleta fere o DNA e deixa marcas típicas nas mutações do melanoma."
+            }
+          },
+          "falasMapa": [
+            {
+              "id": "npc1",
+              "nome": "Célula Vizinha",
+              "fala": "Eu paro de dividir assim que encosto na vizinha. É boa convivência!"
+            },
+            {
+              "id": "npc2",
+              "nome": "Queratinócito",
+              "fala": "Sou um queratinócito. Nasço na base, subo e viro uma escama protetora!"
+            },
+            {
+              "id": "npc3",
+              "nome": "Sentinela do Tecido",
+              "fala": "Se meu DNA estraga feio e não dá pra arrumar, eu me desligo pelo bem do corpo."
+            }
+          ],
+          "encontros": {
+            "travessia": {
+              "titulo": "Da derme ao sangue",
+              "intro": "Na derme há vasos linfáticos e de sangue. Solta da matriz, quase toda célula morre aqui. Sobreviva a 3 perigos. Repetir a mesma resposta funciona pior."
+            }
+          },
+          "evolucoes": {
+            "insitu": "Melanócitos alterados se espalham e sobem pela epiderme, ainda sem descer.",
+            "metastatico": "O melanoma ganhou força para crescer para baixo. Falta atravessar a junção dermoepidérmica."
+          },
+          "clinico": {
+            "acoes": {
+              "cirurgia": {
+                "noTumor": "Depois de achar melanoma no linfonodo sentinela (o primeiro gânglio que recebe a drenagem do tumor), retirar os demais linfonodos da região não aumentou a parcela sem morte por melanoma em 3 anos (86% nos dois grupos) e causou mais inchaço do braço ou da perna (24% contra 6%).",
+                "refsTumor": [
+                  107
+                ]
+              },
+              "quimio": {
+                "noTumor": "A dacarbazina e a temozolomida tiveram efeito parecido e curto no melanoma avançado: metade das pessoas viveu mais de 6,4 meses com a primeira e mais de 7,7 com a segunda. Os estudos mais novos são de imunoterapia e terapia-alvo.",
+                "refsTumor": [
+                  103
+                ]
+              },
+              "radio": {
+                "noTumor": "Depois de retirar os linfonodos (gânglios) em casos de alto risco, a radioterapia reduziu a volta da doença naquela região, mas não aumentou a sobrevida.",
+                "refsTumor": [
+                  104
+                ]
+              },
+              "imuno": {
+                "noTumor": "No melanoma avançado, nivolumabe com ipilimumabe manteve vivas 58% das pessoas em 3 anos, contra 34% só com ipilimumabe.",
+                "refsTumor": [
+                  105
+                ]
+              },
+              "alvo": {
+                "noTumor": "Com a mutação BRAF V600 (que deixa a proteína BRAF sempre ativa), usa-se um par: dabrafenibe trava o BRAF e trametinibe trava o MEK, a peça seguinte. Em 1 ano, 72% estavam vivos, contra 65% com vemurafenibe sozinho.",
+                "refsTumor": [
+                  106
+                ]
+              },
+              "antivegf": {
+                "noTumor": "Depois da cirurgia, em casos de alto risco, o bevacizumabe atrasou um pouco a volta da doença, mas a sobrevida em 5 anos foi igual (64%).",
+                "refsTumor": [
+                  108
+                ]
+              },
+              "ferroptose": {
+                "noTumor": "Em células de melanoma cultivadas em laboratório e em tumores de pacientes, as que mudam de estado para resistir à terapia-alvo ficaram mais sensíveis à ferroptose (um tipo de morte celular que depende de ferro). É dado de laboratório.",
+                "refsTumor": [
+                  110
+                ]
+              },
+              "pausa": {
+                "noTumor": "No estudo S1320, pausar e voltar com a terapia-alvo foi pior: metade das pessoas ficou sem piora por mais de 5,5 meses com pausas e por mais de 9,0 sem pausas. A sobrevida total foi parecida.",
+                "refsTumor": [
+                  109
+                ]
+              }
             }
           }
         }
-      }
+      },
+      "trajeto": "Melanócito → pinta atípica → melanoma in situ → além da junção dermoepidérmica → pulmão"
     },
     "glia": {
       "nome": "Glia (glioblastoma)",
@@ -1127,96 +2917,30 @@
           "Glioma em Expansão",
           "Glioblastoma"
         ],
-        "chefes": {
-          "b1": "Vizinhança Glial",
-          "b5": "Matriz Cerebral",
-          "b6": "Hemisfério Oposto"
-        },
         "cenarios": {
           "insitu": "Ainda pequeno",
           "invasivo": "Infiltrado no cérebro",
           "metastatico": "Nos dois hemisférios"
         },
         "textos": {
-          "lutas": {
-            "b1": {
-              "local": "Jardim dos Astrócitos",
-              "cartao": "No cérebro, células da glia se encostam, se comunicam e mantêm a ordem em volta dos neurônios. Uma célula alterada precisa escapar desse controle.",
-              "refs": []
-            },
-            "b2": {
-              "cartao": "A célula NK procura quem tirou o \"crachá\" (MHC-I). No cérebro ela é pouco comum: quem faz a maior parte da ronda é a micróglia. Mantivemos a NK no jogo por simplicidade."
-            },
-            "b5": {
-              "local": "Malha do Cérebro",
-              "papelInimigo": "Malha que preenche o espaço entre as células do cérebro",
-              "dica": "Matriz tensionada? Use Latência Camaleônica. Garra Proteolítica funciona bem aqui.",
-              "cartao": "O glioblastoma não nasce de epitélio, então não há membrana basal de epitélio para romper nem fase in situ. Ele se infiltra entre as células, seguindo vasos e fibras nervosas.",
-              "refs": [
-                43
-              ],
-              "pista": "As células se infiltraram no tecido em volta: a cirurgia não alcança todas."
-            },
-            "b6": {
-              "local": "Além do Corpo Caloso",
-              "papelInimigo": "O outro lado do cérebro, com regras e vigias próprios",
-              "cartao": "O glioblastoma costuma se espalhar dentro do próprio cérebro e pode cruzar para o outro hemisfério. Metástase fora do cérebro é rara, mas em um estudo havia células tumorais no sangue de 29 de 141 pacientes.",
-              "refs": [
-                42,
-                43
-              ],
-              "pista": "Há células longe do tumor visível, no próprio cérebro. O cuidado precisa olhar além da borda."
-            },
-            "interludio": {
-              "quadros": [
-                "Começou com uma célula, pequena demais para qualquer exame.",
-                "Virou uma massa, misturada ao tecido do cérebro.",
-                "Um dia vem um sintoma novo, e a ressonância mostra.",
-                "E o exame é de alguém: a Cida. Na sala, há uma equipe esperando por ela."
-              ],
-              "cartao": "Não existe exame de rastreamento de rotina para glioblastoma. Ele costuma ser descoberto pelos sintomas."
-            }
-          },
-          "golpesInimigosDescricao": {
-            "caderina": {
-              "ciencia": "Caderinas são proteínas que prendem uma célula na outra. Mudanças nelas participam da infiltração de vários tumores.",
-              "refs": []
-            },
-            "colageno": {
-              "nomeCurto": "Rede de Hialuronano",
-              "acaoCombate": "A rede de hialuronano segurou com força!",
-              "ciencia": "A matriz do cérebro é rica em hialuronano, um açúcar longo, e tem pouco colágeno fibroso.",
-              "refs": []
-            },
-            "quiescencia": {
-              "ciencia": "No jogo, o tecido distante também freia a divisão. A evidência de dormência citada aqui vem de mama, em camundongos; não a transferimos para glioblastoma."
-            },
-            "radicais": {
-              "ciencia": "No jogo, o estresse oxidativo soma erros no DNA. A evidência citada vem de melanoma humano implantado em camundongo; não a transferimos para glioblastoma."
-            },
-            "vigia": {
-              "nomeCurto": "Sentinela Microglial",
-              "ciencia": "A micróglia é a célula de defesa residente do cérebro.",
-              "refs": []
-            },
-            "captura": {
-              "ciencia": "No jogo, a patrulha local é uma só. No cérebro, o papel principal é da micróglia e de macrófagos.",
-              "refs": []
-            }
-          },
           "encontros": {
             "macrofago": {
-              "titulo": "Uma micróglia se aproxima",
-              "intro": "É a célula de defesa residente do cérebro. Você tem 3 rodadas. Sobreviva ou tente trazê-la para o seu lado.",
+              "titulo": "Um macrófago vindo do sangue se aproxima",
+              "intro": "Ele chegou pelo sangue, não é a micróglia que mora aqui. Você tem 3 rodadas. Sobreviva ou tente trazê-lo para o seu lado.",
               "ameacas": {
-                "fagocitose": "Ela abre os braços para engolir você.",
-                "patrulha": "Ela estica os ramos em volta, desconfiada."
+                "fagocitose": "Ele abre os braços para engolir você.",
+                "patrulha": "Ele examina em volta, desconfiado."
               },
-              "vitoria": "Você escapou da micróglia.",
-              "recrutou": "A micróglia mudou de comportamento e passou a ajudar o clone!",
-              "derrota": "A micróglia engoliu boa parte do clone. Sobrou um subclone com mais erros no DNA.",
-              "ciencia": "CD47 funciona como sinal de \"não me coma\" ao se ligar à SIRPα de macrófagos. A evidência citada é de leucemia; aqui usamos a mesma ideia para a micróglia.",
-              "pista": "Há micróglia e macrófagos junto do tumor: a imunoterapia pode render um pouco menos."
+              "vitoria": "Você escapou do macrófago.",
+              "recrutou": "O macrófago mudou de comportamento e passou a ajudar o clone!",
+              "derrota": "O macrófago engoliu boa parte do clone. Sobrou um subclone com mais erros no DNA.",
+              "ciencia": "Em camundongos, macrófagos vindos da medula óssea são abundantes em tumores do cérebro, além da micróglia. CD47 é o sinal de \"não me coma\"; a evidência citada dele é de leucemia.",
+              "pista": "Há micróglia e macrófagos junto do tumor: a imunoterapia pode render um pouco menos.",
+              "refs": [
+                67,
+                19,
+                20
+              ]
             },
             "travessia": {
               "titulo": "Pelas fibras nervosas",
@@ -1250,20 +2974,6 @@
               "pista": "O clone se espalhou pelo cérebro: a borda vista no exame não mostra todas as células."
             }
           },
-          "laminas": {
-            "normal": {
-              "titulo": "Epitélio normal (exemplo)"
-            },
-            "displasia": {
-              "titulo": "Displasia (exemplo de epitélio)"
-            },
-            "insitu": {
-              "titulo": "Carcinoma in situ (exemplo)"
-            },
-            "invasao": {
-              "titulo": "Invasão (exemplo de epitélio)"
-            }
-          },
           "dialogos": {
             "fim_remissao": [
               {
@@ -1275,9 +2985,329 @@
                 "fala": "Continuo indo às consultas. E remarquei a viagem que eu tinha adiado."
               }
             ]
+          },
+          "golpesDescricao": {
+            "sinal": {
+              "nomeCurto": "Eco do EGFRvIII",
+              "simples": "Autoestímulo: cada uso aumenta sua força.",
+              "statusNome": "EGFR ligado",
+              "resumo": "Um receptor EGFR encurtado, o EGFRvIII, sinaliza sem receber ordem. Causa dano e aumenta sua força em 20% até o fim da luta. Acumula até 3 vezes.",
+              "acaoCombate": "O EGFRvIII ecoou sozinho. Dano causado e força em alta!",
+              "ciencia": "Alterações em EGFR estão entre as mais comuns do glioblastoma.",
+              "refs": [
+                65
+              ],
+              "nomeCientifico": "EGFR alterado"
+            },
+            "freio": {
+              "nomeCurto": "Perda do PTEN",
+              "simples": "Tira o freio PTEN: remove travas.",
+              "statusNome": "Sem freios",
+              "resumo": "O PTEN é uma proteína que freia o crescimento. Causa dano, remove travas, lentidão e enfraquecimento, e por 3 rodadas novas travas não pegam. Custa mais erros no DNA.",
+              "acaoCombate": "O PTEN sumiu: travas removidas e proteção por 3 rodadas!",
+              "ciencia": "Perdas de PTEN e falhas nas vias de p53 e RB são frequentes no glioblastoma.",
+              "refs": [
+                65
+              ],
+              "nomeCientifico": "Perda de PTEN"
+            },
+            "telomerase": {
+              "nomeCurto": "Faísca do TERT",
+              "simples": "Renova os telômeros: cura e evita desgaste.",
+              "statusNome": "Sem desgaste",
+              "resumo": "Mutações no promotor do TERT religam a telomerase. Telômeros são as pontas dos cromossomos, que encurtam a cada divisão. Recupera 35% da vida. A partir da rodada 6 toda célula se desgasta e perde vida; quem usou este poder não se desgasta. Precisa de 2 rodadas para voltar.",
+              "acaoCombate": "O TERT acendeu: vida recuperada e sem desgaste nesta luta!",
+              "ciencia": "Mutações no promotor do TERT são frequentes em gliomas.",
+              "refs": [
+                61
+              ],
+              "nomeCientifico": "Promotor do TERT mutado"
+            },
+            "vasos": {
+              "nomeCurto": "Novelo de Vasos",
+              "simples": "Brota vasos em novelo: cura e oxigênio.",
+              "statusNome": "Angiogênese",
+              "resumo": "O tumor libera muito VEGF, e os vasos crescem em novelos. Recupera 35% da vida, dá 2 de energia aos outros golpes e acaba com a falta de oxigênio. Precisa de 4 rodadas para voltar.",
+              "acaoCombate": "Novelos de vasos brotaram: vida, energia e oxigênio!",
+              "ciencia": "A proliferação microvascular é uma marca do glioblastoma ao microscópio. No jogo, ela cura mais e demora mais para voltar.",
+              "refs": [
+                11
+              ],
+              "nomeCientifico": "Proliferação microvascular"
+            },
+            "pdl1": {
+              "nomeCurto": "Véu Imunossupressor",
+              "simples": "Freia linfócitos T e, menos, a micróglia.",
+              "statusNome": "Escudo imune",
+              "resumo": "O tumor espalha sinais que desligam a defesa. Por 3 rodadas, o dano do linfócito T cai mais da metade e o da micróglia cai um pouco. Não ajuda contra obstáculos do tecido.",
+              "acaoCombate": "Um véu de sinais caiu: por 3 rodadas, as células de defesa perdem força!",
+              "ciencia": "O glioblastoma freia a defesa por vários caminhos, não só por PD-L1. Na recidiva, o nivolumabe não superou o bevacizumabe.",
+              "refs": [
+                41
+              ],
+              "nomeCientifico": "Imunossupressão"
+            },
+            "plasticidade": {
+              "nomeCurto": "Manto Mesenquimal",
+              "simples": "Muda de estado: dano recebido cai 65%.",
+              "statusNome": "Latente",
+              "resumo": "A célula troca de estado e fica tolerante. Por 2 rodadas recebe só um terço do dano, mas causa menos dano também. Cuidado: na última defesa, um dos golpes acerta em dobro quem está latente.",
+              "acaoCombate": "A célula trocou de estado e entrou em latência por 2 rodadas.",
+              "ciencia": "Células de um mesmo tumor podem mudar de estado, e isso ajuda a escapar do tratamento.",
+              "refs": [
+                17
+              ],
+              "nomeCientifico": "Plasticidade"
+            },
+            "invasao": {
+              "nomeCurto": "Trilha das Fibras",
+              "simples": "Segue fibras e vasos e fura a defesa.",
+              "statusNome": "Fura a defesa",
+              "resumo": "Em vez de romper uma parede, a célula se espreme entre as fibras do cérebro. Atravessa parte da defesa do adversário. Depois dele é preciso uma rodada de descanso.",
+              "acaoCombate": "O clone se espremeu pelas fibras e furou parte da defesa!",
+              "ciencia": "Células de glioma migram ao longo de vasos e de fibras da substância branca. No jogo, este golpe não erra, mas é um pouco mais fraco.",
+              "refs": [
+                43
+              ],
+              "nomeCientifico": "Infiltração difusa"
+            },
+            "warburg": {
+              "nomeCurto": "Fúria de Warburg",
+              "simples": "Libera ácido láctico: corrói por 3 rodadas.",
+              "statusNome": "Acidose",
+              "resumo": "A célula devora glicose e libera ácido láctico. Causa dano, e o ácido ainda tira 10 de controle do adversário por 3 rodadas. Também resolve a falta de oxigênio.",
+              "acaoCombate": "A glicose queimou depressa: o ácido vai corroer por 3 rodadas!",
+              "ciencia": "O cérebro já consome muita glicose, e o tumor também precisa dela.",
+              "refs": [
+                4
+              ]
+            }
+          },
+          "lutas": {
+            "b1": {
+              "local": "Jardim dos Astrócitos",
+              "papelInimigo": "Rede de astrócitos que mantém a ordem",
+              "dica": "Ficou preso ou fraco? Use Perda do PTEN. Golpes de Crescer funcionam melhor aqui.",
+              "cartao": "No cérebro, células da glia se encostam, se comunicam e mantêm a ordem em volta dos neurônios. Uma célula alterada precisa escapar desse controle.",
+              "refs": [],
+              "pista": "A célula deixou de seguir a rede de astrócitos.",
+              "vinheta": "glia_normal",
+              "tutorial": [
+                "Cada defesa repete uma ordem de golpes. Abra o Guia para ver o que ela costuma fazer.",
+                "Você recebeu uma trava! Use Perda do PTEN para se soltar."
+              ]
+            },
+            "b2": {
+              "local": "Ronda da Micróglia",
+              "papelInimigo": "Célula de defesa residente do cérebro",
+              "dica": "Depois da Varredura de Ramos ela não erra. Cure-se ou use Recusa da Morte antes do Ferrão Inflamatório.",
+              "cartao": "A micróglia vigia o cérebro com ramos que não param de se mover. Ela engole restos e reage a lesões.",
+              "refs": [
+                56
+              ],
+              "pista": "O clone passou pela micróglia. Vale olhar se ela mudou de lado.",
+              "vinheta": "glia_b2"
+            },
+            "b3": {
+              "local": "Portal das Meninges",
+              "papelInimigo": "Linfócito T que entra pelas bordas do cérebro",
+              "dica": "Quando ele marcar você, use Véu Imunossupressor antes da Infiltração Citotóxica.",
+              "cartao": "O cérebro não é isolado da defesa. Nas membranas em volta dele há vasos linfáticos, descritos em camundongos, que o ligam aos linfonodos.",
+              "refs": [
+                57
+              ],
+              "pista": "Poucos linfócitos conseguem agir. A imunoterapia pode render pouco.",
+              "vinheta": "glia_b3"
+            },
+            "b4": {
+              "local": "Centro Necrótico",
+              "papelInimigo": "Centro morto, cercado por células em fileira",
+              "dica": "Sem oxigênio você perde vida toda rodada. Use Novelo de Vasos ou Fúria de Warburg logo no início.",
+              "cartao": "No glioblastoma, células fogem de áreas sem oxigênio e formam uma fileira em volta da necrose, a pseudopaliçada. Ela é uma marca deste tumor ao microscópio.",
+              "refs": [
+                55
+              ],
+              "pista": "A ressonância mostra um centro escuro com um anel em volta.",
+              "vinheta": "glia_b4"
+            },
+            "b5": {
+              "local": "Malha do Cérebro",
+              "papelInimigo": "Malha que preenche o espaço entre as células do cérebro",
+              "dica": "Malha com nó? Use Manto Mesenquimal. Trilha das Fibras funciona bem aqui.",
+              "cartao": "O glioblastoma não nasce de epitélio, então não há membrana basal de epitélio para romper nem fase in situ. Ele se infiltra entre as células, seguindo vasos e fibras nervosas.",
+              "refs": [
+                43
+              ],
+              "pista": "As células se infiltraram no tecido em volta: a cirurgia não alcança todas.",
+              "vinheta": "glia_invasao"
+            },
+            "b6": {
+              "local": "Além do Corpo Caloso",
+              "papelInimigo": "O outro lado do cérebro, com regras e vigias próprios",
+              "dica": "Não entre em latência na hora da Tempestade Excitatória. Golpes de Adaptar funcionam melhor; os de Espalhar, pior.",
+              "cartao": "O glioblastoma costuma se espalhar dentro do próprio cérebro e pode cruzar para o outro hemisfério. Metástase fora do cérebro é rara, mas em um estudo havia células tumorais no sangue de 29 de 141 pacientes.",
+              "refs": [
+                42,
+                43
+              ],
+              "pista": "Há células longe do tumor visível, no próprio cérebro. O cuidado precisa olhar além da borda.",
+              "vinheta": "glia_b6"
+            },
+            "interludio": {
+              "quadros": [
+                "Começou com uma célula, pequena demais para qualquer exame.",
+                "Virou uma massa, misturada ao tecido do cérebro.",
+                "Um dia vem um sintoma novo, e a ressonância mostra.",
+                "E o exame é de alguém: a Cida. Na sala, há uma equipe esperando por ela."
+              ],
+              "cartao": "Não existe exame de rastreamento de rotina para glioblastoma. Ele costuma ser descoberto pelos sintomas."
+            }
+          },
+          "laminas": {
+            "normal": {
+              "titulo": "Cérebro normal",
+              "vinheta": "glia_normal",
+              "texto": "Poucos núcleos, bem espaçados, sobre um fundo de fibras. Um neurônio grande e capilares finos.",
+              "refs": []
+            },
+            "displasia": {
+              "titulo": "Glioma difuso de baixo grau",
+              "vinheta": "glia_displasia",
+              "texto": "Há mais núcleos do que deveria, irregulares e sem borda nítida. Muitos glioblastomas surgem sem uma fase assim detectada antes.",
+              "refs": []
+            },
+            "insitu": {
+              "titulo": "Glioma de alto grau",
+              "vinheta": "glia_insitu",
+              "texto": "Muitos núcleos escuros e células se dividindo. Em tumores da glia não existe fase in situ.",
+              "refs": []
+            },
+            "invasao": {
+              "titulo": "Pseudopaliçada",
+              "vinheta": "glia_invasao",
+              "texto": "Núcleos em fileira cercam uma área de necrose. Outras células seguem as fibras e se afastam do tumor.",
+              "refs": [
+                55,
+                43
+              ]
+            },
+            "vasos": {
+              "titulo": "Vasos em novelo",
+              "vinheta": "glia_vasos",
+              "texto": "No glioblastoma, os vasos podem se multiplicar em novelos. É um dos sinais que o patologista procura.",
+              "refs": []
+            },
+            "ctdna": {
+              "titulo": "Biópsia líquida do líquor",
+              "texto": "Por causa da barreira entre o sangue e o cérebro, o DNA deste tumor pode ser difícil de achar no sangue. O líquor, o líquido em volta do cérebro, é outra fonte estudada.",
+              "refs": []
+            },
+            "cart": {
+              "texto": "Em uma pessoa com glioblastoma que voltou, células CAR-T contra IL13Rα2 fizeram os tumores regredir, e a resposta durou 7,5 meses. É um caso só, e o tratamento segue em estudo.",
+              "refs": [
+                63
+              ]
+            }
+          },
+          "tracosDescricao": {
+            "microbioma": {
+              "nomeCurto": "Genoma Instável",
+              "biologia": "Falhas na cópia e no reparo do DNA aumentam as mutações do clone."
+            },
+            "caf": {
+              "nomeCurto": "Astrócito Reativo",
+              "resumo": "Recebe menos dano: um astrócito vizinho passa a proteger você.",
+              "biologia": "Astrócitos em volta do tumor podem mudar de comportamento e acabar ajudando o clone."
+            },
+            "nicho": {
+              "biologia": "Em modelos animais, vesículas (exossomos) soltas por tumores preparam o terreno à distância. A evidência citada é de outros tumores; aqui usamos a ideia para o outro lado do cérebro."
+            },
+            "inervacao": {
+              "nomeCurto": "Sinapses com o Tumor",
+              "refs": [
+                64
+              ],
+              "biologia": "Neurônios podem formar sinapses com células de glioma, e esses sinais estimularam o tumor em modelos. O efeito sobre a terapia-alvo é uma regra do jogo."
+            }
+          },
+          "falasMapa": [
+            {
+              "id": "npc1",
+              "nome": "Célula Vizinha",
+              "fala": "Eu paro de dividir assim que encosto na vizinha. É boa convivência!"
+            },
+            {
+              "id": "npc2",
+              "nome": "Astrócito",
+              "fala": "Sou um astrócito. Seguro neurônios e vasos, tudo ao mesmo tempo!"
+            },
+            {
+              "id": "npc3",
+              "nome": "Sentinela do Tecido",
+              "fala": "Se meu DNA estraga feio e não dá pra arrumar, eu me desligo pelo bem do corpo."
+            }
+          ],
+          "evolucoes": {
+            "insitu": "Aqui não há fase in situ: o glioma já se infiltra entre as células do cérebro.",
+            "metastatico": "Com necrose e vasos em novelo, o tumor tem cara de glioblastoma. Falta atravessar a malha de hialuronano."
+          },
+          "clinico": {
+            "acoes": {
+              "cirurgia": {
+                "noTumor": "O tumor se mistura com o cérebro. Tomar 5-ALA (um líquido que se bebe antes da operação) faz o tumor brilhar no microscópio da cirurgia: a retirada completa da parte visível no exame de imagem foi de 65%, contra 36% com luz comum. O estudo era de gliomas malignos, os de alto grau.",
+                "refsTumor": [
+                  82
+                ]
+              },
+              "quimio": {
+                "noTumor": "A quimioterapia mais usada é a temozolomida, em comprimido. Somada à radioterapia, metade das pessoas viveu mais de 14,6 meses, contra 12,1. Ela ajuda mais quando o gene MGMT, que conserta o estrago do remédio, está desligado.",
+                "refsTumor": [
+                  40,
+                  78
+                ]
+              },
+              "radio": {
+                "noTumor": "A radioterapia vem depois da cirurgia e, desde 2005, junto com a temozolomida. Com as duas, 26% das pessoas estavam vivas em 2 anos, contra 10% só com radioterapia.",
+                "refsTumor": [
+                  40
+                ]
+              },
+              "imuno": {
+                "noTumor": "Aqui o resultado foi ruim: no glioblastoma que voltou, o nivolumabe não superou o bevacizumabe. Metade das pessoas viveu mais de 9,8 meses com o primeiro e mais de 10,0 com o segundo.",
+                "refsTumor": [
+                  41
+                ]
+              },
+              "alvo": {
+                "noTumor": "Alguns gliomas têm a mutação BRAF V600E, que deixa a proteína BRAF sempre ativa. Nos de alto grau que voltaram, dabrafenibe com trametinibe fez o tumor encolher em cerca de um terço das pessoas. O estudo não tinha grupo de comparação.",
+                "refsTumor": [
+                  81
+                ]
+              },
+              "antivegf": {
+                "noTumor": "Em dois grandes estudos, o bevacizumabe atrasou a piora do tumor, mas as pessoas não viveram mais.",
+                "refsTumor": [
+                  79,
+                  80
+                ]
+              },
+              "parp": {
+                "noTumor": "Em gliomas, os estudos são em maioria iniciais e sem sorteio entre grupos de comparação. Há sinais de que o remédio age, ainda a confirmar.",
+                "refsTumor": [
+                  83
+                ]
+              },
+              "ferroptose": {
+                "noTumor": "Para este tumor o jogo só cita uma revisão geral sobre ferroptose, que discute o uso em tratamento como possibilidade futura.",
+                "refsTumor": [
+                  111
+                ]
+              }
+            }
           }
         }
-      }
+      },
+      "trajeto": "Célula glial → glioma difuso → necrose e vasos anormais → infiltração pela matriz → outro hemisfério"
     }
   },
   "encontros": {
@@ -1347,23 +3377,250 @@
         29
       ],
       "pista": "O clone passou pelo sangue: procurar DNA tumoral no sangue pode ajudar."
+    },
+    "senescencia": {
+      "titulo": "O alarme da pausa",
+      "vinheta": "enc_senescencia",
+      "sprite": "enc_senescencia",
+      "intro": "Sinal de crescer demais acende um alarme dentro da própria célula: a senescência, uma pausa que pode ser para sempre. Passe por 3 perigos. Repetir a mesma resposta funciona pior.",
+      "ameacas": {
+        "p16": "O p16 sobe e segura o freio do ciclo, a proteína RB.",
+        "p53": "O p53 se acumula e manda a célula parar.",
+        "parada": "O excesso de sinal de RAS está tornando a pausa definitiva."
+      },
+      "respostas": {
+        "p53mut": [
+          "Perder o p53",
+          "Desliga quem dá a ordem de parar."
+        ],
+        "baixar": [
+          "Baixar o sinal",
+          "Menos estímulo, menos alarme."
+        ],
+        "rb": [
+          "Soltar o freio RB",
+          "Contorna quem segura o ciclo."
+        ]
+      },
+      "vitoria": "O clone escapou da pausa. A maioria das células que chega aqui para de se dividir.",
+      "derrota": "O corpo conteve quase todo o clone. O subclone que restou tem mais erros no DNA.",
+      "ciencia": "Em células primárias humanas e de roedores, o RAS mutado causou uma parada permanente em G1, com acúmulo de p53 e p16. Em células de roedores, tirar p53 ou p16 evitou essa parada. A senescência é uma barreira natural contra o tumor. As respostas e os números são regra do jogo.",
+      "refs": [
+        71
+      ],
+      "pista": "O clone passou pelo alarme da pausa: vale olhar p53 e p16 na biópsia."
+    },
+    "competicao": {
+      "titulo": "As vizinhas reagem",
+      "vinheta": "enc_competicao",
+      "sprite": "enc_competicao",
+      "intro": "As células normais notam a massa estranha e tentam desfazê-la. Passe por 3 perigos. Repetir a mesma resposta funciona pior.",
+      "ameacas": {
+        "cerco": "As vizinhas cercam a massa e apertam.",
+        "empurrao": "Elas empurram o clone para fora do tecido.",
+        "conserto": "Elas tentam encaixar o clone de volta em uma estrutura normal."
+      },
+      "respostas": {
+        "identidade": [
+          "Recusar o encaixe",
+          "Não volta a se comportar como célula normal."
+        ],
+        "ancora": [
+          "Fincar na base",
+          "Segura quem está sendo empurrado."
+        ],
+        "fila": [
+          "Sair em fila",
+          "Escapa por onde não há cerco."
+        ]
+      },
+      "vitoria": "O clone ficou no tecido. Muitos clones mutados são eliminados nesta etapa.",
+      "derrota": "O corpo conteve quase todo o clone. O subclone que restou tem mais erros no DNA.",
+      "ciencia": "Em pele de camundongo filmada ao vivo, os crescimentos anormais estudados regrediram, e as células normais foram necessárias para eliminar as mutadas. Isso ajuda a entender por que ter mutação não é o mesmo que ter câncer. As respostas e os números são regra do jogo.",
+      "refs": [
+        72
+      ],
+      "pista": "O clone venceu a vizinhança: a arquitetura do tecido deve estar alterada na lâmina."
+    },
+    "divisao": {
+      "titulo": "Uma divisão torta",
+      "vinheta": "enc_divisao",
+      "sprite": "enc_divisao",
+      "intro": "Na pressa de se dividir, o clone separou mal os cromossomos. Passe por 3 perigos. Repetir a mesma resposta funciona pior.",
+      "ameacas": {
+        "atraso": "Um cromossomo ficou para trás no meio da divisão.",
+        "micronucleo": "Um micronúcleo se rompeu, e o DNA vazou para o citoplasma.",
+        "cgas": "O sensor cGAS-STING percebeu DNA fora do lugar e disparou o alarme."
+      },
+      "respostas": {
+        "nfkb": [
+          "Desviar o alarme",
+          "Usa o aviso a seu favor (NF-κB)."
+        ],
+        "esperar": [
+          "Esperar o fuso",
+          "Dá tempo de alinhar quem se atrasou."
+        ],
+        "recolher": [
+          "Recolher o DNA solto",
+          "Limpa o que vazou."
+        ]
+      },
+      "vitoria": "O clone seguiu, agora com cromossomos a mais e a menos.",
+      "derrota": "O corpo conteve quase todo o clone. O subclone que restou tem mais erros no DNA.",
+      "ciencia": "Erros ao separar cromossomos formam micronúcleos. Quando eles se rompem, o DNA no citoplasma ativa cGAS-STING. Em modelos de câncer, tumores instáveis desviaram esse alarme para NF-κB não canônico e se espalharam mais. As respostas e os números são regra do jogo.",
+      "refs": [
+        77
+      ],
+      "pista": "Há micronúcleos na lâmina: este tumor erra ao separar os cromossomos."
+    },
+    "fome": {
+      "titulo": "Disputa por glicose",
+      "vinheta": "enc_fome",
+      "sprite": "enc_fome",
+      "intro": "O clone gasta muito açúcar, e não é o único com fome por aqui. Passe por 3 perigos. Repetir a mesma resposta funciona pior.",
+      "ameacas": {
+        "glicose": "A glicose em volta acabou.",
+        "tcel": "Um linfócito T ativado quer a mesma glicose que você.",
+        "acido": "O ácido que o clone soltou está voltando contra ele."
+      },
+      "respostas": {
+        "glut": [
+          "Mais portas GLUT1",
+          "Capta a glicose antes do vizinho."
+        ],
+        "bomba": [
+          "Bombear prótons",
+          "Tira o ácido de dentro da célula."
+        ],
+        "combustivel": [
+          "Trocar de combustível",
+          "Queima glutamina quando falta açúcar."
+        ]
+      },
+      "vitoria": "O clone ficou com a glicose, e o linfócito T ficou mais fraco.",
+      "derrota": "O corpo conteve quase todo o clone. O subclone que restou tem mais erros no DNA.",
+      "ciencia": "Em um modelo de sarcoma em camundongo, o tumor consumiu glicose e deixou os linfócitos T com menos força. Anticorpos contra CTLA-4, PD-1 e PD-L1 devolveram glicose ao ambiente do tumor. As respostas e os números são regra do jogo.",
+      "refs": [
+        73
+      ],
+      "pista": "O tumor disputa glicose com os linfócitos T. A imunoterapia pode mexer nessa disputa."
+    },
+    "fibroblasto": {
+      "titulo": "Um fibroblasto chega",
+      "vinheta": "enc_fibroblasto",
+      "sprite": "enc_fibroblasto",
+      "intro": "Ele veio cuidar da ferida. O clone quer que ele trabalhe para o tumor. Passe por 3 perigos. Repetir a mesma resposta funciona pior.",
+      "ameacas": {
+        "cicatriz": "Ele tece fibras de colágeno e fecha a passagem.",
+        "duvida": "Ele ainda obedece às ordens do tecido normal.",
+        "distancia": "O recado dele (CXCL12) vem de longe."
+      },
+      "respostas": {
+        "tgfb": [
+          "Mandar TGF-β",
+          "Convence quem ainda está em dúvida."
+        ],
+        "cxcr4": [
+          "Seguir o recado (CXCR4)",
+          "Encontra quem chama de longe."
+        ],
+        "mmp": [
+          "Cortar fibras (MMP)",
+          "Abre o que foi fechado."
+        ]
+      },
+      "vitoria": "O fibroblasto se ativou e passou a ajudar o clone.",
+      "derrota": "O corpo conteve quase todo o clone. O subclone que restou tem mais erros no DNA.",
+      "ciencia": "Fibroblastos tirados de câncer de mama humano fizeram as células tumorais crescerem mais, em camundongos, do que fibroblastos normais das mesmas pacientes. Parte do efeito vem do CXCL12, que também ajudou a formar vasos. As respostas e os números são regra do jogo.",
+      "refs": [
+        74
+      ],
+      "pista": "Há fibroblastos ativados em volta do tumor: eles podem ajudar no crescimento e nos vasos."
+    },
+    "sinapse": {
+      "titulo": "Conversa com um neurônio",
+      "vinheta": "enc_sinapse",
+      "sprite": "enc_sinapse",
+      "intro": "Um neurônio encosta no clone. Dessa conversa pode sair crescimento ou estrago. Passe por 3 perigos. Repetir a mesma resposta funciona pior.",
+      "ameacas": {
+        "silencio": "O neurônio está quieto, e o clone fica sem estímulo.",
+        "pulso": "O neurônio dispara glutamato, e o clone não tem como ouvir.",
+        "potassio": "A atividade soltou potássio demais do lado de fora."
+      },
+      "respostas": {
+        "rede": [
+          "Dividir com a rede",
+          "Espalha a carga pelas junções entre células."
+        ],
+        "glutamato": [
+          "Provocar o neurônio",
+          "Faz falar quem está quieto."
+        ],
+        "ampa": [
+          "Receptores AMPA",
+          "Montam a sinapse para ouvir."
+        ]
+      },
+      "vitoria": "O clone entrou na conversa e usou os sinais elétricos para crescer.",
+      "derrota": "O corpo conteve quase todo o clone. O subclone que restou tem mais erros no DNA.",
+      "ciencia": "Gliomas de alto grau formam sinapses de verdade com neurônios, por receptores AMPA, e uma rede elétrica por junções comunicantes. Em camundongos, bloquear esses sinais freou o tumor e aumentou a sobrevida. As respostas e os números são regra do jogo.",
+      "refs": [
+        75
+      ],
+      "pista": "O tumor conversa com neurônios: o cérebro em volta pode ficar mais excitável."
+    },
+    "oxigenio": {
+      "titulo": "O oxigênio vai e volta",
+      "vinheta": "enc_oxigenio",
+      "sprite": "enc_oxigenio",
+      "intro": "Os vasos do tumor abrem e fecham. O clone precisa aguentar os dois extremos. Passe por 3 perigos. Repetir a mesma resposta funciona pior.",
+      "ameacas": {
+        "falta": "O vaso fechou: acabou o oxigênio.",
+        "volta": "O sangue voltou de repente e trouxe radicais livres.",
+        "oscila": "O vaso torto abre e fecha sem parar."
+      },
+      "respostas": {
+        "vasos": [
+          "Chamar vasos novos",
+          "Diminui a dependência de um vaso ruim."
+        ],
+        "hif": [
+          "Ligar o HIF-1",
+          "Prepara a célula para viver sem oxigênio."
+        ],
+        "antiox": [
+          "Reforçar antioxidantes",
+          "Neutraliza radicais livres."
+        ]
+      },
+      "vitoria": "O clone aprendeu a viver com oxigênio instável.",
+      "derrota": "O corpo conteve quase todo o clone. O subclone que restou tem mais erros no DNA.",
+      "ciencia": "Revisão: no tumor, a falta de oxigênio vai e volta. Os radicais livres desse vaivém influenciam o HIF-1, que pode ajudar células do tumor e dos vasos a sobreviver. As respostas e os números são regra do jogo.",
+      "refs": [
+        76
+      ],
+      "pista": "O oxigênio varia dentro do tumor: partes com pouco oxigênio podem responder menos à radioterapia."
     }
   },
   "laminas": {
     "normal": {
       "titulo": "Epitélio normal",
       "vinheta": "normal",
-      "texto": "Uma fileira organizada, núcleos alinhados e a membrana basal inteira embaixo."
+      "texto": "Uma fileira organizada, núcleos alinhados e a membrana basal inteira embaixo.",
+      "refs": []
     },
     "displasia": {
       "titulo": "Displasia",
       "vinheta": "displasia",
-      "texto": "Núcleos maiores e desalinhados, células empilhadas. A membrana basal ainda está inteira."
+      "texto": "Núcleos maiores e desalinhados, células empilhadas. A membrana basal ainda está inteira.",
+      "refs": []
     },
     "insitu": {
       "titulo": "Carcinoma in situ",
       "vinheta": "insitu",
-      "texto": "Quase toda a espessura está alterada, mas nada passou da membrana basal. Descoberto aqui, costuma ser mais simples de tratar."
+      "texto": "Quase toda a espessura está alterada, mas nada passou da membrana basal. Descoberto aqui, costuma ser mais simples de tratar.",
+      "refs": []
     },
     "invasao": {
       "titulo": "Invasão",
@@ -1408,6 +3665,103 @@
       ]
     }
   },
+  "tutorial": {
+    "mapa": [
+      {
+        "alvo": "#palco-container",
+        "titulo": "O mapa",
+        "texto": "Este é o tecido onde o clone nasceu. Toque no chão para andar. Os vidrinhos que brilham são lâminas de microscópio: passe por cima para guardar."
+      },
+      {
+        "alvo": ".mapa-conversas",
+        "titulo": "Conversas",
+        "texto": "As células do tecido dão pistas sobre o que está acontecendo. Vale ouvir antes da luta."
+      },
+      {
+        "alvo": ".dpad",
+        "titulo": "Setas",
+        "texto": "Se preferir, ande com estas setas ou com as do teclado."
+      },
+      {
+        "alvo": "#btn-iniciar-luta",
+        "titulo": "Quando quiser",
+        "texto": "Este botão começa a luta contra a próxima defesa do corpo."
+      }
+    ],
+    "luta": [
+      {
+        "alvo": ".hud-inimigo",
+        "titulo": "A defesa do corpo",
+        "texto": "Esta barra mede quanto Controle a defesa ainda tem sobre o clone. Quando zera, o clone escapa."
+      },
+      {
+        "alvo": ".hud-jogador",
+        "titulo": "O seu clone",
+        "texto": "Você tem Vida e DNA. A barra de DNA mostra os erros acumulados: eles podem render acertos críticos, mas em 100% no fim do turno o clone entra em colapso."
+      },
+      {
+        "alvo": ".grade-golpes",
+        "titulo": "Seus golpes",
+        "texto": "Toque em um golpe para usar. O raio mostra quantas vezes ele ainda pode ser usado. Repetir o mesmo golpe seguidas vezes tira a força dele, então varie."
+      },
+      {
+        "alvo": ".cartao-golpe-wrap .chip-status-duvida",
+        "titulo": "O sinal ?",
+        "texto": "Toque em qualquer ? para ver o que o golpe faz e a biologia por trás dele."
+      },
+      {
+        "alvo": "#btn-ajuda-luta",
+        "titulo": "Guia da luta",
+        "texto": "O Guia mostra a ordem de ataques da defesa e que tipo de golpe funciona melhor contra ela."
+      },
+      {
+        "alvo": "#btn-mochila-luta",
+        "titulo": "Mochila",
+        "texto": "Aqui ficam os itens que você ganhar pelo caminho."
+      }
+    ],
+    "preparacao": [
+      {
+        "alvo": ".grade-prep-golpes",
+        "titulo": "Escolha 4 golpes",
+        "texto": "Cada defesa vencida pode liberar golpes novos. Toque para pôr ou tirar um golpe da luta."
+      },
+      {
+        "alvo": "#btn-sugerir-golpes",
+        "titulo": "Sem ideia?",
+        "texto": "Este botão monta uma sugestão de quatro golpes para a próxima defesa."
+      }
+    ],
+    "encontro": [
+      {
+        "alvo": ".aviso-fixo",
+        "titulo": "A ameaça",
+        "texto": "Encontros não são lutas. Leia o que está acontecendo com o clone nesta rodada."
+      },
+      {
+        "alvo": "[data-resposta]",
+        "titulo": "A resposta",
+        "texto": "Escolha a resposta que combina com a ameaça. Em geral, repetir sempre a mesma não basta. Se der errado, a história continua."
+      }
+    ],
+    "clinico": [
+      {
+        "alvo": "#palco-hud > *",
+        "titulo": "O tumor agora",
+        "texto": "Agora você cuida da Cida. Aqui ficam as células sensíveis, dormentes e resistentes, e o cansaço do corpo."
+      },
+      {
+        "alvo": ".grade-clinico",
+        "titulo": "Os tratamentos",
+        "texto": "A cada ciclo, escolha um tratamento. Usar sempre o mesmo deixa espaço para o tumor se adaptar."
+      },
+      {
+        "alvo": "#btn-biopsia",
+        "titulo": "Biópsia líquida",
+        "texto": "Este exame estima quantas células são resistentes e ajuda a prever o próximo ciclo."
+      }
+    ]
+  },
   "aula": {
     "titulo": "Três perguntas rápidas",
     "aviso": "Responda com suas palavras. Não escreva seu nome. Fica só neste aparelho; no final você pode copiar.",
@@ -1416,5 +3770,9 @@
       "Por que um tratamento pode parar de funcionar?",
       "Por que descobrir cedo importa?"
     ]
+  },
+  "evolucoes": {
+    "insitu": "As células anormais tomaram toda a espessura do epitélio. A membrana basal ainda segura o tumor.",
+    "metastatico": "O tumor ganhou meios de abrir caminho. Falta romper a membrana basal e entrar na parede do intestino."
   }
 }

@@ -1,9 +1,26 @@
-// Motor puro dos encontros sem combate (macrófago e travessia do vaso). Sem DOM, sem sorteio.
+// Motor puro dos encontros sem combate: dois fixos (macrófago e travessia) e os sorteados. Sem DOM.
 // Regras em dados.json > encontros. Nunca bloqueiam a partida: perder custa só um pouco de DNA.
 
 import { D } from './motor.js';
 
-export const encontroDepoisDe = ci => Object.keys(D.encontros).find(id => D.encontros[id].aposCi === ci) || null;
+// Sorteio próprio por partida: não mexe na sequência de sorteios das lutas
+function sorte(semente, ci, vez) {
+  let h = Math.imul((semente | 0) + ci * 7919 + vez * 104729, 2654435761);
+  h = Math.imul(h ^ (h >>> 15), 2246822519);
+  return ((h ^ (h >>> 13)) >>> 0) / 4294967296;
+}
+
+export function encontroDepoisDe(ci, run, semente) {
+  const fixo = Object.keys(D.encontros).find(id => D.encontros[id].aposCi === ci);
+  if (fixo) return fixo;
+  const vistos = run.encontros || [];
+  const opcoes = Object.keys(D.encontros).filter(id => {
+    const E = D.encontros[id];
+    return E.sorteio?.includes(ci) && !vistos.includes(id) && (!E.tecidos || E.tecidos.includes(run.tecido || 'colon'));
+  });
+  if (!opcoes.length || sorte(semente, ci, 0) >= D.encontrosChance) return null;
+  return opcoes[Math.floor(sorte(semente, ci, 1) * opcoes.length)];
+}
 
 export function iniciarEncontro(id, run) {
   const E = D.encontros[id];
@@ -16,6 +33,7 @@ export function iniciarEncontro(id, run) {
     escudoResta: 0,
     recruta: 0,
     ultima: null,
+    acertou: null,
     inflamado: run.tracos.includes('inflamacao'),
     log: [],
     encerrado: false,
@@ -36,6 +54,7 @@ export function responder(enc, resposta) {
   } else {
     fator = r[ameaca] * (enc.ultima === resposta ? E.repeteFator : 1);
   }
+  enc.acertou = fator <= 0.4;
   const dano = Math.round(E.dano[ameaca] * fator);
   enc.vida = Math.max(0, enc.vida - dano);
   enc.ultima = resposta;
